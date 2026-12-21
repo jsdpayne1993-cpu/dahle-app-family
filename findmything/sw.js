@@ -1,4 +1,4 @@
-const C='findmything-game-v2';const A=['.','index.html','manifest.webmanifest','privacy.html','scenes/scene1.jpg','scenes/scene2.jpg','scenes/scene3.jpg','icons/icon-192.png','icons/icon-512.png'];
+const C='findmything-game-v3';const A=['.','index.html','manifest.webmanifest','privacy.html','scenes/scene1.jpg','scenes/scene2.jpg','scenes/scene3.jpg','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(clients.claim())});
 self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});

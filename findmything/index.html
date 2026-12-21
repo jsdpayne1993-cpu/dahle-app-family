@@ -18,7 +18,7 @@ button.ghost{background:#45351c}
 #clues li{margin:3px 0;font-size:14px}
 #clues li.found{opacity:.45;text-decoration:line-through}
 #stage{position:relative;overflow:hidden;height:62vh;background:#000;touch-action:none;cursor:grab}
-#scene{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
+#scene{position:absolute;left:0;top:0;width:100%;height:auto;display:block;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
 .marker{position:absolute;border:3px solid #ffd166;border-radius:50%;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;animation:pop .5s ease-out}
 @keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
 #win{display:none;padding:22px 14px;text-align:center;background:#2c2113}
@@ -123,7 +123,9 @@ function tap(sx,sy){
    return}}
 }
 document.getElementById('next').onclick=()=>loadScene((si+1)%SCENES.length);
-document.getElementById('start').onclick=()=>{document.body.classList.remove('notstarted');document.getElementById('home').style.display='none';seconds=0;document.getElementById('timer').textContent='0:00';startTimer();apply()};
-img.addEventListener('load',()=>{img.style.width=stage.clientWidth+'px';apply()});
+document.getElementById('start').onclick=()=>{document.body.classList.remove('notstarted');document.getElementById('home').style.display='none';seconds=0;document.getElementById('timer').textContent='0:00';startTimer();sizeImg();requestAnimationFrame(sizeImg)};
+function sizeImg(){const w=stage.clientWidth;if(w>0)img.style.width=w+'px';apply()}
+img.addEventListener('load',sizeImg);
+window.addEventListener('resize',()=>{if(!document.body.classList.contains('notstarted'))sizeImg()});
 loadScene(0);
 </script></body></html>
