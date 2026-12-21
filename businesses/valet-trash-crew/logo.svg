@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<path d="M330 180 A182 120 0 0 1 660 110" fill="none" stroke="#FFA726" stroke-width="20"/>
+<polygon points="694,104 638,84 654,140" fill="#FFA726"/>
+<rect x="452" y="168" width="120" height="37" fill="#37474F"/>
+<rect x="330" y="205" width="364" height="53" fill="#37474F"/>
+<polygon points="360,260 664,260 630,620 394,620" fill="#00897B"/>
+<text x="512" y="775" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="96" letter-spacing="6" fill="#37474F">VALET TRASH</text>
+<text x="512" y="895" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="96" letter-spacing="6" fill="#00897B">CREW</text>
+</svg>

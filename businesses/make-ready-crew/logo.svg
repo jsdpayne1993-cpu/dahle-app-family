@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<polygon points="512,110 810,360 730,360 730,620 294,620 294,360 214,360" fill="#455A64"/>
+<polyline points="395,480 480,565 640,390" fill="none" stroke="#7CB342" stroke-width="52" stroke-linecap="square"/>
+<text x="512" y="775" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="96" letter-spacing="6" fill="#455A64">MAKE-READY</text>
+<text x="512" y="895" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="96" letter-spacing="6" fill="#7CB342">CREW</text>
+</svg>

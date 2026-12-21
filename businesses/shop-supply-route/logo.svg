@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<g transform="translate(512 350)" fill="#C62828"><rect x="-34" y="-262" width="68" height="86" rx="10" transform="rotate(0.0)"/><rect x="-34" y="-262" width="68" height="86" rx="10" transform="rotate(40.0)"/><rect x="-34" y="-262" width="68" height="86" rx="10" transform="rotate(80.0)"/><rect x="-34" y="-262" width="68" height="86" rx="10" transform="rotate(120.0)"/><rect x="-34" y="-262" width="68" height="86" rx="10" transform="rotate(160.0)"/><rect x="-34" y="-262" width="68" height="86" rx="10" transform="rotate(200.0)"/><rect x="-34" y="-262" width="68" height="86" rx="10" transform="rotate(240.0)"/><rect x="-34" y="-262" width="68" height="86" rx="10" transform="rotate(280.0)"/><rect x="-34" y="-262" width="68" height="86" rx="10" transform="rotate(320.0)"/><circle r="200"/></g>
+<circle cx="512" cy="350" r="105" fill="#212121"/><circle cx="512" cy="350" r="58" fill="#FFFFFF"/>
+<text x="512" y="775" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="96" letter-spacing="6" fill="#212121">SHOP SUPPLY</text>
+<text x="512" y="895" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="96" letter-spacing="6" fill="#C62828">ROUTE</text>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<polygon points="729,215 729,465 512,590 295,465 295,215 512,90" fill="#E65100"/>
+<circle cx="512" cy="340" r="105" fill="#263238"/><circle cx="512" cy="340" r="58" fill="#FFFFFF"/>
+<text x="512" y="765" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="94" letter-spacing="6" fill="#263238">EQUIPMENT</text>
+<text x="512" y="875" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="80" letter-spacing="6" fill="#E65100">SERVICE CREW</text>
+</svg>

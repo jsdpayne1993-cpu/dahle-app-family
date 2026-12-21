@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<circle cx="512" cy="340" r="280" fill="#1A1A1A" stroke="#EF6C00" stroke-width="24"/>
+<polygon points="545,130 390,380 495,380 460,560 650,300 540,300" fill="#FFA726" transform="translate(0 -20)"/>
+<text x="512" y="775" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="94" letter-spacing="6" fill="#1A1A1A">ROAD ASSIST</text>
+<text x="512" y="890" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="94" letter-spacing="6" fill="#EF6C00">DISPATCH</text>
+</svg>

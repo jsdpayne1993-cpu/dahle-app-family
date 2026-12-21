@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<polygon points="300,130 640,130 800,290 470,620 300,450" fill="#F57C00" stroke="#37474F" stroke-width="12"/>
+<circle cx="388" cy="218" r="36" fill="#FFFFFF" stroke="#37474F" stroke-width="8"/>
+<text x="545" y="395" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="240" fill="#FFFFFF">%</text>
+<text x="512" y="775" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="96" letter-spacing="6" fill="#37474F">DAILY TOOL</text>
+<text x="512" y="895" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="96" letter-spacing="6" fill="#F57C00">DEALS</text>
+</svg>

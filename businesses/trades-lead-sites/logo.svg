@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<circle cx="380" cy="78" r="20" fill="#00ACC1"/><circle cx="512" cy="62" r="24" fill="#FFA726"/><circle cx="644" cy="78" r="20" fill="#7CB342"/>
+<polygon points="300,150 724,150 560,380 560,560 464,610 464,380" fill="#3949AB"/>
+<text x="512" y="775" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="94" letter-spacing="6" fill="#3949AB">TRADES LEAD</text>
+<text x="512" y="890" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="94" letter-spacing="6" fill="#00ACC1">SITES</text>
+</svg>

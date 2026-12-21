@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<circle cx="512" cy="350" r="277" fill="#FDF6E3" stroke="#2E7D32" stroke-width="26"/>
+<clipPath id="c"><circle cx="512" cy="350" r="262"/></clipPath>
+<g clip-path="url(#c)">
+<path d="M322 415 Q420 320 512 385 T702 400" fill="none" stroke="#D32F2F" stroke-width="58" stroke-linecap="round"/>
+<ellipse cx="512" cy="730" rx="240" ry="150" fill="#6D4C41"/>
+<ellipse cx="512" cy="690" rx="170" ry="120" fill="#795548"/></g>
+<text x="512" y="775" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="96" letter-spacing="6" fill="#2E7D32">GULF COAST</text>
+<text x="512" y="895" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="96" letter-spacing="6" fill="#6D4C41">WORM CO.</text>
+</svg>

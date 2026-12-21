@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<circle cx="512" cy="350" r="280" fill="#0288D1"/>
+<clipPath id="c"><circle cx="512" cy="350" r="280"/></clipPath>
+<g clip-path="url(#c)" fill="none" stroke-width="32">
+<path d="M232 360 Q302 315 372 360 T512 360 T652 360 T792 360" stroke="#4FC3F7"/>
+<path d="M232 455 Q302 410 372 455 T512 455 T652 455 T792 455" stroke="#E1F5FE"/>
+<path d="M232 550 Q302 505 372 550 T512 550 T652 550 T792 550" stroke="#01579B"/></g>
+<circle cx="677" cy="182" r="47" fill="#FFD54F"/>
+<circle cx="512" cy="350" r="280" fill="none" stroke="#01579B" stroke-width="22"/>
+<text x="512" y="780" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="100" letter-spacing="8" fill="#01579B">DAHLE</text>
+<text x="512" y="905" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="100" letter-spacing="8" fill="#0288D1">POOLS</text>
+</svg>
