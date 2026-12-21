@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="color-scheme" content="dark"/>
+<link rel="icon" href="./icons/icon-192.png"/>
+<link rel="manifest" href="./manifest.webmanifest"/>
+<meta name="theme-color" content="#ff6b1a"/>
+<meta name="description" content="Engine Removal™ is a step-by-step mechanic game: pull a 5.3L V8 out of a 2018 Silverado in the real, safe shop order — 24 steps, the right tool for every part, pro tips, timed and challenge modes."/>
+<title>Engine Removal™ — Step by Step Mechanic Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1215;--panel:#171c21;--panel2:#1e262e;--line:#2b363f;--orange:#ff6b1a;--amber:#ffb020;--green:#22c55e;--red:#ef4444;--blue:#38bdf8;--text:#f2f5f7;--mut:#9fb0bc;--radius:16px}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font-family:Barlow,system-ui,sans-serif}body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{min-height:44px;cursor:pointer;font-family:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 14px 28px}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(32px,6vw,58px);line-height:.9;margin:0;letter-spacing:.02em;text-transform:uppercase}h1 span{color:var(--orange)}
+.sub{color:var(--mut);max-width:620px;line-height:1.45;margin:8px 0 0;font-size:15px}
+.vehicle{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:230px}
+.vehicle b{display:block;font-size:17px}.vehicle span{color:var(--mut);font-size:13px}
+.hud{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
+.hud div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.hud small{display:block;color:var(--mut);font-size:11px;letter-spacing:.12em;text-transform:uppercase}.hud strong{font-size:22px}
+.bar{height:12px;background:#242e36;border-radius:99px;overflow:hidden;border:1px solid var(--line)}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--orange),var(--amber));width:0%;transition:width .4s}
+.barMeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:13px;margin:6px 2px 12px}@media(max-width:640px){.barMeta{flex-direction:column;gap:2px}}
+.layout{display:grid;grid-template-columns:1.35fr .95fr;gap:14px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.hud{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.cardHead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.cardHead b{font-family:"Barlow Condensed";font-size:20px;letter-spacing:.04em;text-transform:uppercase}
+.pill{font-size:12px;font-weight:800;padding:6px 10px;border-radius:99px;background:#2a2118;color:var(--amber);border:1px solid #5a3a12}
+.pill.blue{background:#122a3a;color:var(--blue);border-color:#1e4a63}
+.bay{padding:10px;background:radial-gradient(600px 300px at 50% 0%,#24303a, #12181d)}
+svg{width:100%;height:auto;display:block}
+.part{cursor:pointer}.part .shape{stroke:#3d4e5c;stroke-width:2}.part:hover .shape{stroke:var(--amber)}
+.part.target .shape{stroke:var(--orange);stroke-width:3;filter:drop-shadow(0 0 8px rgba(255,107,26,.8))}
+.part.done{opacity:.28}.part.done .shape{stroke:#22c55e}
+.partLabel{font:700 11px Barlow,sans-serif;fill:#e8eef2;pointer-events:none}.partSub{font:600 9px Barlow,sans-serif;fill:#9fb0bc;pointer-events:none}
+.feedback{min-height:52px;padding:10px 14px;border-top:1px solid var(--line);font-weight:600;line-height:1.4}.feedback.good{color:#86efac}.feedback.bad{color:#fca5a5}.feedback.warn{color:#fcd34d}
+.stepBody{padding:16px}
+.stepKicker{color:var(--orange);font-weight:800;letter-spacing:.14em;font-size:12px;text-transform:uppercase}
+.stepBody h2{font-family:"Barlow Condensed";font-size:34px;line-height:1;margin:6px 0 8px}
+.stepBody p{color:#d6dee4;line-height:1.55;margin:0 0 10px}
+.why{background:#121a20;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:14px;line-height:1.5;color:var(--mut)}.why b{color:var(--text)}
+.danger{margin-top:10px;background:#2a1512;border:1px solid #6b2418;color:#fecaca;border-radius:12px;padding:11px 12px;font-size:14px;line-height:1.45}
+.phase{margin-top:16px}.phaseTitle{font-weight:800;margin-bottom:8px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.toolBtn{background:#222c35;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:left;font-weight:700}
+.toolBtn small{display:block;color:var(--mut);font-weight:500;margin-top:2px}
+.toolBtn.correct{background:#14301d;border-color:var(--green);color:#bbf7d0}.toolBtn.wrong{background:#351717;border-color:var(--red)}
+.workBox{display:none;background:#10161b;border:1px dashed #3d4e5c;border-radius:12px;padding:14px;text-align:center}
+.workBox.show{display:block}
+.bolts{display:flex;justify-content:center;gap:8px;margin:10px 0;flex-wrap:wrap}.bolt{width:34px;height:34px;border-radius:50%;background:#334155;border:2px solid #64748b;display:grid;place-items:center;font-weight:900}.bolt.off{background:var(--green);border-color:var(--green);color:#052e12;text-decoration:line-through}
+.bigBtn{width:100%;background:var(--orange);color:#fff;border:0;border-radius:12px;font-weight:900;font-size:17px;padding:13px}
+.bigBtn:active{transform:scale(.99)}.bigBtn.green{background:var(--green);color:#06280f}.bigBtn.ghost{background:#26313b;color:var(--text);border:1px solid var(--line)}
+.hintBtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.hintBtns button{background:#1f2933;border:1px solid var(--line);color:var(--text);border-radius:10px;font-weight:800;padding:8px 4px;font-size:13px}
+.hintBtns button span{display:block;color:var(--mut);font-weight:600;font-size:11px}
+.hintBox{display:none;margin-top:10px;background:#231a08;border:1px solid #6b4e12;color:#fde68a;border-radius:12px;padding:12px;line-height:1.5;font-size:14px}.hintBox.show{display:block}
+.tray{margin-top:14px}.trayGrid{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px}.chip{font-size:12px;font-weight:700;background:#1e2a22;border:1px solid #2f4a36;color:#bbf7d0;padding:6px 9px;border-radius:99px}.empty{color:var(--mut);font-size:13px}
+.check{margin-top:14px}.checkList{max-height:340px;overflow:auto;padding:8px}
+.checkItem{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:10px;font-size:14px;color:var(--mut)}.checkItem.cur{background:#2a2118;color:var(--text);border:1px solid #5a3a12}.checkItem.done{color:#86efac}.checkItem .n{width:26px;height:26px;flex:0 0 26px;border-radius:50%;background:#2b363f;display:grid;place-items:center;font-size:12px;font-weight:900;color:var(--text)}.checkItem.done .n{background:var(--green);color:#052e12}
+details{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}summary{font-weight:800;min-height:36px;display:flex;align-items:center;cursor:pointer}details p,details li{color:var(--mut);line-height:1.55;font-size:14px}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.modes button{border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:8px 14px;font-weight:800}.modes button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.streakLine{color:var(--amber);font-weight:700;font-size:13px;margin:10px 0 0;min-height:18px;line-height:1.45}
+.win{display:none;text-align:center;padding:22px}.win.show{display:block}.win h2{font-family:"Barlow Condensed";font-size:44px;margin:4px 0}.grade{font-size:64px}
+.meter{height:10px;background:#2b363f;border-radius:99px;overflow:hidden;margin:8px 0}.meter i{display:block;height:100%;background:var(--blue);width:0%}
+.tipToggle{width:100%;background:#122a3a;border:1px solid #1e4a63;color:var(--blue);border-radius:12px;font-weight:800;padding:10px 12px;text-align:left;font-size:15px}.tipToggle span{float:right;color:var(--text);font-size:13px}
+.tipBox{display:none;margin-top:8px;background:#0e1c26;border:1px solid #1e4a63;color:#bae6fd;border-radius:12px;padding:12px;line-height:1.55;font-size:14px}.tipBox.show{display:block}
+.famJump{display:inline-flex;align-items:center;margin-top:10px;color:var(--amber);font-weight:800;text-decoration:none;border:1px solid #5a3a12;background:#2a2118;padding:9px 14px;border-radius:99px;min-height:44px;font-size:14px}
+.fam{margin-top:14px}.famBody{padding:14px}
+.famHub{display:block;background:var(--orange);color:#fff;font-weight:900;text-align:center;padding:13px;border-radius:12px;text-decoration:none;font-size:16px;line-height:1.35}
+.famBody h3{font-family:"Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amber);margin:18px 0 8px;font-size:18px}
+.famGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.famGrid a{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);text-decoration:none;font-weight:700;font-size:14px;min-height:44px;display:flex;align-items:center;line-height:1.3}
+.famGrid a:active{border-color:var(--orange);color:var(--amber)}
+</style>
+<script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js").catch(function () {});
+        });
+      }
+    </script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>Pull The Motor.<br><span>Step By Step.</span></h1><p class="sub">A very detailed, real-order engine removal game. Pick the right tool, work the right part, drain fluids safely, label everything — and lift a 5.3L V8 out clean, like a pro in a real shop.</p>
+    <div class="modes" role="group" aria-label="Difficulty">
+      <button class="on" data-mode="guided" onclick="setMode(this)">🛠️ Guided Shop</button>
+      <button data-mode="pro" onclick="setMode(this)">⏱️ Pro — Timed</button>
+      <button data-mode="master" onclick="setMode(this)">🏆 Master Tech — No Free Hints</button>
+      <button onclick="startChallenge()">⚡ Challenge Mode — Beat Your Best Pull</button>
+    </div>
+    <p class="streakLine" id="streakLine"></p>
+    <p class="streakLine" id="challengeLine"></p>
+    <a class="famJump" href="#appFamily">📱 Dahle App Family™ — browse all my apps ↓</a></div>
+    <div class="vehicle"><b>2018 Silverado 1500</b><span>5.3L EcoTec3 V8 • 6L80 Auto • 4WD<br>Job: Engine removal for rebuild<br>Bay 3 • Dahle Mechanics™ • Houston, TX</span></div>
+  </div>
+
+  <div class="hud">
+    <div><small>Step</small><strong id="hStep">1 / 24</strong></div>
+    <div><small>Shop Score</small><strong id="hScore">1000</strong></div>
+    <div><small>Time</small><strong id="hTime">00:00</strong></div>
+    <div><small>Hints Used</small><strong id="hHints">0</strong></div>
+    <div><small>Mistakes</small><strong id="hMist">0</strong></div>
+  </div>
+  <div class="bar"><i id="prog"></i></div><div class="barMeta"><span id="progTxt">0 parts removed</span><span>⚠️ Real order matters — skip a step in a real shop and you break parts or get hurt.</span></div>
+
+  <div class="layout">
+    <div>
+      <div class="card">
+        <div class="cardHead"><b id="viewTitle">🔍 Engine Bay — Top View</b><span class="pill" id="viewPill">VIEW: BAY</span></div>
+        <div class="bay">
+        <!-- ENGINE BAY SVG -->
+        <svg id="baySvg" viewBox="0 0 800 540" role="img" aria-label="Detailed engine bay diagram">
+          <rect x="10" y="10" width="780" height="520" rx="22" fill="#1a232c" stroke="#344454" stroke-width="2"/>
+          <text x="400" y="34" text-anchor="middle" fill="#7d93a5" font-size="11" font-weight="700" letter-spacing="2">FRONT OF TRUCK ↓ &nbsp;•&nbsp; CLICK THE GLOWING PART TO WORK IT</text>
+          <!-- Radiator -->
+          <g class="part" data-part="radiator" onclick="clickPart('radiator')"><rect class="shape" x="90" y="440" width="620" height="58" rx="10" fill="#2f4a5e"/><text class="partLabel" x="400" y="466" text-anchor="middle">RADIATOR + ELECTRIC FANS</text><text class="partSub" x="400" y="482" text-anchor="middle">drains from petcock • lower left</text></g>
+          <g class="part" data-part="hoseTop" onclick="clickPart('hoseTop')"><path d="M180 440 Q180 360 300 350" fill="none" stroke="rgba(0,0,0,0)" stroke-width="76" pointer-events="stroke"/><path class="shape" d="M180 440 Q180 360 300 350" fill="none" stroke-width="16"/><text class="partLabel" x="150" y="395">UPPER HOSE</text></g>
+          <g class="part" data-part="hoseLow" onclick="clickPart('hoseLow')"><path d="M620 440 Q620 370 520 355" fill="none" stroke="rgba(0,0,0,0)" stroke-width="76" pointer-events="stroke"/><path class="shape" d="M620 440 Q620 370 520 355" fill="none" stroke-width="16"/><text class="partLabel" x="610" y="395">LOWER HOSE</text></g>
+          <!-- Battery -->
+          <g class="part" data-part="battery" onclick="clickPart('battery')"><rect class="shape" x="48" y="60" width="130" height="92" rx="10" fill="#3a2a2a"/><circle cx="82" cy="84" r="12" fill="#111"/><circle cx="144" cy="84" r="12" fill="#7f1d1d"/><text class="partLabel" x="113" y="128" text-anchor="middle">BATTERY</text><text class="partSub" x="113" y="143" text-anchor="middle">− NEG first!</text></g>
+          <!-- Air intake -->
+          <g class="part" data-part="intake" onclick="clickPart('intake')"><rect class="shape" x="230" y="52" width="340" height="62" rx="12" fill="#334155"/><text class="partLabel" x="400" y="80" text-anchor="middle">AIR INTAKE TUBE + AIRBOX</text><text class="partSub" x="400" y="97" text-anchor="middle">MAF sensor • throttle body inlet</text></g>
+          <!-- Engine block -->
+          <g id="engineGroup">
+          <g class="part" data-part="engine" onclick="clickPart('engine')"><rect class="shape" x="250" y="135" width="300" height="210" rx="18" fill="#4b3a22" stroke="#8a6a2f"/><text class="partLabel" x="400" y="215" text-anchor="middle" font-size="18">5.3L V8 ENGINE</text><text class="partSub" x="400" y="236" text-anchor="middle">intake manifold • coil packs • valve covers</text><text class="partSub" x="400" y="254" text-anchor="middle">oil fill • dipstick • fuel rails</text><rect x="285" y="275" width="230" height="34" rx="8" fill="#2c2416"/><text class="partSub" x="400" y="296" text-anchor="middle">— ENGINE MOUNTS BELOW —</text></g>
+          <g class="part" data-part="harness" onclick="clickPart('harness')"><path d="M250 160 Q160 220 190 320 Q210 380 300 345" fill="none" stroke="rgba(0,0,0,0)" stroke-width="84" pointer-events="stroke"/><path class="shape" d="M250 160 Q160 220 190 320 Q210 380 300 345" fill="none" stroke-width="10" stroke="#7c3aed"/><text class="partLabel" x="132" y="265">WIRING</text><text class="partLabel" x="132" y="280">HARNESS</text></g>
+          <g class="part" data-part="fuel" onclick="clickPart('fuel')"><circle class="shape" cx="575" cy="165" r="28" fill="#14532d"/><text class="partLabel" x="575" y="162" text-anchor="middle">FUEL</text><text class="partLabel" x="575" y="176" text-anchor="middle">LINE</text></g>
+          </g>
+          <!-- Alternator -->
+          <g class="part" data-part="alternator" onclick="clickPart('alternator')"><circle class="shape" cx="620" cy="245" r="46" fill="#475569"/><text class="partLabel" x="620" y="242" text-anchor="middle">ALTERNATOR</text><text class="partSub" x="620" y="258" text-anchor="middle">charge wire</text></g>
+          <!-- AC -->
+          <g class="part" data-part="ac" onclick="clickPart('ac')"><circle class="shape" cx="180" cy="245" r="44" fill="#164e63"/><text class="partLabel" x="180" y="242" text-anchor="middle">A/C COMP.</text><text class="partSub" x="180" y="258" text-anchor="middle">set aside</text></g>
+          <!-- PS -->
+          <g class="part" data-part="ps" onclick="clickPart('ps')"><circle class="shape" cx="625" cy="345" r="36" fill="#3b2f4a"/><text class="partLabel" x="625" y="342" text-anchor="middle">P/STEER</text><text class="partSub" x="625" y="357" text-anchor="middle">pump</text></g>
+          <!-- Belt -->
+          <g class="part" data-part="belt" onclick="clickPart('belt')"><ellipse class="shape" cx="400" cy="385" rx="210" ry="28" fill="#94a3b8" fill-opacity="0.08" stroke="#94a3b8" stroke-width="10"/><text class="partLabel" x="400" y="390" text-anchor="middle">SERPENTINE BELT + TENSIONER</text></g>
+          <!-- Exhaust -->
+          <g class="part" data-part="exhaust" onclick="clickPart('exhaust')"><rect class="shape" x="52" y="330" width="120" height="52" rx="10" fill="#5b2c1a"/><text class="partLabel" x="112" y="353" text-anchor="middle">EXHAUST</text><text class="partSub" x="112" y="368" text-anchor="middle">manifold / Y-pipe</text></g>
+          <!-- Starter / underside hint -->
+          <g class="part" data-part="starter" onclick="clickPart('starter')"><rect class="shape" x="610" y="60" width="132" height="58" rx="10" fill="#3f3f46"/><text class="partLabel" x="676" y="84" text-anchor="middle">STARTER</text><text class="partSub" x="676" y="100" text-anchor="middle">underside • rear</text></g>
+          <g class="part" data-part="trans" onclick="clickPart('trans')"><rect class="shape" x="285" y="355" width="230" height="0" fill="none"/></g>
+          <!-- Hoist (hidden until end) -->
+          <g id="hoistG" style="display:none"><line x1="400" y1="0" x2="400" y2="110" stroke="#ffb020" stroke-width="6"/><line x1="330" y1="110" x2="400" y2="150" stroke="#ffb020" stroke-width="4"/><line x1="470" y1="110" x2="400" y2="150" stroke="#ffb020" stroke-width="4"/><rect x="300" y="0" width="200" height="22" rx="6" fill="#ffb020"/><text x="400" y="15" text-anchor="middle" font-size="11" font-weight="900" fill="#111">ENGINE HOIST + LEVELER</text></g>
+        </svg>
+        </div>
+        <div class="feedback" id="feedback">👋 Welcome to Bay 3. Read Step 1, pick the correct tool, then work the glowing part. Stuck? Ask for a hint — pros do.</div>
+      </div>
+
+      <div class="card tray"><div class="cardHead"><b>🧺 Parts Tray — Removed &amp; Labeled</b><span class="pill blue" id="trayCount">0 parts</span></div><div class="trayGrid" id="tray"><span class="empty">Nothing removed yet. Every part you pull lands here, bagged &amp; tagged — no lost bolts.</span></div></div>
+
+      <div class="card check"><div class="cardHead"><b>📋 Full Job Checklist</b><span class="pill">24 STEPS</span></div><div class="checkList" id="checkList"></div></div>
+
+      <details><summary>📖 Shop Manual — Specs for this job (tap to open)</summary>
+        <ul>
+          <li><b>Coolant:</b> ~16.6 qt Dex-Cool total system — drain into a clean pan, never the floor drain.</li>
+          <li><b>Engine oil:</b> 8 qt 0W-20 — drain before pull if the motor is being rebuilt.</li>
+          <li><b>Fuel pressure:</b> 50–60 psi in the rail — relieve it BEFORE opening any fuel line.</li>
+          <li><b>Battery:</b> Negative cable FIRST off, negative LAST on. Always.</li>
+          <li><b>A/C:</b> Do NOT open refrigerant lines — unbolt the compressor and tie it aside with the lines attached.</li>
+          <li><b>Torque converter:</b> 3 bolts through the inspection window — rotate the flexplate to reach each one. Push the converter BACK into the trans so it doesn't fall out.</li>
+          <li><b>Hoist:</b> Rated chains + leveler, lift 2 inches, STOP, shake-test and full walk-around before going higher.</li>
+        </ul>
+        <p>Bag &amp; tag every bolt group. Photograph every connector before you unplug it. The reinstall is only as easy as your teardown was organized.</p>
+      </details>
+    </div>
+
+    <!-- STEP PANEL -->
+    <div>
+      <div class="card">
+        <div class="stepBody" id="stepPanel">
+          <div class="stepKicker" id="sKick">Step 1 of 24 • Safety First</div>
+          <h2 id="sTitle">—</h2><p id="sDesc">—</p>
+          <div class="why" id="sWhy"></div><div class="danger" id="sDanger"></div>
+          <div class="phase"><button class="tipToggle" id="tipToggle" onclick="toggleTip()">🔧 Pro Tip — Dahle Mechanics™ Playbook <span id="tipState">Show ▾</span></button><div class="tipBox" id="tipBox"></div></div>
+          <div class="phase"><div class="phaseTitle">1️⃣ Pick the correct tool / gear</div><div class="tools" id="tools"></div></div>
+          <div class="phase"><div class="phaseTitle">2️⃣ Do the work</div>
+            <div class="workBox" id="workBox">
+              <div id="workText">Pick the right tool first ↑</div>
+              <div class="bolts" id="bolts"></div>
+              <div class="meter"><i id="workMeter"></i></div>
+              <button class="bigBtn" id="workBtn" onclick="doWork()">WORK THE PART</button>
+              <p style="color:var(--mut);font-size:13px;margin:8px 0 0">Or tap the glowing part in the diagram — both count. Some steps you HOLD the button to drain / lift.</p>
+            </div>
+            <div id="pickFirst" style="color:var(--mut);font-size:14px;background:#10161b;border:1px dashed #3d4e5c;border-radius:12px;padding:14px;text-align:center">⬆ Choose a tool above to unlock the work</div>
+          </div>
+          <div class="phase"><div class="phaseTitle">💡 Ask for a hint</div>
+            <div class="hintBtns">
+              <button onclick="getHint(1)">Hint 1<span>Nudge • FREE</span></button>
+              <button onclick="getHint(2)">Hint 2<span>Pro Tip • −25 pts</span></button>
+              <button onclick="getHint(3)">Hint 3<span>Show Me • −60 pts</span></button>
+            </div>
+            <div class="hintBox" id="hintBox"></div>
+          </div>
+          <button class="bigBtn ghost" style="margin-top:14px" onclick="restart()">↺ Restart Job</button>
+        </div>
+        <div class="win" id="win">
+          <div class="grade">🏆</div><h2>ENGINE OUT!</h2>
+          <p id="winTxt" style="color:var(--mut);line-height:1.6"></p>
+          <div class="hud" style="grid-template-columns:1fr 1fr 1fr"><div><small>Final Score</small><strong id="wScore">0</strong></div><div><small>Time</small><strong id="wTime">—</strong></div><div><small>Grade</small><strong id="wGrade">—</strong></div></div>
+          <button class="bigBtn green" onclick="restart()">🔧 Pull Another One</button>
+          <button class="bigBtn" style="margin-top:8px" onclick="startReinstall()">↩️ BONUS: Reinstall Quiz — Reverse Order</button>
+          <button class="bigBtn ghost" style="margin-top:8px" onclick="copyResult()">📋 Copy My Result Card — Share Your Pull</button>
+          <button class="bigBtn" style="margin-top:8px;background:var(--blue);color:#06222f" onclick="shareCertificate()">🎓 Share My Completion Certificate</button>
+          <button class="bigBtn" style="margin-top:8px;background:var(--amber);color:#2a1a02" onclick="startChallenge()">⚡ Challenge Mode — Beat My Best Pull Time</button>
+          <div id="reinstall" style="text-align:left;margin-top:14px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card fam" id="appFamily">
+    <div class="cardHead"><b>📱 Dahle App Family™</b><span class="pill blue">67 APPS</span></div>
+    <div class="famBody">
+      <a class="famHub" href="../dahle-promo-hub/">⭐ See all apps in one place — Dahle Promo Hub</a>
+      <h3>Business Tools</h3>
+      <div class="famGrid">
+        <a href="../bidboard/">BidBoard™</a>
+        <a href="../booked-solid-booking-reminders/">Booked Solid™</a>
+        <a href="../contractor-job-board-houston/">Contractor Job Board — Houston</a>
+        <a href="../crewchat/">CrewChat™</a>
+        <a href="../dahle-job-cam/">Dahle Job Cam™</a>
+        <a href="../dahledash/">DahleDash™</a>
+        <a href="../easy-trader-app/">Easy Trader™</a>
+        <a href="../instant-quote-contractor-quotes-invoices/">Instant Quote™</a>
+        <a href="../lead-generator/">Lead Generator™</a>
+        <a href="../poolpro-manager/">PoolPro Manager™</a>
+        <a href="../price-book-pro-what-should-i-charge/">Price Book Pro™</a>
+        <a href="../quotecam/">QuoteCam™</a>
+        <a href="../review-rocket-automatic-review-requests/">Review Rocket™</a>
+        <a href="../shirt-order/">Shirt Order™</a>
+        <a href="../toolmaster-academy/">ToolMaster Academy™</a>
+      </div>
+      <h3>Games</h3>
+      <div class="famGrid">
+        <a href="../a-e-artificial-emotions-life-simulator-2/">A.E. Life Simulator™</a>
+        <a href="../boltpop/">BoltPop™</a>
+        <a href="../cratestack/">CrateStack™</a>
+        <a href="../creeper-kart-tool-edition/">Creeper Kart™</a>
+        <a href="../dahle-arcade-all-my-games/">Dahle Arcade™</a>
+        <a href="../dahle-valley/">Dahle Valley™</a>
+        <a href="../dragon-ball-z-vs-sonic-clash-of-speed-power/">Dragon Ball Z vs Sonic</a>
+        <a href="../dynorun/">DynoRun™</a>
+        <a href="../five-nights-at-the-shop/">Five Nights at the Shop™</a>
+        <a href="../gearmatch/">GearMatch™</a>
+        <a href="../god-of-torque/">God of Torque™</a>
+        <a href="../grand-tool-auto-houston/">Grand Tool Auto: Houston™</a>
+        <a href="../highwayhaul/">HighwayHaul™</a>
+        <a href="../legend-of-the-master-wrench/">Legend of the Master Wrench™</a>
+        <a href="../mall-tycoon/">Mall Tycoon™</a>
+        <a href="../partshunt/">PartsHunt™</a>
+        <a href="../puff-puff-pass-the-rotation-game/">Puff Puff Pass™</a>
+        <a href="../red-wrench-redemption/">Red Wrench Redemption™</a>
+        <a href="../robot-lab-build-race-bridge/">Robot Lab™</a>
+        <a href="../the-sims-today-s-era/">The Sims — Today's Era</a>
+        <a href="../the-torque-ring/">The Torque Ring™</a>
+        <a href="../the-wrencher/">The Wrencher™</a>
+        <a href="../tool-chest-domination/">Tool Chest Domination™</a>
+        <a href="../tool-kombat/">Tool Kombat™</a>
+        <a href="../tool-warriors-dynasty-of-the-shop/">Tool Warriors™</a>
+        <a href="../toolbox-tycoon/">ToolBox Tycoon™</a>
+        <a href="../toolcraft/">Toolcraft™</a>
+        <a href="../toolcraft-evolve-starcraft-tool-edition/">ToolCraft Evolve™</a>
+        <a href="../toolemon-tool-edition/">Toolémon™</a>
+        <a href="../tooltris/">Tooltris™</a>
+        <a href="../torquemerge/">TorqueMerge™</a>
+        <a href="../towsnake/">TowSnake™</a>
+        <a href="../wrenchword-daily/">WrenchWord Daily™</a>
+      </div>
+      <h3>Kids &amp; Learning</h3>
+      <div class="famGrid">
+        <a href="../kids-learning-adventure/">Kids Learning Adventure™</a>
+        <a href="../kids-tool-learning-app/">Kids Tool Learning™</a>
+        <a href="../reading-adventure-game/">Reading Adventure Game™</a>
+        <a href="../scary-maze-tool-edition-kids/">Scary Maze (Kids)™</a>
+        <a href="../tool-kids-arcade-top-5-tool-editions/">Tool Kids Arcade™</a>
+        <a href="../tool-snap-tool-hunter-camera-game/">Tool Snap™</a>
+      </div>
+      <h3>Video &amp; Social</h3>
+      <div class="famGrid">
+        <a href="../bloopertube/">BlooperTube™</a>
+        <a href="../dahletube/">DahleTube™</a>
+        <a href="../neighborhood-video-marketplace-houston/">Neighborhood Video Marketplace™</a>
+        <a href="../shopgram/">ShopGram™</a>
+        <a href="../torquetunes/">TorqueTunes™</a>
+        <a href="../wrenchreels/">WrenchReels™</a>
+      </div>
+      <h3>Everyday Tools</h3>
+      <div class="famGrid">
+        <a href="../before-after-trade-photo-maker/">Before &amp; After Photo Maker™</a>
+        <a href="../family-locator-stickers/">FindMyThing™</a>
+        <a href="../free-money-finder/">Free Money Finder™</a>
+        <a href="../maintenance-app/">YouMaintain™</a>
+        <a href="../nearyou-2/">NearYou™</a>
+        <a href="../three-apps-in-one/">Three Apps in One™</a>
+      </div>
+    </div>
+  </div>
+  <p style="color:var(--mut);font-size:12px;text-align:center;margin-top:16px;line-height:1.6">Training game — real trucks need the factory service manual, rated stands &amp; a second set of eyes on the hoist. Never work under a load held only by a hoist.<br><b style="color:var(--text)">Engine Removal™</b> • A Dahle Mechanics™ training game • Houston, TX<br><a href="#appFamily" style="color:var(--amber);font-weight:800;text-decoration:none">📱 Dahle App Family™ — browse all my apps</a></p>
+</div>
+
+<script>
+var STEPS=[
+{t:"Park, Chock & Suit Up",cat:"Safety First",part:"engine",tool:"Wheel chocks + PPE",tools:[["Wheel chocks + PPE","chocks, glasses, gloves"],["Impact gun","tempting — wrong first move"],["Torque wrench","for reinstall, not yet"],["Code reader","no codes to read yet"]],bolts:2,verb:"SET CHOCKS & PPE ✓",desc:"Roll the truck into Bay 3, park on flat concrete, transmission in Park, parking brake ON. Chock both rear wheels front AND back. Put on safety glasses and gloves.",why:"<b>Why first:</b> Everything after this involves a 5,000-lb truck, hot fluids and a 500-lb engine in the air. Pros set up safety before they touch a wrench.",danger:"⚠️ Never trust a jack alone. If you raise it later, it's jack stands on the frame — every time.",h1:"Before any bolt turns, the truck must not be able to roll — and your eyes need protection.",h2:"Chock BOTH sides of a rear tire, set the parking brake, glasses + gloves on.",h3:"Pick 'Wheel chocks + PPE', then work the engine area twice to set everything."},
+{t:"Disconnect the Battery — Negative First",cat:"Electrical Safety",part:"battery",tool:"10mm wrench",tools:[["10mm wrench","fits the cable clamp"],["Pliers","will chew the terminal"],["8mm socket","too small for this clamp"],["Bare hands","sparks + acid — no"]],bolts:1,verb:"LOOSEN & LIFT NEGATIVE CABLE",desc:"Find the battery. Loosen the NEGATIVE (−, black) cable clamp first and tuck it aside so it can't spring back onto the terminal. Then the positive. Tape or bag the ends.",why:"<b>Why negative first:</b> If your wrench touches metal while loosening negative, nothing happens. Do positive first and touch metal — dead short, sparks, melted wrench.",danger:"⚠️ Shorting a battery can weld your tool and spray acid. Negative first, every vehicle, every time.",h1:"One cable always comes off before the other. Think about which one can't spark.",h2:"NEGATIVE first — it's the black cable marked with a minus sign (−).",h3:"Pick the 10mm wrench and click the BATTERY (top-left of the bay)."},
+{t:"Drain the Coolant",cat:"Fluids",part:"radiator",tool:"Drain pan + pliers",hold:true,tools:[["Drain pan + pliers","pan under the petcock"],["Garden hose","that's for refilling"],["Oil filter wrench","wrong fluid system"],["Shop towel only","16 quarts says no"]],bolts:4,verb:"HOLD TO DRAIN COOLANT",desc:"Engine COLD. Big drain pan under the radiator petcock (lower corner). Open the petcock, pop the radiator cap to let it flow. HOLD the work button and drain it all.",why:"<b>Why cold:</b> Hot coolant is pressurized steam waiting to happen. And draining now means no green flood when you pull the hoses later.",danger:"⚠️ Coolant is sweet-tasting and toxic to pets. Pan it, bottle it, wipe every spill.",h1:"There's a little drain valve at the bottom corner of the radiator.",h2:"It's called the petcock. Pan underneath FIRST, then open it, then the cap.",h3:"Pick 'Drain pan + pliers', then HOLD the work button until the meter fills."},
+{t:"Remove the Air Intake & Airbox",cat:"Intake",part:"intake",tool:"Flat screwdriver + 10mm",tools:[["Flat screwdriver + 10mm","clamps + airbox bolts"],["Hammer","you'll crack the tube"],["Pry bar","overkill — plastic parts"],["Impact gun","snaps plastic tabs"]],bolts:3,verb:"UNCLAMP & LIFT INTAKE OUT",desc:"Unplug the MAF sensor. Loosen the hose clamps at the throttle body and airbox, unbolt the airbox, and lift the whole intake assembly out as one piece.",why:"<b>Why now:</b> The intake sits right over the engine — it's your doorway to everything underneath, and it breaks if you leave it on during the lift.",danger:"💡 Bag the MAF sensor screws. Tiny screws vanish in a shop — that's not a mystery, it's a law.",h1:"Start at the sensor plug, then the clamps, then lift the whole thing out.",h2:"MAF plug → two hose clamps → airbox bolts → lift.",h3:"Pick 'Flat screwdriver + 10mm' and click the AIR INTAKE bar across the top."},
+{t:"Remove the Upper Radiator Hose",cat:"Cooling",part:"hoseTop",tool:"Hose clamp pliers",tools:[["Hose clamp pliers","made for spring clamps"],["Knife","cut hoses cost money"],["Vise grips","crushes the clamp"],["Hands only","spring clamps bite"]],bolts:2,verb:"SQUEEZE CLAMPS & TWIST HOSE OFF",desc:"Squeeze both spring clamps and slide them back. TWIST the hose to break the seal — never pry it with a screwdriver or you'll gouge the neck.",why:"<b>Pro move:</b> Twist, don't pry. A gouged thermostat housing neck leaks forever and the customer comes back angry.",danger:"⚠️ Expect a splash of leftover coolant even after draining. Pan stays underneath.",h1:"Two clamps, one at each end. Then twist — don't pry.",h2:"Clamp pliers on the spring clamps, slide them back, twist the hose free.",h3:"Pick 'Hose clamp pliers' and click the UPPER HOSE (curved hose, left side)."},
+{t:"Remove the Lower Radiator Hose",cat:"Cooling",part:"hoseLow",tool:"Hose clamp pliers",tools:[["Hose clamp pliers","same tool, other hose"],["10mm socket","no bolts on a hose"],["Drain pan only","you still need the clamps off"],["Saw","absolutely not"]],bolts:2,verb:"REMOVE LOWER HOSE",desc:"Same drill, bottom hose: clamps back, twist free at the water pump and radiator. The rest of the coolant hiding in the block comes out here.",why:"<b>Why both hoses now:</b> The radiator can't come out with hoses attached, and a hose left on the engine snags during the lift.",danger:"💡 Lower hose = the sneaky flood. Keep the pan under it until it's fully off.",h1:"Mirror image of the last step — just lower and on the other side.",h2:"Clamps back, twist at both ends, pan ready for the block's leftover coolant.",h3:"Pick 'Hose clamp pliers' and click the LOWER HOSE (curved hose, right side)."},
+{t:"Pull the Radiator & Fans",cat:"Cooling",part:"radiator",tool:"10mm socket + ratchet",tools:[["10mm socket + ratchet","shroud + mount bolts"],["Crowbar","bends the core support"],["Impact gun full send","strips the small bolts"],["Cutting torch","it's a radiator, not a safe"]],bolts:4,verb:"UNBOLT & LIFT RADIATOR OUT",desc:"Unplug the fan connectors, unbolt the shroud and upper mounts, and lift the radiator + fan assembly straight up and out. Set it fins-up where nothing can fall on it.",why:"<b>Why it comes out:</b> You need every inch of room to swing the engine forward and up. One bent fin patch is fine — a hoist chain through the core is a new radiator.",danger:"⚠️ Radiator fins are razor sharp and crush if you look at them wrong. Gloves on, set it somewhere safe.",h1:"Fans plug in electrically — unplug before you lift or you'll rip the harness.",h2:"Fan plugs → shroud bolts → upper mounts → lift straight up, two hands.",h3:"Pick '10mm socket + ratchet' and click the RADIATOR bar at the front (bottom of diagram)."},
+{t:"Remove the Serpentine Belt",cat:"Drive Belt",part:"belt",tool:"Belt tensioner tool / 15mm",tools:[["Belt tensioner tool / 15mm","rotates the tensioner"],["Pry bar on the belt","damages pulleys"],["Knife","new belt budget: yours"],["Start the engine & pull","never. Ever."]],bolts:1,verb:"RELEASE TENSION & SLIP BELT OFF",desc:"Draw the belt routing FIRST (photo it!). Put the tool on the tensioner, rotate to release tension, slip the belt off the smooth pulley, and ease the tensioner back.",why:"<b>Why the photo:</b> A serpentine belt has exactly one correct route and about nine wrong ones that almost fit. Your future self says thanks.",danger:"⚠️ The tensioner is spring-loaded and snaps back hard. Slow, controlled release — fingers clear of the belt path.",h1:"One pulley in the system is spring-loaded. That's your release point.",h2:"It's the tensioner — rotate it with the 15mm tool and the whole belt goes slack.",h3:"Pick 'Belt tensioner tool / 15mm' and click the SERPENTINE BELT loop."},
+{t:"Remove the Alternator",cat:"Accessories",part:"alternator",tool:"13mm + 15mm sockets",tools:[["13mm + 15mm sockets","bracket + mount bolts"],["Allen keys","wrong fasteners"],["Hammer","cracked case, dead alternator"],["Wire cutters","that charge wire unbolts!"]],bolts:3,verb:"UNBOLT ALTERNATOR",desc:"Unplug the regulator connector, unbolt and bag the big charge wire (battery's already disconnected — see why Step 2 mattered?), then the mounting bolts. Lift it out.",why:"<b>Why accessories come off:</b> Every accessory left on is weight, width, and one more thing to smash against the firewall during the lift.",danger:"💡 The charge wire terminal gets a bag or tape — bare terminals find ground like they have GPS.",h1:"Wires first, then bolts. The big wire has its own nut — don't cut anything.",h2:"Plug → charge-wire nut → mounting bolts → out.",h3:"Pick '13mm + 15mm sockets' and click the ALTERNATOR (round part, upper right)."},
+{t:"Unbolt the A/C Compressor — Lines ON",cat:"Accessories",part:"ac",tool:"13mm socket + bungee",tools:[["13mm socket + bungee","unbolt & tie aside"],["Refrigerant recovery machine","only if opening lines — you're not"],["Line wrenches to open it","vents refrigerant — illegal & wrong"],["Sawzall","no. Just no."]],bolts:3,verb:"UNBOLT & TIE COMPRESSOR ASIDE",desc:"Unplug the clutch connector, unbolt the compressor, and tie it aside to the inner fender WITH THE REFRIGERANT LINES STILL ATTACHED. Do not open the lines.",why:"<b>Why lines stay on:</b> Opening the system means recovery equipment, a vacuum, new seals and a recharge. Tying it aside costs one bungee cord.",danger:"⚠️ Venting refrigerant is illegal and frostbite in a can. Lines stay closed — full stop.",h1:"This part moves — but its hoses do NOT get disconnected.",h2:"Unbolt it, swing it to the fender, bungee it there. Lines attached the whole time.",h3:"Pick '13mm socket + bungee' and click the A/C COMPRESSOR (round part, left side)."},
+{t:"Remove the Power Steering Pump",cat:"Accessories",part:"ps",tool:"13mm socket + drain pan",tools:[["13mm socket + drain pan","bolts + fluid catch"],["Impact gun","pulley bolts strip easy"],["Torch","fluid is flammable"],["Nothing — leave it","it blocks the lift path"]],bolts:3,verb:"UNBOLT P/S PUMP",desc:"Pan underneath — P/S fluid goes everywhere. Cap the lines, unbolt the pump through the pulley holes, and set it aside with the reservoir.",why:"<b>Why cap the lines:</b> An open P/S line drips for hours and dirt in the system kills the new pump. Caps or a clean rag + bag.",danger:"⚠️ P/S fluid on a hot exhaust = smoke show. Clean spills now, not later.",h1:"Fluid first (pan + caps), then the bolts hiding behind the pulley.",h2:"The pulley has holes in it on purpose — your socket goes through them.",h3:"Pick '13mm socket + drain pan' and click the P/STEER PUMP (lower right)."},
+{t:"Relieve Fuel Pressure & Disconnect Fuel Lines",cat:"Fuel System",part:"fuel",tool:"Fuel line disconnect tool",tools:[["Fuel line disconnect tool","releases the quick-connect"],["Pliers squeeze & yank","breaks the fitting"],["Screwdriver pry","sparks + broken line"],["Just pull hard","fuel spray at 55 psi"]],bolts:2,verb:"RELIEVE, THEN DISCONNECT FUEL",desc:"Pull the fuel pump fuse, run the engine until it stalls — pressure relieved. Then use the disconnect tool on the quick-connect fitting. Rag over it, glasses on.",why:"<b>Why relieve first:</b> The rail holds 50–60 psi. Crack a line at full pressure and you get a fuel shower next to a hot engine bay.",danger:"🔥 Fuel + spark = fire. No smoking, no droplights with cracked bulbs, extinguisher in reach.",h1:"The fuel system is pressurized even with the engine off. Bleed it first.",h2:"Fuse out → run it till it stalls → THEN the disconnect tool on the fitting.",h3:"Pick 'Fuel line disconnect tool' and click the FUEL LINE (green circle, upper right of engine)."},
+{t:"Label & Disconnect the Wiring Harness",cat:"Electrical",part:"harness",tool:"Masking tape + marker + phone",tools:[["Masking tape + marker + phone","label & photo everything"],["Memory","you will forget. Everyone does."],["Wire cutters","harness costs $800"],["Colored zip ties only","labels beat colors"]],bolts:5,verb:"LABEL & UNPLUG EACH CONNECTOR",desc:"THE most important step for an easy reinstall. Tape-label and photograph EVERY connector: coils, injectors, sensors, grounds. Unplug gently — squeeze the tab, never yank the wires.",why:"<b>Why pros label:</b> Two connectors on this harness look identical and reach each other's sensors. Swap them on reinstall and you'll chase a no-start for a day.",danger:"💡 Brittle plastic tabs snap in cold weather. Warm, squeeze, wiggle — patience is the tool.",h1:"Five connectors in this step. Every single one gets a label before it comes off.",h2:"Tape + marker on BOTH sides of each plug, plus a phone photo of the whole harness.",h3:"Pick 'Masking tape + marker + phone' and click the WIRING HARNESS (purple line, left of engine) 5 times."},
+{t:"Disconnect the Exhaust at the Manifolds",cat:"Exhaust",part:"exhaust",tool:"15mm deep socket + penetrant",tools:[["15mm deep socket + penetrant","rusty flange nuts"],["Impact gun dry","snaps studs in the manifold"],["Torch first","last resort, fire risk"],["Hammer & chisel","stud replacement party"]],bolts:4,verb:"SOAK & UNBOLT EXHAUST FLANGES",desc:"Soak the manifold-to-Y-pipe flange nuts in penetrant and wait. Then work each nut back and forth slowly. Drop the Y-pipe clear of the manifolds.",why:"<b>Why the soak + patience:</b> Exhaust hardware lives in heat cycles and rust. Snap a stud and a 10-minute job becomes drilling in the worst spot imaginable.",danger:"⚠️ Exhaust must be stone cold. It holds heat longer than anything else in the bay.",h1:"Rusty nuts. The secret weapon is patience in a spray can.",h2:"Penetrant, wait, then rock each nut back-and-forth instead of forcing it one way.",h3:"Pick '15mm deep socket + penetrant' and click EXHAUST (left side, below harness)."},
+{t:"Remove the Starter Motor",cat:"Underside Prep",part:"starter",tool:"13mm socket + extension",tools:[["13mm socket + extension","starter bolts + wire nuts"],["Impact gun","tight space, stripped bolts"],["Pry bar","cracks the bellhousing ear"],["Leave it on","it bolts engine to trans zone"]],bolts:3,verb:"UNBOLT STARTER",desc:"From underneath: unplug and unbolt the starter wires, then the two mounting bolts. The starter bridges the engine and transmission — it must come out before they can separate.",why:"<b>Why now:</b> The starter's nose sits inside the bellhousing around the flexplate. Leave it and the engine physically cannot pull forward.",danger:"💡 Support it with one hand on the last bolt — starters are heavier than they look and toes are softer than they look.",h1:"This one lives at the back of the engine, down low — you work it from underneath.",h2:"Wires off first (battery's dead — Step 2 again), then two bolts, catch it as it frees.",h3:"Pick '13mm socket + extension' and click STARTER (top-right box in the diagram)."},
+{t:"Torque Converter Bolts — Through the Window",cat:"Transmission",part:"engine",tool:"15mm socket + pry bar to rotate",tools:[["15mm socket + pry bar to rotate","turn flexplate, 3 bolts"],["Impact gun","can't reach, will round them"],["Leave them","engine & trans stay married"],["Drop the trans first","way more work, wrong order"]],bolts:3,verb:"ROTATE & REMOVE 3 CONVERTER BOLTS",desc:"Truck safely on stands. Remove the inspection cover. Rotate the flexplate with a pry bar, and through the window, remove each of the 3 torque converter bolts as it appears. Then push the converter BACK toward the trans.",why:"<b>Why this is the #1 forgotten step:</b> Miss these and you'll lift engine AND transmission together until something bends. Every pro has a story. Don't get a story.",danger:"⚠️ Push the converter back after the last bolt or it slides out and dumps ATF everywhere — and can fall on you.",h1:"The engine and transmission are bolted together in TWO places. This is the hidden one.",h2:"Through the inspection window: rotate, bolt, rotate, bolt, rotate, bolt. Three total.",h3:"Pick '15mm socket + pry bar' and click the ENGINE 3 times — one per converter bolt."},
+{t:"Disconnect Trans Cooler Lines & Linkage",cat:"Transmission",part:"engine",tool:"Line wrench + zip ties",tools:[["Line wrench + zip ties","cooler lines + linkage"],["Adjustable wrench","rounds the fittings"],["Cut the lines","new lines + ATF shower"],["Ignore them","they'll remind you at lift-off"]],bolts:3,verb:"DISCONNECT COOLER LINES & LINKAGE",desc:"Cap the transmission cooler lines at the radiator/trans, unclip the shift linkage and the trans wiring connector. Zip-tie everything up out of the lift path.",why:"<b>Why line wrenches:</b> Cooler line fittings are soft brass. A regular wrench rounds them; a line wrench grips 5 of 6 sides.",danger:"💡 ATF is slippery as ice on concrete. Drips now, wiped now.",h1:"Three things still tie the trans to the truck: two fluid lines and the shifter.",h2:"Cooler line, cooler line, shift linkage — cap, cap, unclip, tie up.",h3:"Pick 'Line wrench + zip ties' and click the ENGINE (lower area) 3 times."},
+{t:"Support the Transmission",cat:"Transmission",part:"engine",tool:"Transmission jack",tools:[["Transmission jack","flat pad, strap it"],["Floor jack + wood","wobbles — risky second choice"],["Engine hoist","that's busy holding the engine"],["Nothing — it's light","it's 180 lbs of no"]],bolts:1,verb:"POSITION & STRAP TRANS JACK",desc:"Slide the transmission jack under the trans pan (pad on the pan rail, not the thin center), raise it until it just takes the weight, and strap the trans to the jack.",why:"<b>Why support BEFORE unbolting:</b> The engine mounts and bellhousing are currently holding the trans up. Remove them unsupported and the trans drops, bends the input shaft, and cracks the case.",danger:"⚠️ Strap it. A trans sliding off a jack is a hospital story, not a shop story.",h1:"In two steps you'll remove the last things holding the transmission up. Something else has to hold it first.",h2:"Trans jack under the pan, snug it up, strap it down.",h3:"Pick 'Transmission jack' and click the ENGINE once to set the support."},
+{t:"Unbolt the Bellhousing",cat:"Transmission",part:"engine",tool:"14mm socket + long extension + swivel",tools:[["14mm socket + long extension + swivel","top bolts are a reach"],["Short ratchet only","you'll never reach the top bolts"],["Impact on top bolt blind","cross-thread city"],["Leave top bolts","engine won't separate"]],bolts:6,verb:"REMOVE 6 BELLHOUSING BOLTS",desc:"Six bolts around the bellhousing, including the two miserable top ones you reach with a long extension and swivel from behind the trans. Bag them in order.",why:"<b>Why bag in order:</b> Bellhousing bolts are different lengths. A long bolt in a short hole on reinstall cracks the block ear.",danger:"💡 Lower the trans jack an inch to tilt the trans back — suddenly the top bolts are reachable. Pro trick.",h1:"Six bolts in a circle. The top two are the fight — reach them from behind with a long extension.",h2:"Tilt the trans back slightly on its jack, swivel socket, patience.",h3:"Pick '14mm + long extension + swivel' and click the ENGINE 6 times."},
+{t:"Remove the Engine Mount Bolts",cat:"Mounts",part:"engine",tool:"18mm socket + ratchet",tools:[["18mm socket + ratchet","through-bolts on both mounts"],["Impact gun","fine here actually — but ratchet is safer feel"],["Pry bar the engine up","mounts still bolted — bends things"],["Cutting torch","mounts are not the enemy"]],bolts:2,verb:"PULL BOTH MOUNT THROUGH-BOLTS",desc:"One long through-bolt per side. Support the engine's weight is next — for now, pull both mount through-bolts. The engine is now held by nothing but gravity and the hoist you're about to attach.",why:"<b>Milestone:</b> After this step, the ONLY things that were holding the engine in the truck are gone. Everything after is rigging and lifting.",danger:"⚠️ From here on, never put a hand between the engine and the frame. Gravity doesn't take breaks.",h1:"Two bolts left holding the engine in the truck. One per side, long ones.",h2:"18mm through-bolts, left mount and right mount.",h3:"Pick '18mm socket + ratchet' and click the ENGINE twice."},
+{t:"Attach the Hoist, Chains & Leveler",cat:"Rigging",part:"engine",tool:"Engine hoist + chains + leveler",tools:[["Engine hoist + chains + leveler","rated, bolted to lift points"],["Come-along to a rafter","rafters aren't rated for V8s"],["Rope","rope stretches, snaps, drops"],["Forklift + strap","shop legend, insurance nightmare"]],bolts:4,verb:"BOLT CHAINS TO LIFT POINTS",desc:"Bolt the chains to the factory lift points (front of one head, back of the other — diagonal). Attach the leveler. Take up slack until the chains are just snug — do NOT lift yet.",why:"<b>Why diagonal + leveler:</b> Diagonal chains balance the motor; the leveler lets you tilt the nose up and tail down to snake it past the core support and firewall.",danger:"⚠️ Grade-rated bolts into the lift points — never a manifold bolt, never a valve cover bolt.",h1:"Chains go on diagonally so the engine hangs balanced, with a crank handle to tilt it.",h2:"Front-left lift point, rear-right lift point, leveler between, snug — not lifted.",h3:"Pick 'Hoist + chains + leveler' and click the ENGINE 4 times to bolt the chains."},
+{t:"THE FINAL WALK-AROUND CHECK",cat:"Pre-Lift Check",part:"harness",tool:"Flashlight + your eyes",tools:[["Flashlight + your eyes","the most important tool here"],["More coffee","after the check"],["Hoist handle — just lift","find what's attached at 2 feet up? No."],["A buddy to yank it","buddies don't replace checklists"]],bolts:4,verb:"CHECK: HOSES • WIRES • LINES • GROUNDS",desc:"Lift the engine exactly 2 INCHES. Stop. Walk all the way around with a flashlight: any hose, wire, ground strap, or line still attached? Check the back of the heads and under both sides. This check has saved more engines than any tool.",why:"<b>The ground strap is the classic:</b> One braided ground from firewall to the back of the head, forgotten on half of all first-time pulls. It snaps at 6 inches of lift.",danger:"🔥 If anything is still attached, SET IT BACK DOWN and disconnect it. Never reach in and unplug something under a hanging load.",h1:"Four checks: hoses, wires, fuel/trans lines, and the sneaky ground strap at the back.",h2:"2 inches up, full circle with the flashlight, look BEHIND the heads especially.",h3:"Pick 'Flashlight + your eyes' and click the WIRING HARNESS area 4 times — one per check."},
+{t:"Lift the Engine Out — Slow & Tilt",cat:"The Lift",part:"engine",tool:"Hoist handle + leveler crank",hold:true,tools:[["Hoist handle + leveler crank","pump slow, tilt as you go"],["Fast pumps","swinging 500-lb pendulum"],["Two guys pulling it clear","hands off a hanging load"],["Leveler is optional","watch it hit the firewall then"]],bolts:6,verb:"HOLD TO LIFT — SLOW!",desc:"One person on the hoist, one spotter, nobody under the load. Pump SLOWLY. Tilt with the leveler — nose up, tail down — clear the mounts, walk it forward over the core support. HOLD to lift.",why:"<b>Why slow wins:</b> A swinging engine is a wrecking ball with your name on the firewall. Small pumps, constant spotter calls, stop the second anything touches.",danger:"⚠️ NEVER under a hanging engine. NEVER hands on top guiding over the fenders — push from the hoist legs, not the load.",h1:"Slow pumps. Tilt the tail down so the trans end clears, nose up over the core support.",h2:"Hold the button in short, steady progress — tilt happens automatically as it rises.",h3:"HOLD the work button and watch her come out. Spotter's watching the firewall for you."},
+{t:"Set It on the Engine Stand",cat:"Finish",part:"engine",tool:"Engine stand + 4 bolts",tools:[["Engine stand + 4 bolts","bolted through the bellhousing face"],["Leave it hanging","hoists bleed down overnight"],["Tire on the floor","can't rotate it to rebuild"],["Pallet + straps","stand is how you work on it"]],bolts:4,verb:"BOLT ENGINE TO STAND",desc:"Roll the stand to the engine, bolt the stand head to the bellhousing face with 4 bolts, THEN lower the hoist until the stand takes the full weight. Spin it once to prove it's solid. Job done.",why:"<b>Why bolt before lowering:</b> The stand must own the weight before the hoist lets go — transfer the load in order or the engine tips with the stand.",danger:"🏆 You did it the pro way: safe order, labeled harness, bagged bolts. The rebuild — and the reinstall — start easy because of how you tore it down.",h1:"The stand bolts to the flat face where the transmission was attached.",h2:"4 bolts through the stand arms into the bellhousing face, then lower the hoist away.",h3:"Pick 'Engine stand + 4 bolts' and click the ENGINE 4 times. Then celebrate."}
+];
+var idx=0,score=1000,hints=0,mistakes=0,toolOK=false,workDone=0,seconds=0,mode='guided',hintLevel=0,timer=null,reinstallIdx=0;
+var tray=[];var doneParts=[];var curTools=[];
+var SAVE_KEY='engineRemovalSaveV1',STATS_KEY='engineRemovalStatsV1';
+function dayStr(d){d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function loadJSON(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+function storeJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var stats=loadJSON(STATS_KEY)||{streak:0,lastDay:'',lastWinDay:'',best:0,wins:0};
+(function(){var t=dayStr();if(stats.lastDay!==t){var y=new Date();y.setDate(y.getDate()-1);stats.streak=(stats.lastDay===dayStr(y))?(stats.streak||0)+1:1;stats.lastDay=t;storeJSON(STATS_KEY,stats)}})();
+function saveStats(){storeJSON(STATS_KEY,stats)}
+function saveGame(){if(idx>=STEPS.length)return;storeJSON(SAVE_KEY,{idx:idx,score:score,hints:hints,mistakes:mistakes,seconds:seconds,tray:tray,doneParts:doneParts,mode:mode})}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
+function renderStreak(){var el=document.getElementById('streakLine');if(el)el.textContent='🔥 '+stats.streak+'-day shop streak • Best score: '+(stats.best?stats.best:'—')+' • Engines pulled: '+(stats.wins||0)+(stats.lastWinDay===dayStr()?' • Daily Bay Bonus banked — back tomorrow for the next one':' • Finish a pull today for the +150 Daily Bay Bonus')}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function startTimer(){if(timer)clearInterval(timer);timer=setInterval(function(){seconds++;document.getElementById('hTime').textContent=fmt(seconds);if(seconds%15===0)saveGame();if(mode==='pro'&&seconds%30===0){score=Math.max(0,score-5);upd()}},1000)}
+function upd(){document.getElementById('hScore').textContent=score;document.getElementById('hHints').textContent=hints;document.getElementById('hMist').textContent=mistakes;document.getElementById('hStep').textContent=Math.min(idx+1,24)+' / 24';document.getElementById('prog').style.width=(idx/24*100)+'%';document.getElementById('progTxt').textContent=tray.length+' parts removed • Step '+Math.min(idx+1,24)+' of 24';saveGame()}
+function setMode(btn){document.querySelectorAll('.modes button').forEach(function(b){b.classList.remove('on')});btn.classList.add('on');mode=btn.dataset.mode;document.getElementById('feedback').textContent=mode==='pro'?'⏱️ Pro mode: score ticks down every 30 seconds. Move!':mode==='master'?'🏆 Master Tech: Hint 1 costs 25 pts too. No freebies.':'🛠️ Guided Shop: Hint 1 is always free. Learn the job right.';document.getElementById('feedback').className='feedback warn';saveGame()}
+function renderCheck(){var el=document.getElementById('checkList');el.innerHTML=STEPS.map(function(s,i){return '<div class="checkItem '+(i<idx?'done':i===idx?'cur':'')+'"><span class="n">'+(i<idx?'✓':i+1)+'</span><span><b>'+s.t+'</b><br><small>'+s.cat+' • '+s.tool+'</small></span></div>'}).join('')}
+function renderStep(){
+ toolOK=false;workDone=0;hintLevel=0;
+ document.getElementById('hintBox').className='hintBox';document.getElementById('hintBox').textContent='';
+ var s=STEPS[idx];if(!s){win();return}
+ document.getElementById('sKick').textContent='Step '+(idx+1)+' of 24 • '+s.cat;
+ document.getElementById('sTitle').textContent=s.t;document.getElementById('sDesc').textContent=s.desc;
+ document.getElementById('sWhy').innerHTML=s.why;document.getElementById('sDanger').innerHTML=s.danger;
+ document.getElementById('viewTitle').textContent=idx>=14&&idx<=19?'🔍 Underside / Transmission View (working the bay diagram)':idx>=20?'🏗️ Hoist View — Rigging & Lift':'🔍 Engine Bay — Top View';
+ document.getElementById('hoistG').style.display=idx>=20?'block':'none';
+ // shuffle so the correct tool isn't always in the same slot
+ var tools=s.tools.slice();
+ for(var ti=tools.length-1;ti>0;ti--){var tj=Math.floor(Math.random()*(ti+1));var tt=tools[ti];tools[ti]=tools[tj];tools[tj]=tt}
+ curTools=tools;
+ document.getElementById('tools').innerHTML=tools.map(function(t,i){return '<button class="toolBtn" onclick="pickTool(this,'+i+')">'+t[0]+'<small>'+t[1]+'</small></button>'}).join('');
+ var tipBox=document.getElementById('tipBox');tipBox.className='tipBox';tipBox.innerHTML='<b>🔧 Dahle Mechanics™ playbook:</b> '+TIPS[idx];document.getElementById('tipState').textContent='Show ▾';
+ document.getElementById('workBox').className='workBox';document.getElementById('pickFirst').style.display='block';
+ document.getElementById('workBtn').textContent=s.verb;document.getElementById('workText').innerHTML='Target: <b>'+s.t+'</b> — needs <b>'+s.bolts+'</b> '+(s.hold?'second(s) of holding':'action(s)');
+ renderBolts();highlight();renderCheck();upd();
+}
+function renderBolts(){var s=STEPS[idx];document.getElementById('bolts').innerHTML=Array.from({length:s.bolts},function(_,i){return '<span class="bolt '+(i<workDone?'off':'')+'">'+(i+1)+'</span>'}).join('');document.getElementById('workMeter').style.width=(workDone/s.bolts*100)+'%'}
+function highlight(){var s=STEPS[idx];var svg=document.getElementById('baySvg');document.querySelectorAll('.part').forEach(function(p){p.classList.remove('target');p.classList.toggle('done',doneParts.indexOf(p.dataset.part)>-1&&p.dataset.part!==s.part);if(p.dataset.part===s.part){p.classList.add('target');svg.appendChild(p)}});var hg=document.getElementById('hoistG');if(hg)svg.appendChild(hg)}
+function pickTool(btn,ti){var s=STEPS[idx];var name=curTools[ti]?curTools[ti][0]:'';if(name===s.tool){toolOK=true;btn.classList.add('correct');document.querySelectorAll('.toolBtn').forEach(function(b){b.disabled=true});document.getElementById('workBox').className='workBox show';document.getElementById('pickFirst').style.display='none';fb('✅ Correct tool: '+s.tool+'. Now work the part — click the glowing part or use the work button.','good');beep(660)}else{mistakes++;score=Math.max(0,score-40);btn.classList.add('wrong');btn.disabled=true;fb('❌ Wrong tool — '+name+' won\'t do this job safely. −40 pts. Try another.','bad');beep(180);upd()}}
+function fb(txt,cls){var f=document.getElementById('feedback');f.textContent=txt;f.className='feedback '+(cls||'')}
+function clickPart(part){var s=STEPS[idx];if(!toolOK){fb('⚠️ Pick the correct tool first — then work the part.','warn');return}if(part!==s.part){mistakes++;score=Math.max(0,score-25);fb('❌ That\'s not the part for this step. Follow the glowing outline. −25 pts.','bad');upd();return}doWork()}
+var holdInt=null;
+function doWork(){var s=STEPS[idx];if(!toolOK)return;if(s.hold){ // hold handled by press events below - single click gives partial
+ workDone=Math.min(s.bolts,workDone+1);beep(440+workDone*40);renderBolts();if(workDone>=s.bolts)complete();else fb('💧 Working… '+(s.bolts-workDone)+' more. (Tip: press & HOLD the work button for drains/lifts)','warn');return}
+ workDone++;beep(520+workDone*30);renderBolts();if(workDone>=s.bolts)complete();else fb('🔧 '+workDone+' of '+s.bolts+' done. Keep going on the glowing part.','good')}
+// hold support
+document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('workBtn');b.addEventListener('pointerdown',function(){var s=STEPS[idx];if(s&&s.hold&&toolOK){holdInt=setInterval(function(){if(workDone<STEPS[idx].bolts){workDone++;beep(400+workDone*50);renderBolts();if(workDone>=STEPS[idx].bolts){clearInterval(holdInt);complete()}}},450)}});b.addEventListener('pointerup',function(){clearInterval(holdInt)});b.addEventListener('pointerleave',function(){clearInterval(holdInt)})});
+function complete(){var s=STEPS[idx];score+=50;tray.push(s.t);if(doneParts.indexOf(s.part)===-1)doneParts.push(s.part);document.getElementById('tray').innerHTML=tray.map(function(x){return '<span class="chip">✓ '+x+'</span>'}).join('');document.getElementById('trayCount').textContent=tray.length+' parts';fb('🎉 Step complete: '+s.t+' — +50 pts. Bagged, tagged, in the tray.','good');beep(880);idx++;setTimeout(function(){if(idx>=STEPS.length)win();else renderStep()},650);upd()}
+function getHint(level){var s=STEPS[idx];if(!s)return;if(level<=hintLevel){fb('You already unlocked that hint level for this step.','warn');return}var cost=level===1?(mode==='master'?25:0):level===2?25:60;score=Math.max(0,score-cost);hints++;hintLevel=level;var txt=level===1?s.h1:level===2?s.h2:s.h3;var box=document.getElementById('hintBox');box.className='hintBox show';box.innerHTML='<b>💡 Hint '+level+(cost?' (−'+cost+' pts)':' (FREE)')+':</b> '+txt;if(level===3)highlight();fb('💡 Hint '+level+' unlocked below the step. Hints are pro behavior — guessing breaks parts.','warn');upd()}
+function beep(f){try{var ctx=beep.c||(beep.c=new (window.AudioContext||window.webkitAudioContext)());var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.08,ctx.currentTime);o.start();g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.12);o.stop(ctx.currentTime+.13)}catch(e){}}
+function win(){document.getElementById('stepPanel').style.display='none';var w=document.getElementById('win');w.className='win show';document.getElementById('prog').style.width='100%';var bonus=0;if(stats.lastWinDay!==dayStr()){bonus=150;score+=bonus;stats.lastWinDay=dayStr()}stats.wins=(stats.wins||0)+1;if(score>(stats.best||0))stats.best=score;var prevBest=stats.bestTime||0;var isBest=!prevBest||seconds<prevBest;if(isBest)stats.bestTime=seconds;var chMsg='';if(challenge){chMsg=isBest?'<br><br>⚡ <b style="color:#fff">CHALLENGE CRUSHED!</b> New best pull time: '+fmt(seconds)+' — you beat '+fmt(prevBest)+'. Run it again and beat that.':'<br><br>⚡ Challenge run: '+fmt(seconds)+' — your best is still '+fmt(prevBest)+'. Hit Challenge Mode and run it back.';challenge=false}else if(isBest&&prevBest){chMsg='<br><br>⚡ <b style="color:#fff">New best pull time: '+fmt(seconds)+'!</b> Think you can beat it? Try Challenge Mode.'}saveStats();clearSave();renderStreak();renderChallenge();var grade=score>=1050?'S — MASTER TECH':score>=850?'A — JOURNEYMAN':score>=650?'B — TECH':score>=450?'C — APPRENTICE':'D — KEEP PRACTICING';document.getElementById('wScore').textContent=score;document.getElementById('wTime').textContent=fmt(seconds);document.getElementById('wGrade').textContent=grade.split(' —')[0];document.getElementById('winTxt').innerHTML='The 5.3L is on the stand, harness labeled, every bolt bagged. <b style="color:#fff">'+grade+'</b><br>Hints used: '+hints+' • Mistakes: '+mistakes+' • Time: '+fmt(seconds)+'<br><br>'+(mistakes===0?'Flawless pull. Not one wrong tool, not one wrong part. That\'s shop-lead work.':hints>8?'Smart tech — you asked instead of guessing. That\'s how real pulls stay clean.':'Clean pull! Fewer mistakes next run and you\'re at Master Tech.')+(bonus?'<br><br>🔥 <b style="color:#fff">Daily Bay Bonus +150</b> — first pull of the day. Come back tomorrow and do it again.':'')+'<br><br>Best score: '+stats.best+' • Engines pulled: '+stats.wins+' • Shop streak: '+stats.streak+' day'+(stats.streak===1?'':'s');if(chMsg)document.getElementById('winTxt').innerHTML+=chMsg;clearInterval(timer)}
+function restart(){idx=0;score=1000;hints=0;mistakes=0;seconds=0;tray=[];doneParts=[];clearSave();document.getElementById('tray').innerHTML='<span class="empty">Nothing removed yet.</span>';document.getElementById('trayCount').textContent='0 parts';document.getElementById('stepPanel').style.display='block';document.getElementById('win').className='win';document.getElementById('reinstall').innerHTML='';startTimer();renderStep();fb('👋 Fresh job rolled in. Same truck, clean slate. Step 1 — safety first.','good')}
+function startReinstall(){reinstallIdx=STEPS.length-1;showReinstall()}
+function showReinstall(){var box=document.getElementById('reinstall');if(reinstallIdx<0){box.innerHTML='<div class="why"><b>↩️ Reinstall complete!</b> You reversed all 24 steps perfectly — engine back in, battery negative LAST. That reverse-order memory is exactly how pros plan a teardown.</div>';return}var s=STEPS[reinstallIdx];var opts=[s,STEPS[Math.max(0,reinstallIdx-3)],STEPS[Math.min(23,reinstallIdx+2)],STEPS[Math.floor(Math.random()*24)]];var seen={},uniq=opts.filter(function(o){if(seen[o.t])return false;seen[o.t]=1;return true});for(var qi=uniq.length-1;qi>0;qi--){var qj=Math.floor(Math.random()*(qi+1));var qt=uniq[qi];uniq[qi]=uniq[qj];uniq[qj]=qt}box.innerHTML='<div class="phaseTitle">↩️ Reinstall step '+(24-reinstallIdx)+' of 24 — what goes back FIRST right now?</div><div class="tools">'+uniq.map(function(o){return '<button class="toolBtn" onclick="answerReinstall(\''+o.t.replace(/'/g,"")+'\')">'+o.t+'</button>'}).join('')+'</div><p style="color:var(--mut);font-size:13px">Reinstall is removal in exact reverse: stand → lift in → mounts → bellhousing → … → battery LAST (negative last on).</p>'}
+function answerReinstall(name){var s=STEPS[reinstallIdx];if(name===s.t){score+=25;reinstallIdx--;fb('✅ Correct — '+name+' goes back now. +25 pts','good');showReinstall();upd()}else{mistakes++;score=Math.max(0,score-20);fb('❌ Not yet — think reverse order of removal.','bad');upd()}}
+function copyResult(){var grade=document.getElementById('wGrade').textContent;var txt='🏆 Engine Removal™ — I pulled the 5.3L V8 out of a 2018 Silverado, step by step, in '+fmt(seconds)+'.\nScore: '+score+' • Grade: '+grade+' • Mistakes: '+mistakes+' • Hints used: '+hints+'\nSafe order, labeled harness, every bolt bagged — the Dahle Mechanics™ way. Houston, TX.';function done(){fb('📋 Result card copied — paste it anywhere to share your pull.','good')}function fallback(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){fb('Copy was blocked by the browser — your result: Score '+score+', Grade '+grade+', '+fmt(seconds)+'.','warn')}document.body.removeChild(ta)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,fallback)}else{fallback()}}
+var TIPS=[
+"Chock the downhill side first, then kick-test each chock before you trust it. A chock that slides on smooth concrete is decoration, not safety.",
+"Wrap the removed negative terminal in a shop rag the second it's off — a loose cable loves to spring back onto the post and arc.",
+"Crack the radiator cap a quarter-turn first to bleed pressure slowly, even on an engine that feels cold. 'Cold' is a guess; the cap check is a fact.",
+"The second the intake comes off, stuff a clean rag in the throttle body opening. Dropped bolts love open intakes, and fishing one out costs you an hour.",
+"If a hose is stuck, run a hose pick around the inside edge to break the seal loose — it frees the hose without gouging the neck you'll have to seal later.",
+"When a lower hose comes off, slide its clamps onto the hose and leave them parked there. On reinstall day you'll thank yourself instead of fishing in the parts washer.",
+"Lay a sheet of cardboard against the radiator core while you lift it out — it shields the fins from the shroud and your knuckles from the fins.",
+"No routing diagram under the hood? Your photo IS the diagram. Take two angles, and get the tensioner in frame — that's the pulley everyone guesses wrong.",
+"Check the charge-wire nut size before you reach in blind — on this truck it's a 10mm nut while the mount bolts are 13mm and 15mm. Right socket first trip saves three trips.",
+"Bungee the compressor to the core support, not the fender — same hold, zero risk of pulling the bungee hook across painted metal.",
+"Turkey-baster the power steering reservoir dry before you unbolt anything and you'll spill half as much fluid. Half the mess, half the cleanup.",
+"Any time a fuel line is open, a Class B extinguisher lives within arm's reach — not across the shop. Fuel fires don't wait for you to jog over.",
+"Label with painter's tape flags, not masking tape. Masking-tape glue bakes on in a hot engine bay and the labels fall off before reinstall day.",
+"Soak exhaust hardware FIRST in your head-order, then go do other steps while the penetrant works. Ten free minutes of soak beats ten minutes of fighting rust.",
+"The top starter bolt is a feel-only bolt. On reinstall, start it by hand a few turns before any socket touches it — cross-threaded starter bolts are a bellhousing-out job.",
+"Paint-pen one torque converter bolt and its flexplate hole before you pull them apart — the converter clocks back in the exact same spot, no guessing.",
+"Push a vacuum cap or a golf tee into every open cooler line the second it comes off. ATF finds the floor on its own schedule, not yours.",
+"Shake-test the transmission on its jack BEFORE you unbolt a single thing. If it rocks on the jack now, it comes off the jack later — find out while it's still bolted.",
+"Leave the two easiest bellhousing bolts in finger-tight until everything else is ready. They hold alignment while you work the miserable top bolts.",
+"Watch the mount rubber as each through-bolt comes out. Torn or oil-soaked rubber means you quote new mounts now, not after the engine's already hanging.",
+"Plan your standing spot before the first hoist pump, and put the leveler crank on the side you'll stand on. You can't re-rig mid-lift.",
+"On this truck the ground strap hides behind the passenger-side head. Check there twice — it's the #1 strap that snaps on first-time pulls.",
+"Stop every 6 inches of lift for a spotter call — 'clear front, clear back' — before the next pump. Engines swing; spotters are how you find out before the firewall does.",
+"Use grade-8 bolts on the stand arms, then spin the engine one full turn before you walk away. If it's going to tip, it tells you in that first rotation."
+];
+var challenge=false;
+function toggleTip(){var b=document.getElementById('tipBox');var on=b.classList.toggle('show');document.getElementById('tipState').textContent=on?'Hide ▴':'Show ▾';if(on)beep(520)}
+function renderChallenge(){var el=document.getElementById('challengeLine');if(!el)return;if(challenge){el.textContent='⚡ CHALLENGE MODE — beat your best pull: '+fmt(stats.bestTime||0)+' • the clock is running…'}else if(stats.bestTime){el.textContent='⚡ Best pull time: '+fmt(stats.bestTime)+' • Challenge Mode is ready — beat it from the button up top or the win screen.'}else{el.textContent='⚡ Finish one full pull to unlock Challenge Mode and set your best pull time.'}}
+function startChallenge(){if(!(stats.wins>0)){fb('⚡ Challenge Mode unlocks after your first full pull — finish this engine, then come back and race your best time.','warn');return}restart();challenge=true;renderChallenge();fb('⚡ CHALLENGE MODE: full pull, clock running. Beat your best time of '+fmt(stats.bestTime||0)+'. The whole shop is watching.','warn')}
+function copyText(txt,doneMsg){function done(){fb(doneMsg,'good')}function fallback(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){fb('Copy was blocked by the browser — your text: '+txt,'warn')}document.body.removeChild(ta)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,fallback)}else{fallback()}}
+function shareCertificate(){var grade=document.getElementById('wGrade').textContent;var cert='🎓 CERTIFICATE OF COMPLETION — Engine Removal™\nThis certifies a clean, step-by-step pull of the 5.3L EcoTec3 V8 out of a 2018 Silverado 1500 — safe order, labeled harness, every bolt bagged.\nScore: '+score+' • Grade: '+grade+' • Time: '+fmt(seconds)+' • Mistakes: '+mistakes+' • Hints used: '+hints+'\nCompleted '+new Date().toLocaleDateString()+' • Dahle Mechanics™ • Houston, TX';if(navigator.share){navigator.share({title:'Engine Removal™ — Completion Certificate',text:cert}).then(function(){fb('🎓 Certificate shared. Nice work — that pull was done the pro way.','good')},function(){copyText(cert,'🎓 Sharing was cancelled — certificate copied instead. Paste it anywhere.')})}else{copyText(cert,'🎓 Certificate copied — paste it anywhere to share your pull.')}}
+var resumed=false;(function(){var sv=loadJSON(SAVE_KEY);if(sv&&sv.idx>0&&sv.idx<STEPS.length){idx=sv.idx;score=(typeof sv.score==='number')?sv.score:1000;hints=sv.hints||0;mistakes=sv.mistakes||0;seconds=sv.seconds||0;tray=sv.tray||[];doneParts=sv.doneParts||[];mode=sv.mode||'guided';resumed=true}})();
+if(mode!=='guided'){document.querySelectorAll('.modes button').forEach(function(b){b.classList.toggle('on',b.dataset.mode===mode)})}
+if(tray.length){document.getElementById('tray').innerHTML=tray.map(function(x){return '<span class="chip">✓ '+x+'</span>'}).join('');document.getElementById('trayCount').textContent=tray.length+' parts'}
+renderStreak();renderChallenge();startTimer();renderStep();
+if(resumed)fb('👋 Welcome back to Bay 3 — your Silverado job is saved right where you left it: Step '+(idx+1)+' of 24. Progress auto-saves as you work.','good');
+</script>
+<!-- BEGIN Dahle App Family cross-promo strip — app-broadcast-2026-12-18 -->
+<section id="dahle-app-family" style="margin:32px auto;max-width:880px;padding:20px 18px;border:2px solid #f5b301;border-radius:14px;background:#141414;color:#f2f2f2;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;text-align:center;">
+  <h2 style="margin:0 0 4px;font-size:1.35rem;letter-spacing:.02em;">More from Dahle App Family&#8482;</h2>
+  <p style="margin:0 0 16px;color:#c9c9c9;font-size:.95rem;">Free apps &amp; games from Dahle Contracting&#8482; — Houston, Texas</p>
+  <a href="https://apps.microsoft.com/detail/9PGX5H9SGHDL" target="_blank" rel="noopener" style="display:block;margin:0 auto 14px;max-width:560px;padding:14px 16px;border-radius:10px;background:#f5b301;color:#141414;text-decoration:none;">
+    <strong style="font-size:1.1rem;">&#11088; Dahle Main Hub&#8482;</strong><br>
+    <span style="font-size:.92rem;">The front door to the whole Dahle App Family&#8482; — every Dahle app in one place. Get it free on the Microsoft Store.</span>
+  </a>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+    <a href="https://apps.microsoft.com/detail/9P8WSGBTH4LF" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>Dirt King&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">Dig. Load. Haul. Get paid. The excavator job game — run the quarry, work contracts, build your fleet.</span>
+    </a>
+    <a href="https://apps.microsoft.com/detail/9N8Q0PSFLXWR" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>Kids Learning Adventure&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">34 learning games, 170 levels for ages 3–7. No ads, no purchases, no accounts.</span>
+    </a>
+    <a href="https://apps.microsoft.com/detail/9N6R911PLJB3" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>WrenchReels&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">Real wrench work, one reel at a time — 1,000+ mechanic &amp; handyman reels from Dahle Mechanics&#8482;, Houston.</span>
+    </a>
+    <a href="https://apps.microsoft.com/detail/9N430G1V1H72" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>ToolMaster Academy&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">Bite-size mechanic &amp; handyman quiz lessons — earn XP, keep your streak, climb the league.</span>
+    </a>
+  </div>
+  <p style="margin:14px 0 0;font-size:.85rem;color:#c9c9c9;">Tools &amp; gear we use (Amazon — affiliate link, we may earn a commission): <a href="https://www.amazon.com/?tag=dahlemechanic-20" target="_blank" rel="noopener" style="color:#f5b301;">amazon.com/?tag=dahlemechanic-20</a></p>
+</section>
+<!-- END Dahle App Family cross-promo strip -->
+
+</body>
+</html>

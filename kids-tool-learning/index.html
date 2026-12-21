@@ -1,0 +1,1265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="./icons/icon-192.png" />
+<meta name="theme-color" content="#e8f4fd" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<title>Kids Tool Learning App — Learn 20 Tools | Fun Tool Games for Kids</title>
+<meta name="description" content="A fun tool learning app for kids: learn 20 real tools by name, what they do, and how mechanics use them — with kid-friendly tool games, quizzes, and a talking tool book. Part of Jack Dahle's kids learning apps." />
+<meta property="og:title" content="Kids Tool Learning App — Learn 20 Tools | Fun Tool Games for Kids" />
+<meta property="og:description" content="A fun tool learning app for kids: learn 20 real tools by name, what they do, and how mechanics use them — with kid-friendly tool games, quizzes, and a talking tool book. Part of Jack Dahle's kids learning apps." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#e8f4fd; --bg-dot:#cfe8fa;
+    --card:#ffffff; --card2:#fff8e6;
+    --ink:#21314d; --ink-soft:#4a5d7d;
+    --red:#e8452c; --red-dark:#c93320;
+    --blue:#1d7fe0; --blue-dark:#1463b4;
+    --yellow:#ffc93c; --yellow-soft:#ffedb3;
+    --green:#23b26d; --green-dark:#179456;
+    --orange:#ff8a3c;
+    --line:#bcd9ef;
+    --shadow:0 6px 0 rgba(33,49,77,.14);
+    --radius:22px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131e2e; --bg-dot:#1d2f47;
+      --card:#1f3049; --card2:#2a2a1e;
+      --ink:#f2f7ff; --ink-soft:#b9cbe4;
+      --line:#33517a;
+      --shadow:0 6px 0 rgba(0,0,0,.4);
+      --yellow-soft:#4a3d14;
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Nunito",system-ui,sans-serif; font-weight:700;
+    background:var(--bg);
+    background-image:radial-gradient(var(--bg-dot) 2.2px, transparent 2.3px);
+    background-size:26px 26px;
+  }
+  h1,h2,h3,.font-display{font-family:"Baloo 2","Nunito",sans-serif;}
+  button{font-family:inherit; cursor:pointer; min-height:44px;}
+  button:focus-visible, a:focus-visible{outline:4px solid var(--blue); outline-offset:2px; border-radius:12px;}
+  .wrap{max-width:1060px; margin:0 auto; padding:14px 14px 40px;}
+
+  /* ---------- Hero ---------- */
+  .hero{display:grid; grid-template-columns:300px 1fr; gap:18px; align-items:stretch; margin-top:6px;}
+  .hero-img{border-radius:26px; overflow:hidden; border:5px solid var(--card); box-shadow:var(--shadow); background:var(--card);}
+  .hero-img img{width:100%; height:100%; object-fit:cover; display:block; min-height:260px;}
+  .hero-panel{background:var(--card); border-radius:26px; box-shadow:var(--shadow); padding:20px 22px; display:flex; flex-direction:column; gap:12px;}
+  .hero-panel h1{margin:0; font-size:clamp(30px,5vw,46px); line-height:1.02; font-weight:800;}
+  .hero-panel h1 .t-red{color:var(--red);} .hero-panel h1 .t-blue{color:var(--blue);}
+  .bubble{position:relative; background:var(--card2); border:3px solid var(--yellow); border-radius:18px; padding:12px 14px; font-size:19px; line-height:1.4;}
+  .listen-btn{display:inline-flex; align-items:center; gap:9px; align-self:flex-start; background:var(--blue); color:#fff; border:none; border-bottom:5px solid var(--blue-dark); border-radius:999px; padding:10px 20px; font-size:18px; font-weight:900; min-height:52px;}
+  .listen-btn:active{transform:translateY(3px); border-bottom-width:2px;}
+  .listen-btn.playing{background:var(--red); border-bottom-color:var(--red-dark);}
+  .star-bar{display:flex; flex-wrap:wrap; gap:10px; align-items:center;}
+  .star-pill{display:inline-flex; align-items:center; gap:8px; background:var(--yellow-soft); border:3px solid var(--yellow); color:var(--ink); border-radius:999px; padding:8px 16px; font-size:18px; font-weight:900;}
+  .star-pill .big-star{font-size:22px; line-height:1;}
+  .mode-row{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:auto;}
+  .mode-btn{border:none; border-radius:18px; padding:14px 8px; font-size:clamp(17px,2.4vw,22px); font-weight:800; font-family:"Baloo 2",sans-serif; color:#fff; min-height:64px; box-shadow:0 5px 0 rgba(0,0,0,.18);}
+  .mode-btn:active{transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,.18);}
+  .mode-btn.explore{background:var(--green); border-bottom:5px solid var(--green-dark);}
+  .mode-btn.quiz{background:var(--blue); border-bottom:5px solid var(--blue-dark);}
+  .mode-btn.final{background:var(--red); border-bottom:5px solid var(--red-dark);}
+  .mode-btn[aria-pressed="true"]{outline:4px solid var(--ink); outline-offset:2px;}
+  @media (max-width:560px){ .mode-row{grid-template-columns:1fr;} }
+
+  /* ---------- Learning path ---------- */
+  .path{background:var(--card); border-radius:24px; box-shadow:var(--shadow); padding:18px 18px 14px; margin-top:16px;}
+  .path h2{margin:0 0 4px; font-size:clamp(24px,3.6vw,30px);}
+  .path-sub{margin:0 0 14px; color:var(--ink-soft); font-size:17px;}
+  .path-steps{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; list-style:none; margin:0; padding:0;}
+  .path-step{border:3px solid var(--line); border-radius:18px; padding:12px 10px; text-align:center; background:var(--card2);}
+  .path-step .p-ico{font-size:30px; line-height:1;}
+  .path-step .p-name{font-family:"Baloo 2",sans-serif; font-weight:800; font-size:17px; margin-top:6px; line-height:1.15;}
+  .path-step .p-stat{font-size:14.5px; font-weight:900; color:var(--ink-soft); margin-top:4px;}
+  .path-step.done{border-color:var(--green); background:#d9f7e7;}
+  .path-step.done .p-stat{color:#0c5a33;}
+  .path-step.now{border-color:var(--yellow); box-shadow:0 0 0 3px var(--yellow-soft);}
+  @media (prefers-color-scheme: dark){ .path-step.done{background:#173d29;} .path-step.done .p-stat{color:#a9f0c8;} }
+  @media (max-width:760px){ .path-steps{grid-template-columns:1fr 1fr;} }
+
+  /* ---------- Tool grid ---------- */
+  .section-head{display:flex; align-items:baseline; gap:12px; margin:30px 2px 6px; flex-wrap:wrap;}
+  .section-head h2{margin:0; font-size:clamp(26px,4vw,34px); font-weight:800;}
+  .section-head p{margin:0; color:var(--ink-soft); font-size:17px;}
+  .grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:12px;}
+  .tool-btn{position:relative; background:var(--card); border:4px solid var(--line); border-radius:var(--radius); padding:16px 8px 12px; display:flex; flex-direction:column; align-items:center; gap:6px; box-shadow:0 4px 0 rgba(33,49,77,.10); transition:transform .12s ease, border-color .12s ease; min-height:158px;}
+  .tool-btn:hover{transform:translateY(-3px) rotate(-.6deg); border-color:var(--tc,#1d7fe0);}
+  .tool-btn:active{transform:scale(.97);}
+  .tool-btn .icon{width:76px; height:76px; display:grid; place-items:center;}
+  .tool-btn .icon svg{width:100%; height:100%;}
+  .tool-btn .name{font-family:"Baloo 2",sans-serif; font-weight:700; font-size:19px; line-height:1.1; text-align:center; color:var(--ink);}
+  .tool-btn .sound{font-size:13.5px; font-weight:900; letter-spacing:.04em; text-transform:uppercase; color:#fff; background:var(--tc,#1d7fe0); border-radius:999px; padding:3px 11px;}
+  .tool-btn .done-star{position:absolute; top:8px; right:10px; font-size:24px; display:none; filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));}
+  .tool-btn.explored{border-color:var(--yellow);}
+  .tool-btn.explored .done-star{display:block;}
+
+  /* ---------- Detail overlay ---------- */
+  .overlay{position:fixed; inset:0; background:rgba(16,28,48,.62); display:none; align-items:flex-end; justify-content:center; z-index:50; padding:0;}
+  .overlay.open{display:flex;}
+  .sheet{background:var(--bg); width:100%; max-width:680px; max-height:94vh; overflow:hidden; display:flex; flex-direction:column; border-radius:28px 28px 0 0; padding:18px 18px 20px; animation:pop .22s ease;}
+  .sheet-scroll{overflow-y:auto; -webkit-overflow-scrolling:touch; padding-right:2px;}
+  .sheet-foot{border-top:3px solid var(--line); margin-top:12px; padding-top:6px;}
+  @keyframes pop{from{transform:translateY(26px); opacity:.4;} to{transform:translateY(0); opacity:1;}}
+  @media (min-width:700px){ .overlay{align-items:center; padding:20px;} .sheet{border-radius:28px;} }
+  .sheet-top{display:flex; gap:16px; align-items:center;}
+  .sheet-icon{flex:0 0 118px; width:118px; height:118px; border-radius:24px; display:grid; place-items:center; border:4px solid var(--card); box-shadow:var(--shadow);}
+  .sheet-icon svg{width:88px; height:88px;}
+  .sheet-top h2{margin:0; font-size:clamp(28px,6vw,38px); line-height:1; font-weight:800;}
+  .sheet-sound{display:inline-block; margin-top:7px; background:var(--ink); color:#fff; border-radius:999px; padding:4px 13px; font-size:14px; font-weight:900; letter-spacing:.05em; text-transform:uppercase;}
+  .fact-block{border-radius:18px; padding:13px 15px; margin-top:13px; font-size:18.5px; line-height:1.45;}
+  .fact-block h3{margin:0 0 4px; font-size:16px; letter-spacing:.06em; text-transform:uppercase; font-family:"Nunito",sans-serif; font-weight:900;}
+  .fact-block p{margin:0;}
+  .fb-what{background:var(--card); border:3px solid var(--line);}
+  .fb-use{background:var(--card); border:3px dashed var(--blue);}
+  .fb-fun{background:var(--yellow-soft); border:3px solid var(--yellow);}
+  .fb-safe{background:#ffe9e4; border:3px solid var(--red); color:#5c1a10;}
+  @media (prefers-color-scheme: dark){ .fb-safe{background:#3d1d16; color:#ffd9d0;} }
+  .fb-safe.grownup{background:var(--red); color:#fff; border-color:var(--red-dark);}
+  .sheet-actions{display:flex; flex-wrap:wrap; gap:11px; margin-top:18px;}
+  .btn{border:none; border-radius:16px; padding:13px 20px; font-size:19px; font-weight:900; min-height:56px; color:#fff; box-shadow:0 4px 0 rgba(0,0,0,.18);}
+  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.18);}
+  .btn-star{background:var(--green); border-bottom:4px solid var(--green-dark);}
+  .btn-star.got{background:var(--ink-soft); border-bottom-color:var(--ink);}
+  .btn-next{background:var(--blue); border-bottom:4px solid var(--blue-dark);}
+  .btn-close{background:var(--card); color:var(--ink); border:3px solid var(--line); box-shadow:none;}
+  .sheet audio{width:100%; margin-top:14px; height:44px;}
+
+  /* ---------- Quiz ---------- */
+  #quizView{display:none;}
+  .quiz-card{background:var(--card); border-radius:26px; box-shadow:var(--shadow); padding:22px; margin-top:14px;}
+  .quiz-meta{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;}
+  .quiz-count{font-weight:900; font-size:17px; color:var(--ink-soft);}
+  .quiz-score{background:var(--yellow-soft); border:3px solid var(--yellow); border-radius:999px; padding:5px 15px; font-weight:900; font-size:17px;}
+  .dots{display:flex; gap:5px; flex-wrap:wrap; margin:14px 0 4px;}
+  .dots span{width:15px; height:15px; border-radius:50%; background:var(--line);}
+  .dots span.right{background:var(--green);} .dots span.wrong{background:var(--red);} .dots span.now{background:var(--yellow); outline:3px solid var(--ink);}
+  .quiz-q{font-size:clamp(24px,4.6vw,32px); font-weight:800; line-height:1.2; margin:12px 0 18px; font-family:"Baloo 2",sans-serif;}
+  .quiz-opts{display:grid; gap:12px;}
+  .quiz-opt{display:flex; align-items:center; gap:14px; text-align:left; background:var(--card2); border:4px solid var(--line); border-radius:18px; padding:10px 16px; min-height:76px; font-size:21px; font-weight:800; font-family:"Baloo 2",sans-serif; color:var(--ink); width:100%;}
+  .quiz-opt .icon{width:52px; height:52px; flex:0 0 52px;} .quiz-opt .icon svg{width:100%; height:100%;}
+  .quiz-opt:hover{border-color:var(--blue);}
+  .quiz-opt.right{background:#d9f7e7; border-color:var(--green); color:#0c5a33;}
+  .quiz-opt.wrong{background:#ffe0d9; border-color:var(--red); color:#7c1d0e;}
+  .quiz-opt:disabled{opacity:1; cursor:default;}
+  @media (prefers-color-scheme: dark){ .quiz-opt.right{background:#173d29; color:#a9f0c8;} .quiz-opt.wrong{background:#47211a; color:#ffc9bd;} }
+  .feedback{margin-top:16px; border-radius:16px; padding:14px 16px; font-size:20px; font-weight:900; display:none; line-height:1.35;}
+  .feedback.show{display:block;}
+  .feedback.good{background:#d9f7e7; color:#0c5a33; border:3px solid var(--green);}
+  .feedback.try{background:#fff0d6; color:#7a4a00; border:3px solid var(--orange);}
+  @media (prefers-color-scheme: dark){ .feedback.good{background:#173d29; color:#a9f0c8;} .feedback.try{background:#3d2c10; color:#ffd9a0;} }
+  .quiz-next{margin-top:14px; display:none; width:100%;}
+  .quiz-next.show{display:block;}
+  .quiz-end{text-align:center; padding:10px 0 4px;}
+  .quiz-end .stars-big{font-size:44px; letter-spacing:4px;}
+  .quiz-end h3{font-size:32px; margin:8px 0 4px;}
+  .quiz-end p{font-size:19px; color:var(--ink-soft); margin:4px 0 16px;}
+
+  /* ---------- Final challenge & certificate ---------- */
+  #finalView{display:none;}
+  .final-intro{background:var(--card); border-radius:26px; box-shadow:var(--shadow); padding:22px; margin-top:14px; text-align:center;}
+  .final-intro .trophy{font-size:56px; line-height:1;}
+  .final-intro h3{font-size:clamp(26px,4.5vw,34px); margin:8px 0 6px;}
+  .final-intro p{font-size:19px; color:var(--ink-soft); line-height:1.45; margin:0 auto 16px; max-width:560px;}
+  .final-rules{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:0 0 18px; padding:0; list-style:none;}
+  .final-rules li{background:var(--yellow-soft); border:3px solid var(--yellow); border-radius:999px; padding:6px 14px; font-weight:900; font-size:16px;}
+  .name-row{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:6px;}
+  .name-input{font-family:"Baloo 2",sans-serif; font-size:21px; font-weight:700; color:var(--ink); background:var(--card2); border:4px solid var(--line); border-radius:16px; padding:12px 16px; min-height:56px; flex:1 1 240px; max-width:360px; text-align:center;}
+  .name-input:focus{outline:4px solid var(--blue); outline-offset:2px;}
+  .cert-wrap{display:none; margin-top:18px;}
+  .cert-wrap.show{display:block;}
+  .certificate{position:relative; background:#fffdf4; color:#21314d; border:6px solid #ffc93c; outline:3px solid #21314d; outline-offset:-14px; border-radius:10px; padding:34px 26px 28px; text-align:center; box-shadow:var(--shadow); overflow:hidden;}
+  .certificate::before,.certificate::after{content:"★"; position:absolute; font-size:30px; color:#e8452c;}
+  .certificate::before{top:16px; left:20px;} .certificate::after{top:16px; right:20px;}
+  .cert-mascot{width:110px; height:110px; object-fit:cover; border-radius:50%; border:4px solid #1d7fe0; margin:0 auto 6px; display:block;}
+  .cert-kicker{font-weight:900; letter-spacing:.14em; text-transform:uppercase; font-size:14px; color:#c93320; margin:0;}
+  .certificate h3{font-size:clamp(30px,6vw,44px); margin:4px 0 2px; line-height:1.05;}
+  .cert-presented{margin:8px 0 0; font-size:17px; color:#4a5d7d;}
+  .cert-name{font-family:"Baloo 2",sans-serif; font-size:clamp(34px,7vw,52px); font-weight:800; color:#1463b4; border-bottom:3px solid #ffc93c; display:inline-block; padding:0 22px 4px; margin:2px 0 8px; min-width:min(420px,80%); line-height:1.15; overflow-wrap:anywhere;}
+  .cert-body{font-size:18px; line-height:1.5; max-width:560px; margin:0 auto;}
+  .cert-meta{display:flex; flex-wrap:wrap; gap:14px 34px; justify-content:center; margin-top:20px; font-size:16px;}
+  .cert-meta .sig{font-family:"Baloo 2",sans-serif; font-size:22px; font-weight:800; color:#21314d;}
+  .cert-meta small{display:block; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:#4a5d7d; font-size:12.5px; margin-top:2px;}
+  .cert-actions{display:flex; flex-wrap:wrap; gap:11px; justify-content:center; margin-top:16px;}
+  .cert-note{text-align:center; color:var(--ink-soft); font-size:15.5px; margin:12px 0 0;}
+  @media print{
+    body{background:#fff;}
+    .hero,.path,#exploreView,#quizView,footer,.grownups,#finalCard,#finalView .section-head,.overlay{display:none !important;}
+    #finalView{display:block !important;}
+    .cert-wrap{display:block !important;}
+    .cert-actions,.cert-note{display:none !important;}
+    .certificate{box-shadow:none;}
+  }
+
+  /* ---------- Tool of the day ---------- */
+  .daily-card{display:flex; align-items:center; gap:16px; flex-wrap:wrap; background:var(--card2); border:4px dashed var(--yellow); border-radius:24px; padding:16px 18px; margin-top:16px; box-shadow:var(--shadow);}
+  .daily-icon{width:84px; height:84px; flex:0 0 84px; border-radius:20px; background:var(--card); display:grid; place-items:center; border:3px solid var(--line);}
+  .daily-icon svg{width:64px; height:64px;}
+  .daily-text{flex:1 1 240px;}
+  .daily-text h3{margin:0 0 4px; font-size:clamp(21px,3.4vw,26px);}
+  .daily-text p{margin:0; color:var(--ink-soft); font-size:16.5px; line-height:1.4;}
+
+  /* ---------- My Tool Belt ---------- */
+  .belt{background:linear-gradient(180deg,#9c6a33,#7d5225); border-radius:24px; box-shadow:var(--shadow); padding:18px; margin-top:26px; border:4px solid #5f3d18;}
+  .belt-head{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; color:#fff;}
+  .belt-head h2{margin:0; font-size:clamp(24px,3.6vw,30px); color:#ffe9a8;}
+  .belt-head p{margin:0; font-size:16.5px; font-weight:900;}
+  .belt-strip{display:flex; flex-wrap:wrap; gap:9px; margin-top:14px;}
+  .belt-slot{width:62px; height:62px; border-radius:14px; border:3px dashed rgba(255,255,255,.45); background:rgba(0,0,0,.22); display:grid; place-items:center; padding:5px; position:relative; min-height:0;}
+  .belt-slot svg{width:100%; height:100%; opacity:.28; filter:grayscale(1) brightness(2.4);}
+  .belt-slot.filled{border:3px solid var(--yellow); background:var(--card); box-shadow:0 3px 0 rgba(0,0,0,.3);}
+  .belt-slot.filled svg{opacity:1; filter:none;}
+  .belt-slot .belt-star{position:absolute; top:-9px; right:-7px; font-size:16px; display:none; z-index:1;}
+  .belt-slot.filled .belt-star{display:block;}
+  .belt-hint{color:#ffe9a8; font-size:15.5px; margin:12px 0 0; font-weight:800;}
+  @media (max-width:560px){ .belt-slot{width:52px; height:52px;} }
+
+  /* ---------- Practice card ---------- */
+  .practice-card{border-color:var(--green);}
+  .practice-emoji{font-size:40px; line-height:1;}
+
+  /* ---------- For Grown-Ups ---------- */
+  .grownups{background:var(--card); border-radius:24px; box-shadow:var(--shadow); padding:20px 22px; margin-top:26px; text-align:left;}
+  .grownups h2{margin:0 0 8px; font-size:clamp(24px,3.6vw,30px);}
+  .grownups>p{font-size:16.5px; line-height:1.55; color:var(--ink-soft); margin:0 0 6px;}
+  .note-box{background:var(--card2); border:3px solid var(--yellow); border-radius:16px; padding:14px 16px; margin-top:14px;}
+  .note-box h3{margin:0 0 6px; font-size:19px;}
+  .note-text{font-size:16.5px; line-height:1.5; margin:0 0 12px; font-weight:700;}
+  .note-actions{display:flex; flex-wrap:wrap; gap:10px;}
+  .btn.small{padding:10px 16px; font-size:16.5px; min-height:48px; border-radius:14px;}
+  .family{margin-top:22px; border-top:3px solid var(--line); padding-top:16px;}
+  .family h3{margin:0 0 4px; font-size:21px;}
+  .family>p{font-size:15.5px; color:var(--ink-soft); margin:0 0 12px;}
+  .hub-link{display:block; background:var(--blue); color:#fff; border-bottom:5px solid var(--blue-dark); border-radius:16px; padding:14px 16px; font-family:"Baloo 2",sans-serif; font-size:19px; font-weight:800; text-decoration:none; text-align:center;}
+  .hub-link:active{transform:translateY(3px); border-bottom-width:2px;}
+  .fam-group{margin-top:16px;}
+  .fam-group h4{margin:0 0 8px; font-size:13.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--ink-soft); font-weight:900;}
+  .fam-links{display:flex; flex-wrap:wrap; gap:8px;}
+  .fam-links a{background:var(--card2); border:2.5px solid var(--line); color:var(--ink); border-radius:999px; padding:7px 13px; font-size:14.5px; font-weight:800; text-decoration:none; min-height:40px; display:inline-flex; align-items:center;}
+  .fam-links a:hover{border-color:var(--blue); color:var(--blue);}
+
+  /* ---------- Safety strip & footer ---------- */
+  .safety-strip{margin-top:34px; background:var(--ink); color:#fff; border-radius:24px; padding:20px 22px;}
+  .safety-strip h2{margin:0 0 10px; font-size:26px; color:var(--yellow);}
+  .safety-strip ul{margin:0; padding-left:22px; font-size:17.5px; line-height:1.65;}
+  footer{margin-top:22px; text-align:center; color:var(--ink-soft); font-size:15.5px; line-height:1.6; padding:0 10px;}
+  .confetti{position:fixed; width:12px; height:16px; z-index:99; pointer-events:none; border-radius:3px;}
+
+  @media (max-width:760px){
+    .hero{grid-template-columns:1fr;}
+    .hero-img img{min-height:0; max-height:300px;}
+    .grid{grid-template-columns:repeat(2,1fr);}
+    .mode-row{grid-template-columns:1fr 1fr;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important; scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-img">
+      <img src="assets/mascot.webp" alt="The Real Tool Master — a friendly young mechanic in a blue cap and red overalls, waving in his workshop" />
+    </div>
+    <div class="hero-panel">
+      <h1>Kids Tool Learning App — 20 Tools Kids Learn by Name</h1>
+      <div class="bubble">
+        <p style="margin:0 0 10px;">Hi there! I am the Real Tool Master! Tap a tool to learn all about it. Collect a star for every tool you meet! This is a fun way to learn tools for kids — by name, sound, and story.</p>
+        <button class="listen-btn" id="welcomeBtn" type="button">🔊 Listen to the Tool Master</button>
+        <audio id="welcomeAudio" src="assets/audio/welcome.mp3" preload="none"></audio>
+      </div>
+      <div class="star-bar">
+        <span class="star-pill"><span class="big-star">⭐</span> Tools explored: <span id="starCount">0 of 20</span></span>
+        <span class="star-pill" id="quizBestPill" style="display:none;">🏆 Best quiz: <span id="quizBest">0</span></span>
+        <span class="star-pill" id="streakPill" style="display:none;">🔥 <span id="streakCount">1</span>-day learning streak!</span>
+      </div>
+      <div class="mode-row">
+        <button class="mode-btn explore" id="btnExplore" type="button" aria-pressed="true">🔧 1 · Explore</button>
+        <button class="mode-btn quiz" id="btnQuiz" type="button" aria-pressed="false">❓ 2 · Quiz Time!</button>
+        <button class="mode-btn final" id="btnFinal" type="button" aria-pressed="false">🏆 3 · Final Challenge</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEARNING PATH -->
+  <section class="path" aria-label="Your learning path">
+    <h2>Your Tool Master Path 🗺️</h2>
+    <p class="path-sub">Just like a learning book — go step by step! Learn the tools, take the quiz, beat the Final Challenge, and earn your certificate. Educational games for kids that make tool learning feel like play.</p>
+    <ol class="path-steps">
+      <li class="path-step now" id="pathExplore"><div class="p-ico" aria-hidden="true">🔧</div><div class="p-name">Step 1 · Meet the Tools</div><div class="p-stat" id="pathExploreStat">0 of 20 explored</div></li>
+      <li class="path-step" id="pathQuiz"><div class="p-ico" aria-hidden="true">❓</div><div class="p-name">Step 2 · Quiz Time</div><div class="p-stat" id="pathQuizStat">Not played yet</div></li>
+      <li class="path-step" id="pathFinal"><div class="p-ico" aria-hidden="true">🏆</div><div class="p-name">Step 3 · Final Challenge</div><div class="p-stat" id="pathFinalStat">Waiting for you!</div></li>
+      <li class="path-step" id="pathCert"><div class="p-ico" aria-hidden="true">📜</div><div class="p-name">Step 4 · Certificate</div><div class="p-stat" id="pathCertStat">Beat the Final Challenge!</div></li>
+    </ol>
+  </section>
+
+  <!-- EXPLORE -->
+  <main id="exploreView">
+    <div class="section-head">
+      <h2>Step 1 · Tap a tool!</h2>
+      <p>Every tool has a story, a fun fact, and a safety tip. Tap one to meet it — the friendliest way to learn tool names for kids and real mechanic tools for kids.</p>
+    </div>
+    <div class="daily-card" id="dailyCard">
+      <div class="daily-icon" id="dailyIcon" aria-hidden="true"></div>
+      <div class="daily-text">
+        <h3>🌟 Tool of the Day: <span id="dailyName">…</span></h3>
+        <p>A brand-new tool is in the spotlight every day. Come back tomorrow to meet the next one!</p>
+      </div>
+      <button type="button" class="btn btn-star" id="dailyBtn">Meet today's tool!</button>
+    </div>
+
+    <div class="grid" id="toolGrid"></div>
+
+    <section class="belt" aria-label="My Tool Belt — your collection of learned tools">
+      <div class="belt-head">
+        <h2>🧰 My Tool Belt</h2>
+        <p id="beltCount">0 of 20 tools on your belt</p>
+      </div>
+      <div class="belt-strip" id="beltStrip"></div>
+      <p class="belt-hint">Every tool you learn clips onto your belt. Fill all 20 pockets, Tool Master! Tap a pocket to visit that tool.</p>
+    </section>
+
+    <div class="daily-card practice-card" id="practiceCard">
+      <div class="daily-icon practice-emoji" aria-hidden="true">🎯</div>
+      <div class="daily-text">
+        <h3>Practice the Tricky Ones</h3>
+        <p id="practiceText">Play Quiz Time first — the tools you miss will wait for you here for extra practice!</p>
+      </div>
+      <button type="button" class="btn btn-next" id="practiceBtn">Play the Quiz first!</button>
+    </div>
+
+    <section class="safety-strip" aria-label="Workshop safety rules">
+      <h2>⭐ The Tool Master’s Safety Rules ⭐</h2>
+      <ul>
+        <li>Always work with a grown-up. Grown-ups use the sharp and power tools — kids watch and learn.</li>
+        <li>Put your safety glasses on BEFORE you start. Safe eyes are happy eyes!</li>
+        <li>Carry tools carefully, put them back in the toolbox, and never run with a tool.</li>
+        <li>If you don’t know, ask! The Tool Master always asks before he touches a new tool.</li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- QUIZ -->
+  <section id="quizView" aria-label="Quiz">
+    <div class="section-head">
+      <h2>Step 2 · Questions &amp; Answers!</h2>
+      <p>20 questions in our kids tool games. Tap the best answer — you can do it!</p>
+    </div>
+    <div class="quiz-card" id="quizCard"></div>
+  </section>
+
+  <!-- FINAL CHALLENGE + CERTIFICATE -->
+  <section id="finalView" aria-label="Final Challenge and certificate">
+    <div class="section-head">
+      <h2>Step 3 · The Final Challenge! 🏆</h2>
+      <p>The big one — 10 super questions about tools, jobs, and staying safe.</p>
+    </div>
+    <div id="finalCard"></div>
+
+    <div class="cert-wrap cert-print-area" id="certWrap">
+      <div class="certificate" id="certificate">
+        <img class="cert-mascot" src="assets/mascot.webp" alt="" />
+        <p class="cert-kicker">Tool Time with the Real Tool Master</p>
+        <h3>Certificate of Completion</h3>
+        <p class="cert-presented">This certificate is proudly presented to</p>
+        <div class="cert-name" id="certName">Junior Tool Master</div>
+        <p class="cert-body">for meeting all <strong>20 tools</strong>, learning what each tool does, and passing the <strong>Final Challenge</strong> — including the Tool Master’s safety rules. You are now an official <strong>Junior Tool Master</strong>!</p>
+        <div class="cert-meta">
+          <div><span id="certScore">Final Challenge: —</span><small>Final score</small></div>
+          <div><span id="certDate">—</span><small>Date</small></div>
+          <div><span class="sig">The Real Tool Master</span><small>Signed · Real Tool Master</small></div>
+        </div>
+      </div>
+      <div class="cert-actions">
+        <button type="button" class="btn btn-star" id="certCelebrate">🎉 Celebrate again!</button>
+        <button type="button" class="btn btn-next" id="certReplay">↻ Play the Final Challenge again</button>
+      </div>
+      <p class="cert-note">Grown-ups: use your browser or device Print / Save as PDF to print this certificate, or take a screenshot to keep it.</p>
+    </div>
+  </section>
+
+  <!-- FOR GROWN-UPS -->
+  <section class="grownups" aria-label="For grown-ups">
+    <h2>For Grown-Ups</h2>
+    <p>Free to play — no sign-up, no ads. Made for kids ages 4–8 to learn tool names, jobs, and safety with the Real Tool Master™. Follow the 4-step path — explore, quiz, Final Challenge — to earn a printable Certificate of Completion signed by the Real Tool Master™. Stars, scores, and certificates are saved on this device, so they're still here on the next visit.</p>
+
+    <div class="note-box">
+      <h3>📝 This Week's Progress Note</h3>
+      <p class="note-text" id="weekNoteText">…</p>
+      <div class="note-actions">
+        <button type="button" class="btn btn-next small" id="noteCopyBtn">📋 Copy the note</button>
+        <button type="button" class="btn btn-star small" id="noteShareBtn">📣 Share the note</button>
+        <button type="button" class="btn btn-next small" id="parentShareBtn">📣 Tell another parent about it</button>
+      </div>
+      <p id="parentShareMsg" role="status" style="display:none; margin:10px 0 0;"></p>
+    </div>
+
+    <div class="family">
+      <h3>DAHLE APP FAMILY™</h3>
+      <p>More apps from the Dahle family — one tap opens each app in its own space.</p>
+      <a class="hub-link" href="../dahle-promo-hub/">⭐ See all apps in one place — Dahle Promo Hub</a>
+
+      <div class="fam-group">
+        <h4>Business Tools</h4>
+        <div class="fam-links">
+          <a href="../before-after-trade-photo-maker/">Before &amp; After Photo Maker™</a>
+          <a href="../bidboard/">BidBoard™</a>
+          <a href="../booked-solid-booking-reminders/">Booked Solid™</a>
+          <a href="../contractor-job-board-houston/">Contractor Job Board — Houston</a>
+          <a href="../crewchat/">CrewChat™</a>
+          <a href="../dahle-job-cam/">Dahle Job Cam™</a>
+          <a href="../instant-quote-contractor-quotes-invoices/">Instant Quote™</a>
+          <a href="../lead-generator/">Lead Generator™</a>
+          <a href="../poolpro-manager/">PoolPro Manager™</a>
+          <a href="../price-book-pro-what-should-i-charge/">Price Book Pro™</a>
+          <a href="../quotecam/">QuoteCam™</a>
+          <a href="../review-rocket-automatic-review-requests/">Review Rocket™</a>
+          <a href="../shirt-order/">Shirt Order™</a>
+          <a href="../maintenance-app/">YouMaintain™</a>
+        </div>
+      </div>
+
+      <div class="fam-group">
+        <h4>Games</h4>
+        <div class="fam-links">
+          <a href="../a-e-artificial-emotions-life-simulator-2/">A.E. Life Simulator™</a>
+          <a href="../boltpop/">BoltPop™</a>
+          <a href="../cratestack/">CrateStack™</a>
+          <a href="../creeper-kart-tool-edition/">Creeper Kart™</a>
+          <a href="../dahle-arcade-all-my-games/">Dahle Arcade™</a>
+          <a href="../dahle-valley/">Dahle Valley™</a>
+          <a href="../dragon-ball-z-vs-sonic-clash-of-speed-power/">Dragon Ball Z vs Sonic</a>
+          <a href="../dynorun/">DynoRun™</a>
+          <a href="../engine-removal-step-by-step-mechanic-game/">Engine Removal™</a>
+          <a href="../five-nights-at-the-shop/">Five Nights at the Shop™</a>
+          <a href="../gearmatch/">GearMatch™</a>
+          <a href="../god-of-torque/">God of Torque™</a>
+          <a href="../grand-tool-auto-houston/">Grand Tool Auto: Houston™</a>
+          <a href="../highwayhaul/">HighwayHaul™</a>
+          <a href="../legend-of-the-master-wrench/">Legend of the Master Wrench™</a>
+          <a href="../mall-tycoon/">Mall Tycoon™</a>
+          <a href="../puff-puff-pass-the-rotation-game/">Puff Puff Pass™</a>
+          <a href="../red-wrench-redemption/">Red Wrench Redemption™</a>
+          <a href="../the-sims-today-s-era/">The Sims — Today's Era</a>
+          <a href="../the-torque-ring/">The Torque Ring™</a>
+          <a href="../the-wrencher/">The Wrencher™</a>
+          <a href="../tool-chest-domination/">Tool Chest Domination™</a>
+          <a href="../tool-kombat/">Tool Kombat™</a>
+          <a href="../tool-warriors-dynasty-of-the-shop/">Tool Warriors™</a>
+          <a href="../toolbox-tycoon/">ToolBox Tycoon™</a>
+          <a href="../toolcraft/">Toolcraft™</a>
+          <a href="../toolcraft-evolve-starcraft-tool-edition/">ToolCraft Evolve™</a>
+          <a href="../toolemon-tool-edition/">Toolémon™</a>
+          <a href="../tooltris/">Tooltris™</a>
+          <a href="../torquemerge/">TorqueMerge™</a>
+          <a href="../towsnake/">TowSnake™</a>
+        </div>
+      </div>
+
+      <div class="fam-group">
+        <h4>Kids &amp; Learning</h4>
+        <div class="fam-links">
+          <a href="../kids-learning-adventure/">Kids Learning Adventure™</a>
+          <a href="../reading-adventure-game/">Reading Adventure Game™</a>
+          <a href="../robot-lab-build-race-bridge/">Robot Lab™</a>
+          <a href="../scary-maze-tool-edition-kids/">Scary Maze (Kids)™</a>
+          <a href="../tool-kids-arcade-top-5-tool-editions/">Tool Kids Arcade™</a>
+          <a href="../tool-snap-tool-hunter-camera-game/">Tool Snap™</a>
+          <a href="../toolmaster-academy/">ToolMaster Academy™</a>
+          <a href="../wrenchword-daily/">WrenchWord Daily™</a>
+        </div>
+      </div>
+
+      <div class="fam-group">
+        <h4>Video &amp; Social</h4>
+        <div class="fam-links">
+          <a href="../bloopertube/">BlooperTube™</a>
+          <a href="../dahletube/">DahleTube™</a>
+          <a href="../neighborhood-video-marketplace-houston/">Neighborhood Video Marketplace™</a>
+          <a href="../shopgram/">ShopGram™</a>
+          <a href="../torquetunes/">TorqueTunes™</a>
+          <a href="../wrenchreels/">WrenchReels™</a>
+        </div>
+      </div>
+
+      <div class="fam-group">
+        <h4>Everyday Tools</h4>
+        <div class="fam-links">
+          <a href="../dahledash/">DahleDash™</a>
+          <a href="../easy-trader-app/">Easy Trader™</a>
+          <a href="../family-locator-stickers/">FindMyThing™</a>
+          <a href="../free-money-finder/">Free Money Finder™</a>
+          <a href="../nearyou-2/">NearYou™</a>
+          <a href="../partshunt/">PartsHunt™</a>
+          <a href="../three-apps-in-one/">Three Apps in One™</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Made by Dahle Mechanics™ · Home of the Real Tool Master™</p>
+  </footer>
+</div>
+
+<!-- TOOL DETAIL SHEET -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetName">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+"use strict";
+/* =============== TOOL ICONS (hand-drawn SVG) =============== */
+function svgWrap(inner){ return '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true">' + inner + '</svg>'; }
+var ICONS = {
+  hammer: svgWrap('<g transform="rotate(-18 50 50)"><rect x="44" y="38" width="12" height="52" rx="5" fill="#f4a259"/><path d="M22 14h42a8 8 0 0 1 8 8v4H30v-4a8 8 0 0 0-8-8z" fill="#5b7a99"/><path d="M72 16c8 0 14 4 16 12-6 1-12 0-16-3z" fill="#5b7a99"/><rect x="28" y="14" width="46" height="16" rx="6" fill="#7d9dbd"/></g>'),
+  adjWrench: svgWrap('<path d="M63 12a17 17 0 1 0 13 27L38 78a8 8 0 1 0 11 11l29-30a17 17 0 0 0-4-24l-9 9-11-3-3-11z" fill="#aebfd1" stroke="#5b7a99" stroke-width="3"/><circle cx="60" cy="62" r="5" fill="#5b7a99"/>'),
+  screwdriver: svgWrap('<g transform="rotate(35 50 50)"><rect x="43" y="6" width="14" height="30" rx="7" fill="#e8452c"/><rect x="47" y="36" width="6" height="38" fill="#aebfd1"/><path d="M47 74h6l-3 16z" fill="#7d9dbd"/></g>'),
+  tape: svgWrap('<rect x="14" y="26" width="52" height="52" rx="14" fill="#ffc93c" stroke="#d99a06" stroke-width="3"/><circle cx="40" cy="52" r="12" fill="#fff" stroke="#d99a06" stroke-width="3"/><circle cx="40" cy="52" r="4" fill="#d99a06"/><path d="M66 60h20v14H66z" fill="#ffe9a8" stroke="#d99a06" stroke-width="3"/><path d="M71 62v10M77 62v10M83 62v10" stroke="#d99a06" stroke-width="2"/>'),
+  level: svgWrap('<g transform="rotate(-8 50 50)"><rect x="6" y="38" width="88" height="24" rx="8" fill="#23b26d" stroke="#14713f" stroke-width="3"/><rect x="38" y="44" width="24" height="12" rx="6" fill="#d9f7e7" stroke="#14713f" stroke-width="2"/><circle cx="50" cy="50" r="4.5" fill="#ffc93c" stroke="#d99a06" stroke-width="1.5"/><circle cx="20" cy="50" r="3" fill="#d9f7e7"/><circle cx="80" cy="50" r="3" fill="#d9f7e7"/></g>'),
+  pliers: svgWrap('<path d="M38 8l8 26-6 8-10-6z" fill="#aebfd1" stroke="#5b7a99" stroke-width="2.5"/><path d="M62 8l-8 26 6 8 10-6z" fill="#aebfd1" stroke="#5b7a99" stroke-width="2.5"/><circle cx="50" cy="44" r="6" fill="#5b7a99"/><path d="M44 48L30 88a7 7 0 0 1-13-4l12-36z" fill="#1d7fe0"/><path d="M56 48l14 40a7 7 0 0 0 13-4L70 48z" fill="#1d7fe0"/>'),
+  drill: svgWrap('<path d="M10 26h52v22H10z" fill="#e8452c"/><path d="M62 32h14l10 5-10 5H62z" fill="#5b7a99"/><path d="M86 37h8" stroke="#21314d" stroke-width="4" stroke-linecap="round"/><path d="M22 48h16l-3 26H24z" fill="#21314d"/><rect x="18" y="74" width="26" height="12" rx="3" fill="#ffc93c"/><circle cx="24" cy="37" r="5" fill="#ffc93c"/>'),
+  saw: svgWrap('<path d="M6 30h62v26l-8-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6z" fill="#c8d6e3" stroke="#5b7a99" stroke-width="2.5"/><path d="M68 24c14 0 24 8 24 19S82 62 68 62c-6 0-10-4-10-9V33c0-5 4-9 10-9z" fill="#f4a259" stroke="#c97a2e" stroke-width="3"/><circle cx="76" cy="43" r="6" fill="#e8f4fd"/>'),
+  socket: svgWrap('<rect x="44" y="38" width="13" height="54" rx="6" transform="rotate(24 50 65)" fill="#7d9dbd" stroke="#5b7a99" stroke-width="2.5"/><circle cx="38" cy="28" r="17" fill="#aebfd1" stroke="#5b7a99" stroke-width="3"/><path d="M31 21h14v14H31z" fill="#5b7a99"/>'),
+  oilFilter: svgWrap('<circle cx="44" cy="40" r="26" fill="none" stroke="#e8452c" stroke-width="10"/><rect x="58" y="52" width="12" height="38" rx="6" transform="rotate(-32 64 71)" fill="#21314d"/><circle cx="44" cy="40" r="13" fill="#ffc93c" stroke="#d99a06" stroke-width="3"/>'),
+  glasses: svgWrap('<path d="M8 38h84M50 38v6" stroke="#21314d" stroke-width="5" stroke-linecap="round"/><rect x="10" y="38" width="34" height="26" rx="10" fill="#bfe6ff" stroke="#1d7fe0" stroke-width="4"/><rect x="56" y="38" width="34" height="26" rx="10" fill="#bfe6ff" stroke="#1d7fe0" stroke-width="4"/><path d="M18 44l14 14M62 44l14 14" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>'),
+  toolbox: svgWrap('<path d="M36 30v-6a8 8 0 0 1 8-8h12a8 8 0 0 1 8 8v6" fill="none" stroke="#7c1d0e" stroke-width="6"/><rect x="8" y="30" width="84" height="52" rx="9" fill="#e8452c"/><rect x="8" y="48" width="84" height="8" fill="#c93320"/><rect x="41" y="44" width="18" height="16" rx="3" fill="#ffc93c" stroke="#d99a06" stroke-width="2"/>'),
+  mallet: svgWrap('<g transform="rotate(-16 50 50)"><rect x="26" y="10" width="48" height="30" rx="12" fill="#5b7a99"/><rect x="44" y="38" width="12" height="52" rx="5" fill="#f4a259"/></g>'),
+  clamp: svgWrap('<path d="M66 14a30 34 0 1 0 0 62" fill="none" stroke="#ff8a3c" stroke-width="13" stroke-linecap="round"/><rect x="52" y="76" width="34" height="9" rx="4" fill="#5b7a99"/><circle cx="88" cy="80" r="7" fill="#21314d"/><rect x="52" y="10" width="34" height="9" rx="4" fill="#5b7a99"/>'),
+  hexkey: svgWrap('<path d="M30 84V34l22-14" fill="none" stroke="#e8452c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 88V44l20-13" fill="none" stroke="#1d7fe0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 90V54l18-11" fill="none" stroke="#23b26d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="90" r="6" fill="#ffc93c" stroke="#d99a06" stroke-width="2"/>'),
+  studfinder: svgWrap('<rect x="28" y="10" width="44" height="80" rx="14" fill="#ffc93c" stroke="#d99a06" stroke-width="3"/><rect x="37" y="20" width="26" height="20" rx="5" fill="#21314d"/><circle cx="50" cy="55" r="7" fill="#e8452c"/><circle cx="38" cy="72" r="4" fill="#23b26d"/><circle cx="62" cy="72" r="4" fill="#23b26d"/><path d="M78 24c6 6 6 14 0 20M86 16c10 10 10 26 0 36" stroke="#1d7fe0" stroke-width="4" fill="none" stroke-linecap="round"/>'),
+  chalkline: svgWrap('<circle cx="42" cy="52" r="30" fill="#1d7fe0" stroke="#1463b4" stroke-width="3"/><circle cx="42" cy="52" r="11" fill="#fff"/><circle cx="42" cy="52" r="4" fill="#1463b4"/><path d="M68 38c10-8 18-6 24-10" stroke="#e8452c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M10 88h80" stroke="#e8452c" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 7"/>'),
+  wirecutters: svgWrap('<path d="M40 6l6 22-4 8-9-4z" fill="#5b7a99"/><path d="M60 6l-6 22 4 8 9-4z" fill="#5b7a99"/><circle cx="50" cy="38" r="5.5" fill="#21314d"/><path d="M45 42L32 86a7 7 0 0 1-13-3l11-41z" fill="#e8452c"/><path d="M55 42l13 44a7 7 0 0 0 13-3L70 42z" fill="#e8452c"/>'),
+  worklight: svgWrap('<path d="M50 78v14M34 92h32" stroke="#21314d" stroke-width="6" stroke-linecap="round"/><path d="M28 22h44l6 26H22z" fill="#ffc93c" stroke="#d99a06" stroke-width="3"/><rect x="36" y="30" width="28" height="12" rx="4" fill="#fff3c4"/><path d="M14 18l-6-8M86 18l6-8M50 12V2" stroke="#ff8a3c" stroke-width="5" stroke-linecap="round"/><path d="M38 48l-6 30M62 48l6 30" stroke="#21314d" stroke-width="5" stroke-linecap="round"/>'),
+  ladder: svgWrap('<path d="M32 6v88M68 6v88" stroke="#f4a259" stroke-width="9" stroke-linecap="round"/><path d="M32 26h36M32 46h36M32 66h36M32 84h36" stroke="#c97a2e" stroke-width="7" stroke-linecap="round"/>')
+};
+
+/* =============== TOOL DATA — text matches the recorded narration =============== */
+var TOOLS = [
+ {id:"hammer", name:"Hammer", sound:"Tap! Tap! Tap!", color:"#e8452c", bg:"#ffe9e4", icon:"hammer", audio:"assets/audio/hammer.mp3",
+  what:"A hammer is a strong tool with a handle and a heavy metal head. You swing it to tap, tap, tap!",
+  fun:"Some hammers are tiny for small jobs, and some are super big for building houses!",
+  use:"Hitting nails into wood and building things like birdhouses and forts.",
+  safe:"Always watch your fingers, and only use a hammer with a grown-up."},
+ {id:"adjWrench", name:"Adjustable Wrench", sound:"Turn! Turn!", color:"#1d7fe0", bg:"#e1f0fd", icon:"adjWrench", audio:"assets/audio/adjustable-wrench.mp3",
+  what:"An adjustable wrench can open and close to hug nuts and bolts of many sizes. Turn the little wheel to make it bigger or smaller!",
+  fun:"One adjustable wrench can do the job of many wrenches!",
+  use:"Turning and holding nuts and bolts on bikes, cars, and machines.",
+  safe:"Make sure the wrench fits tight so it does not slip."},
+ {id:"screwdriver", name:"Screwdriver", sound:"Twirl! Twirl!", color:"#ff8a3c", bg:"#ffefe0", icon:"screwdriver", audio:"assets/audio/screwdriver.mp3",
+  what:"A screwdriver turns screws round and round. Screws hold wood and toys and bikes together!",
+  fun:"Some screwdriver tips are flat, and some look like a plus sign or a star!",
+  use:"Turning screws to put things together or take them apart.",
+  safe:"Never poke with a screwdriver. Only turn screws with it."},
+ {id:"tape", name:"Tape Measure", sound:"Zip! Measure!", color:"#d99a06", bg:"#ffedb3", icon:"tape", audio:"assets/audio/tape-measure.mp3",
+  what:"A tape measure is a long, bendy ruler that rolls up in a little box. Pull it out to see how long or tall things are!",
+  fun:"A tape measure can stretch longer than a car!",
+  use:"Measuring wood, rooms, and even how tall you are.",
+  safe:"Let it roll back slowly so it does not snap your fingers."},
+ {id:"level", name:"Level", sound:"Bubble in the middle!", color:"#23b26d", bg:"#d9f7e7", icon:"level", audio:"assets/audio/level.mp3",
+  what:"A level has a bubble in the middle. When the bubble is right in the center, things are straight and flat!",
+  fun:"The bubble in a level floats in special colored water!",
+  use:"Checking if shelves, tables, and pictures are straight.",
+  safe:"Levels are not toys to swing. Carry them with two hands."},
+ {id:"pliers", name:"Pliers", sound:"Grab! Squeeze!", color:"#7c5cd6", bg:"#ece5fd", icon:"pliers", audio:"assets/audio/pliers.mp3",
+  what:"Pliers are like strong fingers made of metal. You squeeze the handles to grab and hold tight!",
+  fun:"Pliers can pull out a nail, bend wire, and grip like a tiny robot hand!",
+  use:"Grabbing, holding, bending, and pulling small things.",
+  safe:"Watch out — pliers can pinch! Keep fingers away from the squeeze part."},
+ {id:"drill", name:"Power Drill", sound:"Whirr! Whirr!", color:"#e8452c", bg:"#ffe9e4", icon:"drill", audio:"assets/audio/power-drill.mp3",
+  what:"A power drill spins super fast to make holes and turn screws. It goes whirr, whirr, whirr!",
+  fun:"A drill can spin faster than a merry-go-round!",
+  use:"Making holes in wood and driving screws fast.",
+  safe:"Power drills are for grown-ups only. Kids watch, grown-ups drill!", grownup:true},
+ {id:"saw", name:"Hand Saw", sound:"Zip! Zip!", color:"#5b7a99", bg:"#e6eef6", icon:"saw", audio:"assets/audio/hand-saw.mp3",
+  what:"A hand saw has lots of little sharp teeth. You push and pull it to cut wood: back and forth, back and forth!",
+  fun:"A saw sings a zip-zip song when it cuts wood!",
+  use:"Cutting wood into pieces for building.",
+  safe:"Saw teeth are very sharp. Never touch the teeth, and always saw with a grown-up.", grownup:true},
+ {id:"socket", name:"Socket Wrench", sound:"Click! Click!", color:"#1d7fe0", bg:"#e1f0fd", icon:"socket", audio:"assets/audio/socket-wrench.mp3",
+  what:"A socket wrench clicks as it turns: click, click, click! It holds tight onto nuts and bolts.",
+  fun:"Mechanics love the clicking sound. It means the bolt is getting tight!",
+  use:"Fixing cars and bikes by turning nuts and bolts.",
+  safe:"Push and pull slowly, and keep your hands clear."},
+ {id:"oilfilter", name:"Oil Filter Wrench", sound:"Hug and twist!", color:"#ff8a3c", bg:"#ffefe0", icon:"oilFilter", audio:"assets/audio/oil-filter-wrench.mp3",
+  what:"An oil filter wrench hugs the round oil filter on a car or truck. It helps twist the filter off when it is time for new oil!",
+  fun:"Oil filters are round like a soup can, so this wrench wraps right around them!",
+  use:"Taking off and putting on oil filters on cars and trucks.",
+  safe:"Engines get very hot! Only touch car parts when a grown-up says the engine is cool.", grownup:true},
+ {id:"glasses", name:"Safety Glasses", sound:"Eyes stay safe!", color:"#1d7fe0", bg:"#e1f0fd", icon:"glasses", audio:"assets/audio/safety-glasses.mp3",
+  what:"Safety glasses are strong glasses that protect your eyes. Builders and mechanics wear them every time they work!",
+  fun:"Safety glasses can stop dust, wood bits, and splashes from getting in your eyes!",
+  use:"Keeping eyes safe while building, fixing, and cutting.",
+  safe:"Put them on BEFORE you start. Safe eyes are happy eyes!"},
+ {id:"toolbox", name:"Toolbox", sound:"Tools live here!", color:"#e8452c", bg:"#ffe9e4", icon:"toolbox", audio:"assets/audio/toolbox.mp3",
+  what:"A toolbox is a home for all your tools. It keeps them clean, safe, and ready to help!",
+  fun:"Some toolboxes are so big they have wheels and lots of drawers!",
+  use:"Carrying and storing hammers, wrenches, and all your tools.",
+  safe:"Close the lid carefully so you do not pinch your fingers."},
+ {id:"mallet", name:"Rubber Mallet", sound:"Bonk! Bonk!", color:"#5b7a99", bg:"#e6eef6", icon:"mallet", audio:"assets/audio/rubber-mallet.mp3",
+  what:"A rubber mallet is a soft hammer with a big rubber head. It bonks things into place without hurting them!",
+  fun:"A rubber mallet is quiet. It goes bonk, bonk, not bang, bang!",
+  use:"Tapping pieces together gently, like furniture and tiles.",
+  safe:"Swing gently, and watch where the mallet goes."},
+ {id:"clamp", name:"Clamp", sound:"Squeeze and hold!", color:"#ff8a3c", bg:"#ffefe0", icon:"clamp", audio:"assets/audio/clamp.mp3",
+  what:"A clamp is like a strong hand that never gets tired. It squeezes and holds things tight while you work!",
+  fun:"Some clamps are big enough to hold a whole door!",
+  use:"Holding wood together while glue dries or while a grown-up cuts.",
+  safe:"Clamps can pinch fingers. Open and close them slowly."},
+ {id:"hexkey", name:"Hex Key Set", sound:"Little L wrenches!", color:"#23b26d", bg:"#d9f7e7", icon:"hexkey", audio:"assets/audio/hex-key-set.mp3",
+  what:"Hex keys are little L-shaped wrenches. They fit into screws with six sides!",
+  fun:"Hex keys are also called Allen keys, and bikes and furniture love them!",
+  use:"Turning six-sided screws on bikes, scooters, and furniture.",
+  safe:"Hex keys are small and pointy — carry them in their case, not in your pocket."},
+ {id:"studfinder", name:"Stud Finder", sound:"Beep! Found it!", color:"#d99a06", bg:"#ffedb3", icon:"studfinder", audio:"assets/audio/stud-finder.mp3",
+  what:"A stud finder beeps when it finds the strong wood hiding inside a wall. Beep! There it is!",
+  fun:"A stud finder can see through the wall like a superhero!",
+  use:"Finding strong spots in walls to hang shelves and pictures.",
+  safe:"This is an electric tool — use it with a grown-up, and never open it up."},
+ {id:"chalkline", name:"Chalk Line", sound:"Snap! A line!", color:"#e8452c", bg:"#ffe9e4", icon:"chalkline", audio:"assets/audio/chalk-line.mp3",
+  what:"A chalk line is a string covered in bright chalk dust. Snap it, and it leaves a straight line. Snap!",
+  fun:"Builders use blue, red, and even neon chalk to draw lines right on wood and floors!",
+  use:"Drawing long, straight lines for cutting and building.",
+  safe:"Chalk dust can puff in your eyes — wear your safety glasses when you snap it."},
+ {id:"wirecutters", name:"Wire Cutters", sound:"Snip! Snip!", color:"#7c5cd6", bg:"#ece5fd", icon:"wirecutters", audio:"assets/audio/wire-cutters.mp3",
+  what:"Wire cutters snip metal wire with strong, sharp jaws. Snip, snip!",
+  fun:"Some wire cutters can cut wire as thick as a pencil!",
+  use:"Cutting wire for electric and craft jobs.",
+  safe:"GROWN-UP TOOL! Wire cutters are sharp — kids look, grown-ups use.", grownup:true},
+ {id:"worklight", name:"Work Light", sound:"Super bright!", color:"#d99a06", bg:"#ffedb3", icon:"worklight", audio:"assets/audio/work-light.mp3",
+  what:"A work light is a super-bright lamp that lights up dark work spots. It helps you see every little detail!",
+  fun:"Some work lights are so bright they can light up a whole garage!",
+  use:"Lighting up dark corners, garages, and under cars.",
+  safe:"Work lights can get hot. Look with your eyes, not your hands."},
+ {id:"ladder", name:"Ladder", sound:"Up, up, up!", color:"#ff8a3c", bg:"#ffefe0", icon:"ladder", audio:"assets/audio/ladder.mp3",
+  what:"A ladder helps grown-ups reach high places, step by step. Up, up, up!",
+  fun:"The longest fire-truck ladders can stretch over 100 feet — as tall as a 10-story building!",
+  use:"Reaching high shelves, lights, and rooftops.",
+  safe:"GROWN-UP TOOL! Kids never climb ladders — kids look, grown-ups climb.", grownup:true}
+];
+function toolById(id){ for (var i=0;i<TOOLS.length;i++) if (TOOLS[i].id===id) return TOOLS[i]; return null; }
+
+/* =============== QUIZ DATA (20 questions — every tool is an answer once) =============== */
+var QUIZ = [
+ {q:"Which tool do you use to hit a nail?", a:"hammer", opts:["hammer","tape","glasses"]},
+ {q:"What tool tells you if a shelf is straight?", a:"level", opts:["level","hammer","clamp"]},
+ {q:"Which tool turns screws round and round?", a:"screwdriver", opts:["pliers","screwdriver","level"]},
+ {q:"Which tool measures how long a piece of wood is?", a:"tape", opts:["tape","saw","socket"]},
+ {q:"Which tool cuts wood with lots of little teeth?", a:"saw", opts:["glasses","saw","mallet"]},
+ {q:"Which tool protects your eyes while you work?", a:"glasses", opts:["glasses","toolbox","tape"]},
+ {q:"Which tool makes holes and goes whirr, whirr, whirr?", a:"drill", opts:["clamp","drill","hexkey"]},
+ {q:"Which tool grabs and holds like strong metal fingers?", a:"pliers", opts:["pliers","chalkline","worklight"]},
+ {q:"Which wrench clicks, click, click when it turns a bolt?", a:"socket", opts:["socket","adjWrench","mallet"]},
+ {q:"Which wrench hugs a round oil filter on a truck?", a:"oilfilter", opts:["hexkey","oilfilter","screwdriver"]},
+ {q:"Where do all the tools live when work is done?", a:"toolbox", opts:["ladder","toolbox","level"]},
+ {q:"Which wrench can change size to fit many bolts?", a:"adjWrench", opts:["adjWrench","socket","pliers"]},
+ {q:"Which soft hammer goes bonk, bonk — not bang, bang?", a:"mallet", opts:["hammer","mallet","drill"]},
+ {q:"Which tool holds wood tight like a strong hand that never gets tired?", a:"clamp", opts:["clamp","tape","studfinder"]},
+ {q:"Which tool beeps when it finds strong wood hiding in a wall?", a:"studfinder", opts:["worklight","studfinder","saw"]},
+ {q:"Which string tool goes SNAP and leaves a straight chalk line?", a:"chalkline", opts:["chalkline","wirecutters","hexkey"]},
+ {q:"Which super-bright lamp lights up a dark garage?", a:"worklight", opts:["glasses","worklight","clamp"]},
+ {q:"Which little L-shaped keys turn screws with six sides?", a:"hexkey", opts:["hexkey","socket","chalkline"]},
+ {q:"Which tool should kids NEVER climb?", a:"ladder", opts:["toolbox","ladder","tape"]},
+ {q:"Which sharp tool snips wire — and is for grown-ups only?", a:"wirecutters", opts:["wirecutters","mallet","level"]}
+];
+/* =============== FINAL CHALLENGE (10 mixed questions — tools, jobs & safety) =============== */
+var FINAL = [
+ {q:"FINAL 1 · A grown-up needs to hang a heavy shelf. Which tool finds the strong wood inside the wall first?", a:"studfinder", opts:["studfinder","chalkline","mallet"]},
+ {q:"FINAL 2 · Which tool should you put on BEFORE any work starts?", a:"glasses", opts:["glasses","drill","saw"]},
+ {q:"FINAL 3 · A bike bolt is loose. Which wrench can change size to fit it just right?", a:"adjWrench", opts:["tape","adjWrench","clamp"]},
+ {q:"FINAL 4 · Which tool goes SNAP and leaves a long, straight line to follow?", a:"chalkline", opts:["chalkline","level","oilfilter"]},
+ {q:"FINAL 5 · It's dark under the truck. Which tool helps the Tool Master SEE the job?", a:"worklight", opts:["worklight","socket","hexkey"]},
+ {q:"FINAL 6 · SAFETY · A ladder is in the workshop. What should a kid do?", a:"ladder", opts:["toolbox","ladder","tape"], note:"Right — kids never climb ladders. Grown-ups climb, kids watch and learn!"},
+ {q:"FINAL 7 · Which tool hugs a round oil filter and twists it off a truck?", a:"oilfilter", opts:["oilfilter","screwdriver","pliers"]},
+ {q:"FINAL 8 · Two pieces of wood need to stay squeezed together while the glue dries. Which tool holds them?", a:"clamp", opts:["clamp","chalkline","worklight"]},
+ {q:"FINAL 9 · SAFETY · The power drill is on the bench. What is the Tool Master's rule?", a:"drill", opts:["drill","mallet","level"], note:"Right — power drills are for grown-ups only. Kids watch, grown-ups drill!"},
+ {q:"FINAL 10 · Work is all done! Where does EVERY tool go back to live?", a:"toolbox", opts:["ladder","toolbox","saw"]}
+];
+var FINAL_PASS = 8;
+var PRAISE = ["Great job, superstar! ⭐","You got it! Way to go! 🎉","Yes! The Tool Master is proud of you! 🔧","Boom! That is right! 💪","Woo-hoo! Super tool smarts! 🌟"];
+var TRYAGAIN = ["Good try! Tap another answer — you can do it! 💪","Almost! Look at the pictures and try again! 👀","Not that one — give it another go, tool star! ⭐"];
+</script>
+<script>
+"use strict";
+/* =============== STATE (saved on this device) =============== */
+var explored = {}; var exploredCount = 0;
+var currentTool = null; var currentAudio = null;
+var quizIdx = 0, quizScore = 0, quizOrder = [], quizAnswered = false, quizBest = 0, quizResults = [], quizPlayed = false;
+var finalIdx = 0, finalScore = 0, finalOrder = [], finalAnswered = false, finalResults = [], finalPassed = false, finalBest = 0;
+var certSaved = null; var streakDays = 0;
+var masteredDates = {}; var misses = {};
+var quizSet = QUIZ, quizIsPractice = false;
+
+/* =============== PERSISTENCE (localStorage) =============== */
+var SAVE_KEY = "kidsToolLearningApp.v1";
+function saveProgress(){
+  try{
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      explored: explored, quizBest: quizBest, quizPlayed: quizPlayed,
+      finalPassed: finalPassed, finalBest: finalBest, cert: certSaved,
+      streakDays: streakDays, lastVisit: todayStr(),
+      masteredDates: masteredDates, misses: misses
+    }));
+  }catch(e){}
+}
+function todayStr(d){
+  var t = d || new Date();
+  return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+}
+function loadProgress(){
+  var raw = null;
+  try{ raw = localStorage.getItem(SAVE_KEY); }catch(e){}
+  if(!raw) { streakDays = 1; saveProgress(); return; }
+  var s = null;
+  try{ s = JSON.parse(raw); }catch(e){}
+  if(!s) { streakDays = 1; saveProgress(); return; }
+  if(s.explored){ for(var k in s.explored){ if(s.explored[k] && toolById(k)){ explored[k]=true; exploredCount++; } } }
+  quizBest = s.quizBest||0; quizPlayed = !!s.quizPlayed;
+  finalPassed = !!s.finalPassed; finalBest = s.finalBest||0;
+  certSaved = s.cert || null;
+  if(s.masteredDates){ for(var md in s.masteredDates){ if(toolById(md) && typeof s.masteredDates[md]==="string") masteredDates[md]=s.masteredDates[md]; } }
+  if(s.misses){ for(var ms in s.misses){ if(toolById(ms) && s.misses[ms]>0) misses[ms]=s.misses[ms]; } }
+  /* streak: +1 for each new day visited in a row */
+  var today = todayStr();
+  if(s.lastVisit === today){ streakDays = s.streakDays||1; }
+  else {
+    var y = new Date(); y.setDate(y.getDate()-1);
+    streakDays = (s.lastVisit === todayStr(y)) ? (s.streakDays||1)+1 : 1;
+  }
+  saveProgress();
+}
+loadProgress();
+
+/* tiny happy beeps with WebAudio (no speech) */
+var actx = null;
+function beep(freq, delay, dur){
+  try{
+    if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==="suspended") actx.resume();
+    var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + (delay||0);
+    o.type="sine"; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.18,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.18));
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+(dur||0.18)+0.05);
+  }catch(e){}
+}
+function happySound(){ beep(523,0,.16); beep(659,.12,.16); beep(784,.24,.26); }
+function trySound(){ beep(330,0,.16); beep(262,.14,.2); }
+function starSound(){ beep(784,0,.14); beep(988,.1,.14); beep(1175,.2,.3); }
+
+function confettiBurst(n){
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var colors=["#e8452c","#1d7fe0","#ffc93c","#23b26d","#ff8a3c","#7c5cd6"];
+  for(var i=0;i<(n||26);i++){
+    var d=document.createElement("div"); d.className="confetti";
+    d.style.background=colors[i%colors.length];
+    d.style.left=(8+Math.random()*84)+"vw"; d.style.top="-20px";
+    d.style.transform="rotate("+(Math.random()*360)+"deg)";
+    document.body.appendChild(d);
+    var fall=900+Math.random()*900, drift=(Math.random()*140-70);
+    d.animate([{transform:"translate(0,0) rotate(0deg)",opacity:1},{transform:"translate("+drift+"px,105vh) rotate("+(360+Math.random()*360)+"deg)",opacity:.7}],{duration:fall,easing:"cubic-bezier(.2,.7,.4,1)"});
+    (function(el,t){ setTimeout(function(){ el.remove(); },t+60); })(d,fall);
+  }
+}
+
+/* =============== EXPLORE GRID =============== */
+var grid = document.getElementById("toolGrid");
+TOOLS.forEach(function(t, i){
+  var b=document.createElement("button");
+  b.type="button"; b.className="tool-btn"; b.id="btn-"+t.id;
+  b.style.setProperty("--tc", t.color);
+  b.setAttribute("aria-label","Learn about the "+t.name);
+  b.innerHTML='<span class="done-star" aria-hidden="true">⭐</span><span class="icon">'+ICONS[t.icon]+'</span><span class="name">'+t.name+'</span><span class="sound">'+t.sound+'</span>';
+  b.addEventListener("click", function(){ openTool(i); });
+  grid.appendChild(b);
+});
+
+function stopAudio(){
+  if(currentAudio){ try{ currentAudio.pause(); currentAudio.currentTime=0; }catch(e){} }
+  var lb=document.getElementById("sheetListen");
+  if(lb){ lb.classList.remove("playing"); lb.innerHTML="🔊 Listen!"; }
+}
+var welcomeBtn=document.getElementById("welcomeBtn"), welcomeAudio=document.getElementById("welcomeAudio");
+welcomeBtn.addEventListener("click", function(){
+  if(!welcomeAudio.paused){ welcomeAudio.pause(); welcomeAudio.currentTime=0; welcomeBtn.classList.remove("playing"); welcomeBtn.textContent="🔊 Listen to the Tool Master"; return; }
+  welcomeAudio.play(); welcomeBtn.classList.add("playing"); welcomeBtn.textContent="⏸ Tap to stop";
+});
+welcomeAudio.addEventListener("ended", function(){ welcomeBtn.classList.remove("playing"); welcomeBtn.textContent="🔊 Listen again!"; });
+
+var overlay=document.getElementById("overlay"), sheet=document.getElementById("sheet");
+function openTool(i){
+  currentTool=i; var t=TOOLS[i];
+  var got = !!explored[t.id];
+  sheet.innerHTML =
+    '<div class="sheet-top"><div class="sheet-icon" style="background:'+t.bg+'">'+ICONS[t.icon]+'</div>'+
+    '<div><h2 id="sheetName">'+t.name+'</h2><span class="sheet-sound">'+t.sound+'</span></div></div>'+
+    '<audio id="sheetAudio" src="'+t.audio+'" preload="auto"></audio>'+
+    '<div class="sheet-actions" style="margin-top:14px;"><button class="listen-btn" id="sheetListen" type="button">🔊 Listen!</button></div>'+
+    '<div class="sheet-scroll">'+
+    '<div class="fact-block fb-what"><h3>What is it?</h3><p>Meet the '+t.name+'! '+t.what+'</p></div>'+
+    '<div class="fact-block fb-use"><h3>What is it for?</h3><p>'+t.use+'</p></div>'+
+    '<div class="fact-block fb-fun"><h3>⭐ Did you know?</h3><p>'+t.fun+'</p></div>'+
+    '<div class="fact-block fb-safe'+(t.grownup?' grownup':'')+'"><h3>🛡️ Stay safe!</h3><p>'+t.safe+'</p></div>'+
+    '</div>'+
+    '<div class="sheet-foot"><div class="sheet-actions">'+
+      '<button class="btn btn-star'+(got?' got':'')+'" id="sheetStar" type="button">'+(got?'⭐ You learned this one!':'⭐ I learned it! Give me my star!')+'</button>'+
+      '<button class="btn btn-next" id="sheetNext" type="button">Next tool ➜</button>'+
+      '<button class="btn btn-close" id="sheetClose" type="button">All tools</button>'+
+    '</div></div>';
+  overlay.classList.add("open");
+  document.body.style.overflow="hidden";
+  currentAudio=document.getElementById("sheetAudio");
+  var lb=document.getElementById("sheetListen");
+  lb.addEventListener("click", function(){
+    if(!currentAudio.paused){ stopAudio(); return; }
+    currentAudio.play(); lb.classList.add("playing"); lb.innerHTML="⏸ Tap to stop";
+  });
+  currentAudio.addEventListener("ended", function(){ lb.classList.remove("playing"); lb.innerHTML="🔊 Listen again!"; });
+  /* auto-play the story — this is the talking-book tap! */
+  var p=currentAudio.play();
+  if(p && p.then){ p.then(function(){ lb.classList.add("playing"); lb.innerHTML="⏸ Tap to stop"; }).catch(function(){}); }
+  document.getElementById("sheetStar").addEventListener("click", function(){ earnStar(t.id); });
+  document.getElementById("sheetNext").addEventListener("click", function(){ stopAudio(); openTool((i+1)%TOOLS.length); });
+  document.getElementById("sheetClose").addEventListener("click", closeTool);
+  var sc = sheet.querySelector(".sheet-scroll"); if(sc) sc.scrollTop = 0;
+  lb.focus({preventScroll:true});
+}
+function closeTool(){ stopAudio(); overlay.classList.remove("open"); document.body.style.overflow=""; }
+overlay.addEventListener("click", function(e){ if(e.target===overlay) closeTool(); });
+document.addEventListener("keydown", function(e){ if(e.key==="Escape" && overlay.classList.contains("open")) closeTool(); });
+
+function updatePath(){
+  var pe=document.getElementById("pathExplore"), pq=document.getElementById("pathQuiz"),
+      pf=document.getElementById("pathFinal"), pc=document.getElementById("pathCert");
+  document.getElementById("pathExploreStat").textContent = exploredCount+" of 20 explored";
+  document.getElementById("pathQuizStat").textContent = quizPlayed ? ("Best score: "+quizBest+" of "+QUIZ.length) : "Not played yet";
+  document.getElementById("pathFinalStat").textContent = finalPassed ? ("Passed! Best: "+finalBest+" of "+FINAL.length) : (finalBest>0 ? ("Best try: "+finalBest+" of "+FINAL.length+" — get "+FINAL_PASS+" to pass!") : "Waiting for you!");
+  document.getElementById("pathCertStat").textContent = finalPassed ? "🎉 Earned — see it below!" : "Beat the Final Challenge!";
+  pe.className="path-step"+(exploredCount===20?" done":(exploredCount<20?" now":""));
+  pq.className="path-step"+(quizPlayed&&quizBest>=12?" done":(exploredCount===20&&!quizPlayed?" now":""));
+  pf.className="path-step"+(finalPassed?" done":(quizPlayed?" now":""));
+  pc.className="path-step"+(finalPassed?" done":"");
+}
+function earnStar(id){
+  var first = !explored[id];
+  if(first){
+    explored[id]=true; exploredCount++;
+    masteredDates[id]=todayStr();
+    document.getElementById("starCount").textContent = exploredCount+" of 20";
+    var b=document.getElementById("btn-"+id); if(b) b.classList.add("explored");
+    starSound(); confettiBurst(22); updatePath(); saveProgress(); renderBelt(); updateWeekNote();
+    if(exploredCount===20){ setTimeout(function(){ confettiBurst(60); },350); }
+  }
+  var s=document.getElementById("sheetStar");
+  if(s){ s.classList.add("got"); s.textContent = exploredCount===20 ? "🏆 WOW! You met ALL 20 tools!" : "⭐ You learned this one!"; }
+}
+
+/* =============== MODE SWITCH =============== */
+var exploreView=document.getElementById("exploreView"), quizView=document.getElementById("quizView"), finalView=document.getElementById("finalView");
+var btnExplore=document.getElementById("btnExplore"), btnQuiz=document.getElementById("btnQuiz"), btnFinal=document.getElementById("btnFinal");
+function showMode(mode){
+  exploreView.style.display = mode==="explore" ? "" : "none";
+  quizView.style.display = mode==="quiz" ? "block" : "none";
+  finalView.style.display = mode==="final" ? "block" : "none";
+  btnExplore.setAttribute("aria-pressed", mode==="explore" ? "true" : "false");
+  btnQuiz.setAttribute("aria-pressed", mode==="quiz" ? "true" : "false");
+  btnFinal.setAttribute("aria-pressed", mode==="final" ? "true" : "false");
+  if(mode==="quiz") startQuiz();
+  if(mode==="final") renderFinalIntro();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+btnExplore.addEventListener("click", function(){ showMode("explore"); });
+btnQuiz.addEventListener("click", function(){ showMode("quiz"); });
+btnFinal.addEventListener("click", function(){ showMode("final"); });
+
+/* =============== QUIZ =============== */
+var quizCard=document.getElementById("quizCard");
+function shuffle(arr){ var a=arr.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var x=a[i]; a[i]=a[j]; a[j]=x; } return a; }
+function startQuiz(set, isPractice){
+  quizSet = set || QUIZ; quizIsPractice = !!isPractice;
+  quizIdx=0; quizScore=0; quizResults=[];
+  quizOrder=shuffle(quizSet.map(function(_,i){ return i; }));
+  renderQuestion();
+}
+function renderQuestion(){
+  quizAnswered=false;
+  var item=quizSet[quizOrder[quizIdx]];
+  var opts=shuffle(item.opts);
+  var dots=""; for(var d=0; d<quizSet.length; d++){ var cls = d<quizResults.length ? (quizResults[d]?"right":"wrong") : (d===quizIdx?"now":""); dots+='<span class="'+cls+'"></span>'; }
+  var html='<div class="quiz-meta"><span class="quiz-count">'+(quizIsPractice?"🎯 Practice · Question ":"Question ")+(quizIdx+1)+' of '+quizSet.length+'</span><span class="quiz-score">⭐ Score: '+quizScore+'</span></div>'+
+    '<div class="dots" aria-hidden="true">'+dots+'</div>'+
+    '<p class="quiz-q">'+item.q+'</p><div class="quiz-opts">';
+  opts.forEach(function(oid){
+    var t=toolById(oid);
+    html+='<button type="button" class="quiz-opt" data-id="'+oid+'"><span class="icon">'+ICONS[t.icon]+'</span><span>'+t.name+'</span></button>';
+  });
+  html+='</div><div class="feedback" id="qFeedback" role="status"></div>'+
+    '<button type="button" class="btn btn-next quiz-next" id="qNext">'+(quizIdx===quizSet.length-1?"See my score! 🏆":"Next question ➜")+'</button>';
+  quizCard.innerHTML=html;
+  var fb=document.getElementById("qFeedback"), nx=document.getElementById("qNext");
+  var buttons=quizCard.querySelectorAll(".quiz-opt");
+  buttons.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if(quizAnswered) return;
+      var picked=btn.getAttribute("data-id");
+      if(picked===item.a){
+        quizAnswered=true; quizScore++; quizResults.push(true);
+        if(quizIsPractice && misses[item.a]){ misses[item.a]--; if(misses[item.a]<=0) delete misses[item.a]; saveProgress(); }
+        btn.classList.add("right");
+        buttons.forEach(function(b){ b.disabled=true; });
+        fb.className="feedback show good"; fb.textContent=PRAISE[Math.floor(Math.random()*PRAISE.length)]+" The answer is the "+toolById(item.a).name+"!";
+        happySound(); confettiBurst(16);
+        nx.classList.add("show"); nx.focus();
+      } else {
+        misses[item.a]=(misses[item.a]||0)+1; saveProgress(); updatePracticeCard();
+        btn.classList.add("wrong"); btn.disabled=true; trySound();
+        fb.className="feedback show try"; fb.textContent=TRYAGAIN[Math.floor(Math.random()*TRYAGAIN.length)];
+      }
+    });
+  });
+  nx.addEventListener("click", function(){
+    quizIdx++;
+    if(quizIdx>=quizSet.length) renderEnd(); else renderQuestion();
+  });
+}
+function renderEnd(){
+  if(!quizIsPractice){
+    quizPlayed=true;
+    if(quizScore>quizBest){ quizBest=quizScore; document.getElementById("quizBestPill").style.display=""; document.getElementById("quizBest").textContent=quizBest+" of "+QUIZ.length; }
+  }
+  updatePath(); saveProgress(); updatePracticeCard();
+  if(quizIsPractice){
+    var left=trickyTools().length;
+    var pstars = quizScore===quizSet.length ? "⭐⭐⭐" : (quizScore>=Math.ceil(quizSet.length/2) ? "⭐⭐" : "⭐");
+    var pmsg = quizScore===quizSet.length ? "PERFECT practice — you got every tricky one right! Those tools are not tricky anymore!" : (left===0 ? "You beat ALL your tricky tools — nothing tricky left. Amazing!" : "Great practicing! "+left+" tricky tool"+(left===1?"":"s")+" left to beat — they get easier every time you practice!");
+    quizCard.innerHTML='<div class="quiz-end"><div class="stars-big" aria-hidden="true">'+pstars+'</div>'+
+      '<h3>Practice: '+quizScore+' of '+quizSet.length+'!</h3><p>'+pmsg+'</p>'+
+      '<div class="sheet-actions" style="justify-content:center;">'+
+      (left>0?'<button type="button" class="btn btn-star" id="pracAgainBtn">🎯 Practice again!</button>':'')+
+      '<button type="button" class="btn btn-next" id="backBtn">🔧 Explore Tools</button>'+
+      '<button type="button" class="btn" style="background:var(--red); border-bottom:4px solid var(--red-dark);" id="fullQuizBtn">❓ Play the Full Quiz!</button></div></div>';
+    happySound(); confettiBurst(40);
+    var pa=document.getElementById("pracAgainBtn");
+    if(pa) pa.addEventListener("click", function(){ startQuiz(trickyQuestions(), true); });
+    document.getElementById("backBtn").addEventListener("click", function(){ showMode("explore"); });
+    document.getElementById("fullQuizBtn").addEventListener("click", function(){ showMode("quiz"); });
+    return;
+  }
+  var stars = quizScore>=18 ? "⭐⭐⭐" : (quizScore>=12 ? "⭐⭐" : "⭐");
+  var msg = quizScore>=18 ? "AMAZING! You are a true Tool Master!" : (quizScore>=12 ? "Great work, tool star! You know your tools!" : (quizScore>=6 ? "Good job! Play again and learn even more!" : "Good trying! Explore the tools, then play again!"));
+  quizCard.innerHTML='<div class="quiz-end"><div class="stars-big" aria-hidden="true">'+stars+'</div>'+
+    '<h3>You got '+quizScore+' of '+QUIZ.length+'!</h3><p>'+msg+'</p>'+
+    '<div class="sheet-actions" style="justify-content:center;">'+
+    '<button type="button" class="btn btn-star" id="againBtn">▶ Play Again!</button>'+
+    '<button type="button" class="btn btn-next" id="backBtn">🔧 Explore Tools</button>'+
+    '<button type="button" class="btn" style="background:var(--red); border-bottom:4px solid var(--red-dark);" id="toFinalBtn">🏆 Try the Final Challenge!</button>'+
+    (trickyTools().length>0?'<button type="button" class="btn btn-next" id="toPracticeBtn">🎯 Practice the tricky ones!</button>':'')+'</div></div>';
+  happySound(); confettiBurst(50);
+  document.getElementById("againBtn").addEventListener("click", function(){ startQuiz(); });
+  var tp=document.getElementById("toPracticeBtn");
+  if(tp) tp.addEventListener("click", function(){ startQuiz(trickyQuestions(), true); });
+  document.getElementById("backBtn").addEventListener("click", function(){ showMode("explore"); });
+  document.getElementById("toFinalBtn").addEventListener("click", function(){ showMode("final"); });
+}
+
+/* =============== FINAL CHALLENGE =============== */
+var finalCard=document.getElementById("finalCard");
+var certWrap=document.getElementById("certWrap");
+function renderFinalIntro(){
+  if(finalPassed){ certWrap.classList.add("show"); } else { certWrap.classList.remove("show"); }
+  var tip = exploredCount<20 ? "Tip from the Tool Master: you have met "+exploredCount+" of 20 tools. Exploring more tools first makes the Final Challenge easier!" : "You met ALL 20 tools — you are ready, tool star!";
+  finalCard.innerHTML='<div class="final-intro"><div class="trophy" aria-hidden="true">🏆</div>'+
+    '<h3>The Tool Master Final Challenge!</h3>'+
+    '<p>This is the BIG finish! Ten super questions — tool names, tool jobs, and the safety rules. Get <strong>'+FINAL_PASS+' or more right</strong> and the Real Tool Master will sign your very own Certificate of Completion!</p>'+
+    '<ul class="final-rules"><li>❓ 10 questions</li><li>⭐ Pass with '+FINAL_PASS+'+</li><li>📜 Win your certificate</li></ul>'+
+    '<p style="font-size:17px;">'+tip+'</p>'+
+    '<button type="button" class="btn btn-star" id="finalStart" style="font-size:22px;">🚀 Start the Final Challenge!</button></div>';
+  document.getElementById("finalStart").addEventListener("click", startFinal);
+}
+function startFinal(){
+  certWrap.classList.remove("show");
+  finalIdx=0; finalScore=0; finalResults=[];
+  finalOrder=shuffle(FINAL.map(function(_,i){ return i; }));
+  renderFinalQuestion();
+}
+function renderFinalQuestion(){
+  finalAnswered=false;
+  var item=FINAL[finalOrder[finalIdx]];
+  var opts=shuffle(item.opts);
+  var dots=""; for(var d=0; d<FINAL.length; d++){ var cls = d<finalResults.length ? (finalResults[d]?"right":"wrong") : (d===finalIdx?"now":""); dots+='<span class="'+cls+'"></span>'; }
+  var html='<div class="quiz-card"><div class="quiz-meta"><span class="quiz-count">🏆 Final Challenge · Question '+(finalIdx+1)+' of '+FINAL.length+'</span><span class="quiz-score">⭐ Score: '+finalScore+'</span></div>'+
+    '<div class="dots" aria-hidden="true">'+dots+'</div>'+
+    '<p class="quiz-q">'+item.q+'</p><div class="quiz-opts">';
+  opts.forEach(function(oid){
+    var t=toolById(oid);
+    html+='<button type="button" class="quiz-opt" data-id="'+oid+'"><span class="icon">'+ICONS[t.icon]+'</span><span>'+t.name+'</span></button>';
+  });
+  html+='</div><div class="feedback" id="fFeedback" role="status"></div>'+
+    '<button type="button" class="btn btn-next quiz-next" id="fNext">'+(finalIdx===FINAL.length-1?"See my final score! 🏆":"Next question ➜")+'</button></div>';
+  finalCard.innerHTML=html;
+  var fb=document.getElementById("fFeedback"), nx=document.getElementById("fNext");
+  var buttons=finalCard.querySelectorAll(".quiz-opt");
+  buttons.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if(finalAnswered) return;
+      var picked=btn.getAttribute("data-id");
+      if(picked===item.a){
+        finalAnswered=true; finalScore++; finalResults.push(true);
+        btn.classList.add("right");
+        buttons.forEach(function(b){ b.disabled=true; });
+        fb.className="feedback show good"; fb.textContent=(item.note ? item.note+" " : "")+PRAISE[Math.floor(Math.random()*PRAISE.length)];
+        happySound(); confettiBurst(16);
+        nx.classList.add("show"); nx.focus();
+      } else {
+        misses[item.a]=(misses[item.a]||0)+1; saveProgress(); updatePracticeCard();
+        btn.classList.add("wrong"); btn.disabled=true; trySound();
+        fb.className="feedback show try"; fb.textContent=TRYAGAIN[Math.floor(Math.random()*TRYAGAIN.length)];
+      }
+    });
+  });
+  nx.addEventListener("click", function(){
+    finalIdx++;
+    if(finalIdx>=FINAL.length) renderFinalEnd(); else renderFinalQuestion();
+  });
+}
+function renderFinalEnd(){
+  if(finalScore>finalBest) finalBest=finalScore;
+  var passed = finalScore>=FINAL_PASS;
+  if(passed) finalPassed=true;
+  updatePath(); saveProgress();
+  if(!passed){
+    finalCard.innerHTML='<div class="quiz-card"><div class="quiz-end"><div class="stars-big" aria-hidden="true">⭐</div>'+
+      '<h3>You got '+finalScore+' of '+FINAL.length+'!</h3>'+
+      '<p>So close! You need '+FINAL_PASS+' to earn your certificate. Explore a few more tools, take the quiz again, then come back and CRUSH the Final Challenge!</p>'+
+      '<div class="sheet-actions" style="justify-content:center;">'+
+      '<button type="button" class="btn btn-star" id="fRetry">↻ Try the Final Challenge again!</button>'+
+      '<button type="button" class="btn btn-next" id="fExplore">🔧 Explore Tools</button></div></div></div>';
+    trySound();
+    document.getElementById("fRetry").addEventListener("click", startFinal);
+    document.getElementById("fExplore").addEventListener("click", function(){ showMode("explore"); });
+    return;
+  }
+  finalCard.innerHTML='<div class="quiz-card"><div class="quiz-end"><div class="stars-big" aria-hidden="true">🎉🏆🎉</div>'+
+    '<h3>YOU DID IT! '+finalScore+' of '+FINAL.length+'!</h3>'+
+    '<p>The Real Tool Master is SO proud of you! Now type your name below and get your official certificate!</p>'+
+    '<div class="name-row"><label class="quiz-count" for="certNameInput" style="width:100%;">What name goes on your certificate?</label>'+
+    '<input class="name-input" id="certNameInput" type="text" maxlength="40" placeholder="Type your first name" autocomplete="off" />'+
+    '<button type="button" class="btn btn-star" id="certMake">📜 Make My Certificate!</button></div></div></div>';
+  happySound(); confettiBurst(70);
+  setTimeout(function(){ confettiBurst(50); }, 400);
+  document.getElementById("certMake").addEventListener("click", makeCertificate);
+  document.getElementById("certNameInput").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); makeCertificate(); } });
+}
+function makeCertificate(){
+  var input=document.getElementById("certNameInput");
+  var name=(input && input.value ? input.value : "").trim();
+  if(!name) name="Junior Tool Master";
+  document.getElementById("certName").textContent=name;
+  document.getElementById("certScore").textContent="Final Challenge: "+finalScore+" of "+FINAL.length;
+  var now=new Date();
+  document.getElementById("certDate").textContent=now.toLocaleDateString("en-US",{month:"long", day:"numeric", year:"numeric"});
+  certSaved={ name:name, score:finalScore, date:document.getElementById("certDate").textContent };
+  certWrap.classList.add("show");
+  updatePath(); saveProgress();
+  starSound(); confettiBurst(60);
+  setTimeout(function(){ certWrap.scrollIntoView({behavior:"smooth", block:"start"}); }, 60);
+}
+document.getElementById("certCelebrate").addEventListener("click", function(){ happySound(); confettiBurst(70); });
+document.getElementById("certReplay").addEventListener("click", function(){ showMode("final"); });
+
+/* =============== RESTORE SAVED PROGRESS INTO THE UI =============== */
+(function restoreUI(){
+  TOOLS.forEach(function(t){
+    if(explored[t.id]){ var b=document.getElementById("btn-"+t.id); if(b) b.classList.add("explored"); }
+  });
+  document.getElementById("starCount").textContent = exploredCount+" of 20";
+  if(quizPlayed && quizBest>0){
+    document.getElementById("quizBestPill").style.display="";
+    document.getElementById("quizBest").textContent=quizBest+" of "+QUIZ.length;
+  }
+  if(streakDays>1){
+    document.getElementById("streakPill").style.display="";
+    document.getElementById("streakCount").textContent=streakDays;
+  }
+  if(finalPassed && certSaved){
+    document.getElementById("certName").textContent=certSaved.name;
+    document.getElementById("certScore").textContent="Final Challenge: "+certSaved.score+" of "+FINAL.length;
+    document.getElementById("certDate").textContent=certSaved.date;
+  }
+  renderBelt(); updatePracticeCard(); updateWeekNote();
+})();
+
+/* =============== TOOL OF THE DAY (changes daily) =============== */
+var dailyTool = TOOLS[Math.floor(Date.now()/86400000) % TOOLS.length];
+document.getElementById("dailyIcon").innerHTML = ICONS[dailyTool.icon];
+document.getElementById("dailyIcon").style.background = dailyTool.bg;
+document.getElementById("dailyName").textContent = dailyTool.name;
+document.getElementById("dailyBtn").addEventListener("click", function(){
+  for(var i=0;i<TOOLS.length;i++){ if(TOOLS[i].id===dailyTool.id){ openTool(i); return; } }
+});
+
+/* =============== PARENT SHARE (achievement text — no page link) =============== */
+document.getElementById("parentShareBtn").addEventListener("click", function(){
+  var msg=document.getElementById("parentShareMsg");
+  var text="My kid is learning real tools with the Kids Tool Learning App and the Real Tool Master! So far: "+exploredCount+" of 20 tools explored"+
+    (quizPlayed ? ", best quiz score "+quizBest+" of "+QUIZ.length : "")+
+    (finalPassed ? ", and they PASSED the Final Challenge and earned a Junior Tool Master certificate!" : ".")+
+    " It's free, has no ads, and teaches tool names, jobs, and safety for ages 4–8.";
+  function fallback(){
+    msg.style.display="block";
+    msg.textContent="Copy and send this to a parent friend: “"+text+"”";
+  }
+  if(navigator.share){
+    navigator.share({title:"Kids Tool Learning App", text:text}).catch(function(){ fallback(); });
+  } else { fallback(); }
+});
+
+/* =============== MY TOOL BELT (one slot filled per tool learned) =============== */
+function renderBelt(){
+  var strip=document.getElementById("beltStrip");
+  if(!strip) return;
+  var html="";
+  TOOLS.forEach(function(t,i){
+    var filled=!!explored[t.id];
+    html+='<button type="button" class="belt-slot'+(filled?' filled':'')+'" data-i="'+i+'" aria-label="'+(filled ? t.name+" — on your belt! Tap to visit it again." : t.name+" — not learned yet. Tap to meet it!")+'"><span class="belt-star" aria-hidden="true">⭐</span>'+ICONS[t.icon]+'</button>';
+  });
+  strip.innerHTML=html;
+  document.getElementById("beltCount").textContent=exploredCount+" of 20 tools on your belt"+(exploredCount===20?" — FULL BELT! 🏆":"");
+  var slots=strip.querySelectorAll(".belt-slot");
+  slots.forEach(function(s){
+    s.addEventListener("click", function(){ openTool(parseInt(s.getAttribute("data-i"),10)); });
+  });
+}
+
+/* =============== PRACTICE THE TRICKY ONES =============== */
+function trickyTools(){
+  var ids=[];
+  for(var id in misses){ if(misses[id]>0 && toolById(id)) ids.push(id); }
+  ids.sort(function(a,b){ return misses[b]-misses[a]; });
+  return ids;
+}
+function trickyQuestions(){
+  var qs=[];
+  var ids=trickyTools().slice(0,6);
+  for(var k=0;k<ids.length;k++){
+    for(var i=0;i<QUIZ.length;i++){ if(QUIZ[i].a===ids[k]){ qs.push(QUIZ[i]); break; } }
+  }
+  return qs;
+}
+function updatePracticeCard(){
+  var txt=document.getElementById("practiceText"), btn=document.getElementById("practiceBtn");
+  if(!txt || !btn) return;
+  var ids=trickyTools();
+  if(ids.length===0){
+    txt.textContent="Play Quiz Time first — the tools you miss will wait for you here for extra practice!";
+    btn.textContent="Play the Quiz first!";
+  } else {
+    var names=ids.slice(0,6).map(function(id){ return toolById(id).name; });
+    txt.textContent="These tools were a little tricky: "+names.join(", ")+". Practice them here — nice and easy, no pressure, just learning!";
+    btn.textContent="🎯 Start practice! ("+Math.min(ids.length,6)+" question"+(Math.min(ids.length,6)===1?"":"s")+")";
+  }
+}
+document.getElementById("practiceBtn").addEventListener("click", function(){
+  var qs=trickyQuestions();
+  if(qs.length===0){ showMode("quiz"); return; }
+  exploreView.style.display="none"; quizView.style.display="block"; finalView.style.display="none";
+  btnExplore.setAttribute("aria-pressed","false"); btnQuiz.setAttribute("aria-pressed","true"); btnFinal.setAttribute("aria-pressed","false");
+  startQuiz(qs, true);
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+/* =============== PARENT PROGRESS NOTE (tools mastered this week) =============== */
+function listJoin(arr){
+  if(arr.length<=1) return arr.join("");
+  if(arr.length===2) return arr[0]+" and "+arr[1];
+  return arr.slice(0,-1).join(", ")+", and "+arr[arr.length-1];
+}
+function weekNote(){
+  var cutoff=new Date(); cutoff.setDate(cutoff.getDate()-6);
+  var cutoffStr=todayStr(cutoff);
+  var weekNames=[];
+  TOOLS.forEach(function(t){ var d=masteredDates[t.id]; if(d && d>=cutoffStr) weekNames.push(t.name); });
+  var who=(certSaved && certSaved.name) ? certSaved.name : "My child";
+  var tail=(streakDays>1 ? ", on a "+streakDays+"-day learning streak" : "")+(finalPassed ? ", and they PASSED the Final Challenge to earn a Junior Tool Master certificate!" : ".");
+  if(weekNames.length){
+    return who+" is learning real tools with Kids Tool Learning™ and the Real Tool Master™! This week they mastered "+(weekNames.length===1?"the ":"")+listJoin(weekNames)+" — "+weekNames.length+" new tool"+(weekNames.length===1?"":"s")+"! All together: "+exploredCount+" of 20 tools learned"+tail;
+  }
+  return who+" is learning real tools with Kids Tool Learning™ and the Real Tool Master™! So far they have learned "+exploredCount+" of 20 tools"+(quizPlayed ? ", with a best quiz score of "+quizBest+" of "+QUIZ.length : "")+tail+" It is free, has no ads, and teaches tool names, jobs, and safety for ages 4–8.";
+}
+function updateWeekNote(){
+  var el=document.getElementById("weekNoteText");
+  if(el) el.textContent=weekNote();
+}
+document.getElementById("noteCopyBtn").addEventListener("click", function(){
+  var msg=document.getElementById("parentShareMsg");
+  var text=weekNote();
+  function showNote(){ msg.style.display="block"; msg.textContent="Copy this note: “"+text+"”"; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      msg.style.display="block"; msg.textContent="✅ Copied! Paste the note anywhere — a text, an email, or a post.";
+    }).catch(showNote);
+  } else { showNote(); }
+});
+document.getElementById("noteShareBtn").addEventListener("click", function(){
+  var msg=document.getElementById("parentShareMsg");
+  var text=weekNote();
+  if(navigator.share){
+    navigator.share({title:"Kids Tool Learning™ — progress note", text:text}).catch(function(){});
+  } else {
+    msg.style.display="block"; msg.textContent="Copy and send this note: “"+text+"”";
+  }
+});
+
+updatePath();
+</script>
+<script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js").catch(function () {});
+        });
+      }
+    </script>
+<!-- BEGIN Dahle App Family cross-promo strip — app-broadcast-2026-12-18 -->
+<section id="dahle-app-family" style="margin:32px auto;max-width:880px;padding:20px 18px;border:2px solid #f5b301;border-radius:14px;background:#141414;color:#f2f2f2;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;text-align:center;">
+  <h2 style="margin:0 0 4px;font-size:1.35rem;letter-spacing:.02em;">More from Dahle App Family&#8482;</h2>
+  <p style="margin:0 0 16px;color:#c9c9c9;font-size:.95rem;">Free apps &amp; games from Dahle Contracting&#8482; — Houston, Texas</p>
+  <a href="https://apps.microsoft.com/detail/9PGX5H9SGHDL" target="_blank" rel="noopener" style="display:block;margin:0 auto 14px;max-width:560px;padding:14px 16px;border-radius:10px;background:#f5b301;color:#141414;text-decoration:none;">
+    <strong style="font-size:1.1rem;">&#11088; Dahle Main Hub&#8482;</strong><br>
+    <span style="font-size:.92rem;">The front door to the whole Dahle App Family&#8482; — every Dahle app in one place. Get it free on the Microsoft Store.</span>
+  </a>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+    <a href="https://apps.microsoft.com/detail/9P8WSGBTH4LF" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>Dirt King&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">Dig. Load. Haul. Get paid. The excavator job game — run the quarry, work contracts, build your fleet.</span>
+    </a>
+    <a href="https://apps.microsoft.com/detail/9N8Q0PSFLXWR" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>Kids Learning Adventure&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">34 learning games, 170 levels for ages 3–7. No ads, no purchases, no accounts.</span>
+    </a>
+    <a href="https://apps.microsoft.com/detail/9N6R911PLJB3" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>WrenchReels&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">Real wrench work, one reel at a time — 1,000+ mechanic &amp; handyman reels from Dahle Mechanics&#8482;, Houston.</span>
+    </a>
+    <a href="https://apps.microsoft.com/detail/9N430G1V1H72" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>ToolMaster Academy&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">Bite-size mechanic &amp; handyman quiz lessons — earn XP, keep your streak, climb the league.</span>
+    </a>
+  </div>
+  <p style="margin:14px 0 0;font-size:.85rem;color:#c9c9c9;">Tools &amp; gear we use (Amazon — affiliate link, we may earn a commission): <a href="https://www.amazon.com/?tag=dahlemechanic-20" target="_blank" rel="noopener" style="color:#f5b301;">amazon.com/?tag=dahlemechanic-20</a></p>
+</section>
+<!-- END Dahle App Family cross-promo strip -->
+
+</body>
+</html>

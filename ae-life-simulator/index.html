@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="./icons/icon-192.png"/>
+<link rel="manifest" href="./manifest.webmanifest"/>
+<meta name="theme-color" content="#14122b"/>
+<meta name="description" content="A.E. — Artificial Emotions Life Simulator: describe a real-world event you are going through, set your mood, and the engine simulates your options and shows the best choice with honest probabilities."/>
+<title>A.E. — Artificial Emotions Life Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef0ff; --bg2:#e2e6ff; --surface:#ffffff; --surface2:#f6f6ff; --ink:#14122b; --muted:#5b587a; --line:#d9d7f0;
+  --violet:#6c4cf1; --violet2:#8b7bff; --teal:#0aa99a; --teal2:#14b8a6; --pink:#e84a7a; --amber:#d97706; --green:#15803d;
+  --panel:#14122b;
+  --orb1:#6c4cf1; --orb2:#14b8a6;
+  --shadow:0 18px 40px rgba(20,18,43,.12); --radius:22px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0a0918; --bg2:#12102a; --surface:#17152e; --surface2:#1e1b3d; --ink:#f3f2ff; --muted:#a5a1c8; --line:#2d2a52; --shadow:0 18px 40px rgba(0,0,0,.45); }
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;font-family:"Public Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,[role="button"],select,input,textarea{font-family:inherit}
+button{min-height:44px}
+h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;line-height:.95;margin:0}
+a{color:var(--violet)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px 40px}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;background:var(--panel);color:#fff;border-radius:0 0 32px 32px;padding:28px 0 34px}
+.hero-inner{max-width:1120px;margin:0 auto;padding:0 18px;display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:center}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);padding:7px 12px;border-radius:999px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 0 6px rgba(45,212,191,.18)}
+.hero h1{font-size:clamp(44px,7vw,76px);letter-spacing:-.03em;margin:16px 0 12px}
+.hero h1 em{font-style:normal;color:#a99cff}
+.hero p{font-size:17px;line-height:1.6;color:#cbc8e8;max-width:560px;margin:0}
+.hero-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.hstat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;min-width:104px}
+.hstat b{display:block;font-size:20px} .hstat span{font-size:12px;color:#a5a1c8;letter-spacing:.06em;text-transform:uppercase}
+/* Orb */
+.orb-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+.orb{width:220px;height:220px;border-radius:50%;position:relative;background:radial-gradient(circle at 32% 28%, #fff 0 8%, transparent 22%), conic-gradient(from 120deg,var(--orb1),var(--orb2),#e84a7a,var(--orb1));filter:saturate(1.1);animation:breathe 4.5s ease-in-out infinite;box-shadow:0 30px 60px rgba(0,0,0,.35), inset 0 -18px 30px rgba(0,0,0,.22)}
+.orb:after{content:"";position:absolute;inset:18px;border-radius:50%;border:1px solid rgba(255,255,255,.45)}
+.orb-core{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.orb-core b{font-family:"Bricolage Grotesque";font-size:42px;letter-spacing:-.04em} .orb-core span{display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@media (prefers-reduced-motion: reduce){.orb{animation:none}}
+.mood-readout{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 14px;width:100%;max-width:300px;text-align:center}
+.mood-readout strong{font-size:14px} .mood-readout p{font-size:13px;color:#cbc8e8;margin:4px 0 0;line-height:1.5}
+
+/* LAYOUT */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.card h2{font-size:26px;letter-spacing:-.02em} .card h3{font-size:18px}
+.kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--violet);font-weight:800;margin-bottom:8px}
+.sub{color:var(--muted);line-height:1.6;font-size:14.5px}
+.step{margin-top:18px}
+.step-head{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.step-num{width:38px;height:38px;border-radius:50%;background:var(--violet);color:#fff;display:grid;place-items:center;font-weight:800;flex:0 0 auto}
+
+/* Chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);padding:10px 14px;border-radius:999px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
+.chip.active{background:var(--panel);color:#fff;border-color:var(--panel)}
+.chip.teal.active{background:var(--teal);border-color:var(--teal)}
+/* Sliders */
+.slider-row{margin-top:16px} .slider-row label{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:6px}
+.slider-row label output{color:var(--violet)}
+input[type=range]{width:100%;accent-color:var(--violet);height:36px}
+/* Form */
+textarea{width:100%;min-height:132px;border:1.5px solid var(--line);border-radius:16px;padding:14px;font-size:16px;line-height:1.6;background:var(--surface2);color:var(--ink);resize:vertical}
+textarea:focus{outline:3px solid rgba(108,76,241,.25);border-color:var(--violet)}
+select{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:600;min-height:48px}
+.field label{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:7px}
+.seg{display:flex;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;border-radius:999px;font-weight:700;cursor:pointer;padding:10px 6px;color:var(--muted)}
+.seg button.active{background:var(--panel);color:#fff}
+.sim-btn{width:100%;margin-top:18px;background:var(--violet);color:#fff;border:0;border-radius:16px;padding:18px;font-size:18px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 14px 28px rgba(108,76,241,.35)}
+.sim-btn:active{transform:scale(.99)}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.preset{ text-align:left;border:1px solid var(--line);background:var(--surface2);border-radius:14px;padding:12px;cursor:pointer}
+.preset b{font-size:14px;display:block;line-height:1.3} .preset span{font-size:12px;color:var(--muted)}
+
+/* Thinking */
+.thinking{display:none;background:var(--panel);color:#fff;border-radius:var(--radius);padding:22px;margin-top:18px;text-align:center}
+.thinking.show{display:block}
+.scan{height:8px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;margin:16px auto;max-width:420px}
+.scan i{display:block;height:100%;width:40%;background:#2dd4bf;border-radius:999px;animation:scan 1s infinite alternate}
+@keyframes scan{from{transform:translateX(-60%)}to{transform:translateX(260%)}}
+
+/* Results */
+.results{display:none;margin-top:18px} .results.show{display:block}
+.verdict{background:linear-gradient(135deg,var(--violet),#3b2a8a);color:#fff;border-radius:24px;padding:22px;position:relative;overflow:hidden}
+.verdict:after{content:"A.E. VERDICT";position:absolute;right:14px;top:12px;font-size:12px;letter-spacing:.18em;opacity:.6;font-weight:800}
+.verdict h2{font-size:32px;max-width:640px}
+.verdict p{line-height:1.6;color:#ddd9ff;max-width:680px}
+.verdict-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.vpill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);padding:8px 11px;border-radius:999px;font-size:13px;font-weight:700}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.opt{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;position:relative}
+.opt.best{border:2px solid var(--teal);box-shadow:0 0 0 4px rgba(20,184,166,.14)}
+.opt.best:before{content:"★ BEST CHOICE";position:absolute;top:-11px;left:14px;background:var(--teal);color:#fff;font-size:12px;letter-spacing:.08em;font-weight:800;padding:5px 8px;border-radius:999px}
+.opt h3{font-size:18px;margin:4px 0 6px} .opt p{font-size:14px;line-height:1.6;color:var(--muted);margin:0}
+.bar{height:10px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--violet);border-radius:999px;transition:width .8s ease}
+.bar.teal i{background:var(--teal)} .bar.pink i{background:var(--pink)}
+.metric{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-top:8px}
+.metric span{color:var(--muted);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;font-size:13px}
+.two div{background:var(--surface2);border-radius:10px;padding:8px} .two b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.tl{border-top:4px solid var(--violet);background:var(--surface2);border-radius:12px;padding:12px} .tl:nth-child(2){border-color:var(--teal)} .tl:nth-child(3){border-color:var(--pink)}
+.tl b{font-size:13px;letter-spacing:.06em;text-transform:uppercase} .tl p{font-size:14px;line-height:1.55;color:var(--muted)}
+.checklist{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:10px;align-items:flex-start;background:var(--surface2);border-radius:12px;padding:11px 12px;font-size:14.5px;line-height:1.5}
+.checklist li:before{content:"✓";width:26px;height:26px;flex:0 0 auto;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.script{background:#14122b;color:#e9e7ff;border-radius:16px;padding:16px;line-height:1.7;font-size:15px} .script b{color:#2dd4bf}
+
+/* Library */
+.lib{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.lib-card{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:15px;text-align:left;cursor:pointer;box-shadow:var(--shadow)}
+.lib-card .tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);font-weight:800}
+.lib-card b{display:block;font-size:16px;line-height:1.3;margin:6px 0} .lib-card p{font-size:13.5px;color:var(--muted);line-height:1.5;margin:0}
+/* Mood lab */
+.breath-circle{width:150px;height:150px;border-radius:50%;margin:14px auto;background:radial-gradient(circle,var(--violet2),var(--violet));display:grid;place-items:center;color:#fff;font-weight:800;text-align:center;transition:transform 4s ease}
+.affirm{background:var(--surface2);border-radius:14px;padding:16px;font-size:17px;line-height:1.6;font-weight:600;text-align:center;min-height:86px;display:grid;place-items:center}
+.game-q{font-size:16px;line-height:1.6;background:var(--surface2);border-radius:14px;padding:14px}
+.log{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px} .log li{border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:14px;line-height:1.5} .log li span{color:var(--muted);font-size:12px;display:block}
+.btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:11px 16px;font-weight:800;cursor:pointer}
+.btn.primary{background:var(--panel);color:#fff;border-color:var(--panel)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--panel);color:#fff;padding:12px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:50;display:none;max-width:92vw;text-align:center}
+.toast.show{display:block}
+.disclaimer{font-size:12.5px;color:var(--muted);line-height:1.6;text-align:center;margin-top:18px}
+/* Twist */
+.twist-card{background:linear-gradient(135deg,var(--panel),#2a2560);color:#fff;border:0}
+.twist-card .kicker{color:#2dd4bf}
+.twist-card p{color:#cbc8e8;line-height:1.6}
+.twist-date{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#a99cff}
+.twist-btn{background:#2dd4bf;color:#07332e;border:0;border-radius:999px;padding:12px 18px;font-weight:800;cursor:pointer;margin-top:12px}
+/* Relationship web */
+.web-wrap{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:8px;margin-top:12px}
+.web-node{cursor:pointer}
+.web-detail{background:var(--surface2);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.55;margin-top:12px;min-height:52px}
+/* Share */
+.share-btn{margin-top:14px;background:#fff;color:#14122b;border:0;border-radius:999px;padding:12px 18px;font-weight:800;cursor:pointer}
+/* App family */
+.hub-link{display:block;background:var(--panel);color:#fff;text-decoration:none;border-radius:16px;padding:16px;font-weight:800;font-size:16px;margin-top:14px;line-height:1.4}
+.hub-link small{display:block;font-weight:600;color:#cbc8e8;font-size:13px;margin-top:3px}
+.fam-group{margin-top:20px}
+.fam-group h3{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+.fam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
+.fam-link{display:flex;align-items:center;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);background:var(--surface2);border-radius:12px;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;line-height:1.3}
+.fam-link:active{border-color:var(--violet)}
+.hero-fam{display:inline-flex;margin-top:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;text-decoration:none;padding:11px 16px;border-radius:999px;font-weight:800;font-size:14px;min-height:44px;align-items:center}
+.foot-nav{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.foot-nav a{font-weight:700;font-size:14px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media(max-width:860px){.hero-inner,.grid2,.options,.lib{grid-template-columns:1fr}.timeline{grid-template-columns:1fr}.preset-grid{grid-template-columns:1fr}.orb{width:180px;height:180px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <span class="eyebrow"><span class="dot"></span> Artificial Emotions • Life Simulator</span>
+      <h1>Meet <em>A.E.</em><br>Get in the mood.<br>Make the right call.</h1>
+      <p>Describe a real situation you're living through — money, work, family, a hard conversation, a big risk. A.E. reads your mood, simulates your options, and gives you the best choice with honest probabilities.</p>
+      <div class="hero-stats">
+        <div class="hstat"><b>4</b><span>Options simulated</span></div>
+        <div class="hstat"><b id="simCount">0</b><span>Sims run</span></div>
+        <div class="hstat"><b>3</b><span>Time horizons</span></div>
+        <div class="hstat"><b>100%</b><span>Judgment-free</span></div>
+      </div>
+      <a class="hero-fam" href="#appFamily">Explore the Dahle App Family™ ↓</a>
+    </div>
+    <div class="orb-wrap">
+      <div class="orb" id="orb"><div class="orb-core"><div><b>A.E.</b><span>Listening</span></div></div></div>
+      <div class="mood-readout"><strong id="orbMood">Current vibe: Waiting for your check-in</strong><p id="orbText">Tap how you feel below and A.E. will tune its advice to your headspace — not just the facts.</p></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- TODAY'S TWIST -->
+  <section class="card step twist-card" id="twistCard">
+    <div class="twist-date" id="twistDate">Today's Twist</div>
+    <h2 id="twistTitle" style="margin-top:6px;font-size:28px">—</h2>
+    <p id="twistText">—</p>
+    <button class="twist-btn" id="twistBtn">Play today's twist in the simulator →</button>
+    <p style="font-size:13px;margin:10px 0 0">A fresh twist lands every day — come back tomorrow for a new one.</p>
+  </section>
+
+  <!-- STEP 1 MOOD -->
+  <section class="card step" id="moodCard">
+    <div class="step-head"><div class="step-num">1</div><div><div class="kicker">Get in the mood</div><h2>How do you feel right now?</h2></div></div>
+    <p class="sub">Your mood changes the right answer. A bold move that's smart when you're confident can be a disaster when you're exhausted. Be honest — A.E. adjusts for it.</p>
+    <div class="chips" id="moodChips"></div>
+    <div class="grid2">
+      <div>
+        <div class="slider-row"><label for="sStress">Stress <output id="oStress" for="sStress">65%</output></label><input type="range" id="sStress" min="0" max="100" value="65" aria-label="Stress level"></div>
+        <div class="slider-row"><label for="sEnergy">Energy <output id="oEnergy" for="sEnergy">45%</output></label><input type="range" id="sEnergy" min="0" max="100" value="45" aria-label="Energy level"></div>
+      </div>
+      <div>
+        <div class="slider-row"><label for="sConf">Confidence <output id="oConf" for="sConf">50%</output></label><input type="range" id="sConf" min="0" max="100" value="50" aria-label="Confidence level"></div>
+        <div class="slider-row"><label for="sHope">Hope <output id="oHope" for="sHope">55%</output></label><input type="range" id="sHope" min="0" max="100" value="55" aria-label="Hope level"></div>
+      </div>
+    </div>
+    <p class="sub" id="moodInsight" style="margin-top:12px;font-weight:600;color:var(--ink)">A.E. insight: With stress elevated, I'll favor options you can actually follow through on tonight — not perfect plans you'll abandon tomorrow.</p>
+  </section>
+
+  <!-- STEP 2 SITUATION -->
+  <section class="card step">
+    <div class="step-head"><div class="step-num">2</div><div><div class="kicker">Your real situation</div><h2>What are you going through?</h2></div></div>
+    <p class="sub">Write it like you'd tell a friend. Names, amounts, deadlines — the more real detail, the sharper the simulation. Or tap a preset below.</p>
+    <div class="chips" id="catChips" style="margin-bottom:12px"></div>
+    <label class="sr-only" for="situation">Describe your situation in your own words</label>
+    <textarea id="situation" aria-label="Describe your situation in your own words" placeholder="Example: A customer owes me $1,350 for a job I finished. He sent $100 and keeps saying he'll pay Friday. I need the money but I don't want to burn the relationship or waste days chasing him..."></textarea>
+    <div class="grid2" style="margin-top:14px">
+      <div class="field"><label>What's at stake?</label>
+        <div class="seg" id="stakesSeg"><button data-v="low">Low</button><button data-v="med" class="active">Medium</button><button data-v="high">High</button><button data-v="life">Life-changing</button></div>
+      </div>
+      <div class="field"><label>How much risk can you take?</label>
+        <div class="seg" id="riskSeg"><button data-v="safe">Play it safe</button><button data-v="balanced" class="active">Balanced</button><button data-v="bold">Go bold</button></div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="field"><label for="urgency">How urgent is this?</label><select id="urgency" aria-label="How urgent is this?"><option value="today">I need to decide today</option><option value="week" selected>This week</option><option value="month">This month</option><option value="open">No hard deadline</option></select></div>
+      <div class="field"><label for="priority">What matters most to you?</label><select id="priority" aria-label="What matters most to you?"><option value="peace">Peace of mind</option><option value="money" selected>Money / outcome</option><option value="relationship">The relationship</option><option value="respect">Respect / principle</option><option value="speed">Speed — get it done</option></select></div>
+    </div>
+    <button class="sim-btn" id="runBtn">◉ &nbsp;Run Simulation with A.E.</button>
+    <p class="sub" style="text-align:center;margin-top:8px">A.E. simulates 4 paths, scores each one against your mood, stakes &amp; risk tolerance.</p>
+  </section>
+
+  <div class="thinking" id="thinking"><h3 style="font-size:22px">A.E. is feeling through it…</h3><div class="scan"><i></i></div><p id="thinkText" style="color:#cbc8e8;margin:0">Reading your mood… mapping emotions to outcomes…</p></div>
+
+  <!-- RESULTS -->
+  <section class="results" id="results">
+    <div class="verdict">
+      <div class="kicker" style="color:#c4bfff">A.E. recommends</div>
+      <h2 id="vTitle">—</h2><p id="vWhy">—</p>
+      <div class="verdict-meta"><span class="vpill" id="vProb">—</span><span class="vpill" id="vConf">—</span><span class="vpill" id="vMoodFit">—</span></div>
+      <button class="share-btn" id="shareBtn">Share this moment</button>
+    </div>
+    <div class="options" id="options"></div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="kicker">Emotional forecast</div><h3>If you take the best choice, here's how you'll likely feel</h3>
+      <svg id="chart" viewBox="0 0 600 180" width="100%" height="170" role="img" aria-label="Emotional forecast chart" style="margin-top:10px;background:var(--surface2);border-radius:14px"></svg>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:700;margin-top:8px"><span style="color:var(--pink)">— Stress</span><span style="color:var(--teal)">— Hope</span><span style="color:var(--violet)">— Confidence</span></div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+
+    <div class="grid2" style="margin-top:14px">
+      <div class="card"><div class="kicker">Your next 3 moves</div><h3>Do these, in this order</h3><ul class="checklist" id="checklist"></ul></div>
+      <div class="card"><div class="kicker">What to actually say</div><h3>Copy-ready talk track</h3><div class="script" id="scriptBox" style="margin-top:12px">—</div><button class="btn primary" id="copyBtn" style="margin-top:12px;width:100%">Copy this script</button></div>
+    </div>
+  </section>
+
+  <!-- LIBRARY -->
+  <section class="card step">
+    <div class="kicker">Scenario library</div><h2>Real situations. Tap one to load it.</h2>
+    <p class="sub">Don't know how to word yours? Start from one of these — then edit the details to match your life.</p>
+    <div class="lib" id="lib"></div>
+  </section>
+
+  <!-- RELATIONSHIP WEB -->
+  <section class="card step">
+    <div class="kicker">Relationship web</div><h2>Who's connected in your story</h2>
+    <p class="sub">A.E. maps the people and pressures around you from your simulation log, so long stories stay trackable. Thicker threads mean more of your sims run through that connection, and a glowing ring means they're in the situation you've written above. Tap a person to read the thread — tap them again to load a scenario with them in it.</p>
+    <div class="web-wrap"><svg id="webSvg" viewBox="0 0 600 400" width="100%" role="img" aria-label="Relationship web diagram showing how the people in your story connect to you"></svg></div>
+    <div class="web-detail" id="webDetail">Tap a person in the web to see how they connect to your story.</div>
+  </section>
+
+  <!-- MOOD LAB -->
+  <section class="grid2 step">
+    <div class="card">
+      <div class="kicker">Mood Lab • Reset</div><h2>60-second mood reset</h2>
+      <p class="sub">Before a hard decision, reset the nervous system. Follow the circle: breathe in as it grows, out as it shrinks.</p>
+      <div class="breath-circle" id="breathCircle">Ready?</div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn primary" id="breathBtn">Start breathing</button><button class="btn" id="affirmBtn">New affirmation</button></div>
+      <div class="affirm" id="affirmBox" style="margin-top:12px">“I don't have to solve my whole life today. Just the next right step.”</div>
+    </div>
+    <div class="card">
+      <div class="kicker">Mood Lab • Game</div><h2>Name That Feeling</h2>
+      <p class="sub">Emotional skill is a game you can train. Read the moment — what is this person mostly feeling? Score: <strong id="gameScore">0 / 0</strong></p>
+      <div class="game-q" id="gameQ" style="margin-top:12px">Loading…</div>
+      <div class="chips" id="gameChips"></div>
+      <p class="sub" id="gameFeedback" style="font-weight:700;color:var(--ink);min-height:24px"></p>
+      <button class="btn" id="nextQBtn">Next moment →</button>
+    </div>
+  </section>
+
+  <section class="card step">
+    <div class="kicker">Saved on this device</div><h2>Your simulation log</h2>
+    <p class="sub">Every simulation you run, with A.E.'s best call. Your mood check-ins, slider settings, sim count, and this log are saved only in this browser on this device, so they're here when you come back — nothing leaves your device. Clear them anytime by clearing this site's browser data.</p>
+    <ul class="log" id="logList"><li><span>NO SIMULATIONS YET</span>Run your first simulation above and it will appear here.</li></ul>
+  </section>
+
+  <!-- DAHLE APP FAMILY -->
+  <section class="card step" id="appFamily">
+    <div class="kicker">More from Dahle</div><h2>DAHLE APP FAMILY™</h2>
+    <p class="sub">A.E. — Artificial Emotions Life Simulator™ is one of a whole family of Dahle apps — business tools, games, kids' learning, video and everyday helpers. Every one opens in its own space, one tap away.</p>
+    <a class="hub-link" href="../dahle-promo-hub/">See all apps in one place — Dahle Promo Hub<small>Browse the whole family on one page →</small></a>
+    <div id="famGroups"></div>
+  </section>
+
+  <p class="disclaimer">A.E. is a decision-support simulator, not a therapist, lawyer, or financial advisor. Probabilities are modeled estimates based on your mood, stakes, and the patterns in your description — use them to think clearer, not to outsource your judgment. If you're in crisis or unsafe, contact a trusted person or local emergency services right away.</p>
+  <nav class="foot-nav" aria-label="Dahle App Family">
+    <a href="#appFamily">Dahle App Family™</a>
+    <a href="../dahle-promo-hub/">Dahle Promo Hub</a>
+    <a href="#twistCard">Today's Twist</a>
+    <a href="#moodCard">Back to your check-in</a>
+  </nav>
+</main>
+<div class="toast" id="toast">Copied</div>
+
+<script>
+var MOODS=["Stressed","Anxious","Hopeful","Angry","Sad","Confident","Exhausted","Focused","Overwhelmed","Calm","Lonely","Motivated"];
+var CATS=["Money","Work & Business","Relationships","Family","Legal & Court","Health & Energy","Big Life Decision"];
+var selectedMoods=["Stressed"], category="Money", categoryTouched=false, stakes="med", risk="balanced", simCount=0, log=[], currentScript="";
+
+var PRESETS=[
+ {t:"Customer won't pay the balance",c:"Money",s:"High stakes • Common",d:"A customer owes me $1,350 for a finished job. He sent $100 and keeps promising Friday. I need the money for bills but don't want a fight or a bad review.",txt:"A customer owes me $1,350 for a job I already finished. He sent $100 and keeps saying he will pay Friday, but Friday keeps moving. I need the money for bills this week. I do not want a public fight or a bad review, but I also cannot keep working for free."},
+ {t:"Take the risky big job or stay safe?",c:"Work & Business",s:"Career • Money",d:"A bigger job pays 3x more but could eat two weeks and go sideways. The safe jobs are steady but small.",txt:"I got offered a big job that pays three times my normal rate, but it is risky, the scope is fuzzy, and it could eat two weeks if it goes wrong. My safe smaller jobs are steady. Should I take the big swing or protect the steady income?"},
+ {t:"Burned out but the overtime pays well",c:"Health & Energy",s:"Work • Energy",d:"You're exhausted, sleeping badly, and your boss offers weekend overtime at double pay.",txt:"I am burned out, sleeping badly, and snapping at people. My boss offered weekend overtime at double pay. The money would help a lot, but I am running on empty and worried I will crash or make a costly mistake."},
+ {t:"Family member keeps asking for money",c:"Family",s:"Money • Boundaries",d:"You love them, you've helped before, and the asks keep coming. Saying no feels like betrayal.",txt:"A family member keeps asking me for money. I have helped twice already and it never gets paid back. I love them and do not want to damage the relationship, but I am starting to resent it and my own bills are tight."},
+ {t:"Hard conversation you've been avoiding",c:"Relationships",s:"Communication",d:"Something needs saying — to a partner, friend, or coworker — and every day you wait it gets heavier.",txt:"I need to have a hard conversation I have been avoiding for weeks. Every day I wait it gets heavier and I rehearse it in my head at night. I am scared it will blow up, but staying silent is costing me peace."},
+ {t:"Court date coming & you're not ready",c:"Legal & Court",s:"Legal • Stress",d:"A hearing is coming, paperwork is messy, the other side hasn't responded, and you feel behind.",txt:"I have a court hearing coming up and I do not feel ready. My paperwork is messy, the other side has not responded properly, and I keep worrying I will say the wrong thing in front of the judge. I need a plan that keeps me calm and credible."},
+ {t:"Quit and go all-in on your own thing?",c:"Big Life Decision",s:"Life-changing",d:"The safe paycheck vs. the business you actually want to build. The classic crossroads.",txt:"I am thinking about quitting my job to go all-in on my own business. The paycheck is safe but draining. My own thing is already making some money but not enough to feel secure. I have about two months of savings."},
+ {t:"Friend crossed a line",c:"Relationships",s:"Friendship • Respect",d:"A friend did something that hurt — do you confront, distance, or let it go?",txt:"A close friend crossed a line — shared something private and laughed it off. I value the friendship but I feel disrespected. I do not know if I should confront them, quietly distance myself, or let it go to keep the peace."},
+ {t:"Raise your prices or keep them low?",c:"Work & Business",s:"Business • Money",d:"You're booked out and undercharging, but raising prices feels risky.",txt:"I am booked out for weeks and clearly undercharging, but I am scared raising my prices will scare off customers. My costs went up and I am working harder for the same money. Part of me feels guilty charging more."},
+ {t:"Move for a fresh start?",c:"Big Life Decision",s:"Life • Money",d:"A new city promises opportunity — and leaving everything familiar behind.",txt:"I am considering moving to a new city for a fresh start and better opportunities. I do not know many people there, rent is higher, but I feel stuck where I am and keep thinking about it every day."},
+ {t:"Lend your tools / gear or say no?",c:"Work & Business",s:"Trust • Boundaries",d:"Someone wants to borrow expensive gear. Last time something came back broken.",txt:"Someone I know wants to borrow my expensive work gear for the weekend. Last time I lent something out it came back damaged and nobody owned up to it. I do not want to be selfish, but replacing it would hurt."},
+ {t:"Take the deal or hold out for better?",c:"Money",s:"Negotiation",d:"An offer is on the table. It's not great, it's not terrible — and it might disappear.",txt:"I have an offer on the table that is okay but not great. If I hold out I might get a better one, but I might also lose this one completely. The deadline to answer is in two days and I keep going back and forth."}
+];
+
+var TEMPLATES={
+ "Money":[
+  {t:"Send one calm, firm, written deadline",d:"Put the amount, the date, and the next step in writing — friendly tone, zero wiggle room. Written deadlines get paid far more often than verbal promises.",base:74,risk:22,emo:+18,fin:+70,script:"\"Hey — quick update on the balance of $[AMOUNT]. I need it settled by [DAY] so I can close this job out. If that day doesn't work, tell me the exact day that does and I'll hold you to it. I want to keep working together, and clear balances are how we do that.\""},
+  {t:"Offer a split-payment plan with dates",d:"Half now, half on a fixed date, confirmed in writing. Lowers their resistance while you stop floating their bill for free.",base:68,risk:18,emo:+12,fin:+55,script:"\"Let's make this easy: half today, half on [DATE], both confirmed here in writing. That works for my bills and gets you a clean slate. Deal?\""},
+  {t:"Pause all new work until you're paid",d:"No new favors, no new jobs, no extras until the balance clears. Protects your cash and sends a clear signal without a fight.",base:63,risk:30,emo:+8,fin:+40,script:"\"I can't start anything new until the current balance is cleared — that's just how I have to run it. Once we're square, I'm happy to line up the next one.\""},
+  {t:"Escalate: formal notice / dispute route",d:"Maximum pressure. Works when the relationship is already gone, but costs time, energy, and sometimes fees.",base:52,risk:58,emo:-14,fin:+60,script:"\"This is my formal notice that $[AMOUNT] is overdue as of [DATE]. If it's not resolved by [DEADLINE], I'll pursue the formal dispute options available to me. I'd rather we settle it between us.\""}
+ ],
+ "Work & Business":[
+  {t:"Take it — with written scope & a deposit",d:"Say yes to the upside, but protect yourself first: scope in writing, deposit up front, exit clause if it mutates.",base:72,risk:34,emo:+16,fin:+80,script:"\"I'm in. To protect us both, let's lock the scope in writing with a deposit to start, and a check-in point halfway. If the scope grows, we re-price before I continue.\""},
+  {t:"Negotiate the terms before deciding",d:"Ask the 3 questions that reveal the trap: exact scope, deadline penalty, who approves changes. Their answers ARE the decision.",base:70,risk:20,emo:+14,fin:+45,script:"\"Before I commit, I need three things clear: the exact scope, the real deadline, and who can approve changes. Once I have those, you'll have my answer the same day.\""},
+  {t:"Decline & double down on what's working",d:"Protect the steady engine. Boring, repeatable income beats one heroic gamble most months of the year.",base:66,risk:14,emo:+20,fin:+30,script:"\"I'm going to pass on this one — my plate is full with committed work and I won't take a job I can't do right. If the timeline opens up, I'd love a shot at the next one.\""},
+  {t:"Take it as-is, no protections",d:"Full send. Highest ceiling, highest crash rate — fuzzy scope is where profits go to die.",base:44,risk:72,emo:-10,fin:+85,script:"\"Alright, I'll take it on. Let's get started.\""}
+ ],
+ "_default":[
+  {t:"Pause 24 hours, then act on a plan",d:"Sleep on it, write the facts on paper, then move. Almost nothing true is lost in 24 hours — but bad decisions made at peak emotion are expensive.",base:73,risk:16,emo:+22,fin:+25,script:"\"I want to give this the attention it deserves. Give me until tomorrow and I'll come back with a real answer, not a rushed one.\""},
+  {t:"Have the direct conversation, early & calm",d:"Say the true thing, briefly, while you're calm. Direct talks feel scary for 10 minutes and relieve pressure for months.",base:69,risk:32,emo:+18,fin:+20,script:"\"Can we talk about something that's been on my mind? I'm bringing it up because this matters to me, not to fight. Here's what happened, here's how it landed, here's what I need.\""},
+  {t:"Take the bold action now",d:"Strike while motivation is high. Momentum is real — but so is the crash if the foundation isn't there.",base:55,risk:60,emo:+6,fin:+50,script:"\"I've thought it through and I'm going for it. Here's my first step, starting today.\""},
+  {t:"Set a boundary & step back",d:"Protect your peace and resources. Stepping back isn't quitting — it's refusing to pay a price that keeps going up.",base:64,risk:28,emo:+24,fin:+10,script:"\"I care about this, and I also have to be honest about my limits. Here's what I can do, and here's what I can't. That boundary isn't changing.\""}
+ ]
+};
+TEMPLATES["Relationships"]=TEMPLATES["_default"];
+TEMPLATES["Family"]=TEMPLATES["_default"];
+TEMPLATES["Legal & Court"]=[
+ {t:"Get organized: one folder, one timeline, one page of facts",d:"Judges reward calm, organized, documented people. Build the timeline, gather the papers, write your 5 key facts on one page.",base:76,risk:15,emo:+20,fin:+30,script:"\"Your Honor, I've prepared a short timeline and the supporting documents in order, so the court can see exactly what happened and when.\""},
+ {t:"Ask for guidance before the hearing",d:"A legal aid clinic, court self-help center, or one consultation. One hour of guidance prevents the most common self-inflicted mistakes.",base:71,risk:18,emo:+16,fin:+20,script:"\"Before my hearing, I want to make sure my paperwork and presentation are correct. Can you review what I have and tell me what's missing?\""},
+ {t:"Communicate only in writing, briefly & factually",d:"Every message becomes a record. Short, factual, no emotion, no threats. Let the documents do the arguing.",base:68,risk:22,emo:+12,fin:+25,script:"\"Confirming in writing: [FACT]. [DATE]. [WHAT YOU NEED]. Please respond by [DATE] so the record is clear for both sides.\""},
+ {t:"Wing it & hope for the best",d:"Courts are pattern machines — unprepared parties lose winnable cases every single day. Hope is not a strategy here.",base:31,risk:78,emo:-22,fin:-30,script:"\"I'll just explain it when I get there.\""}
+];
+TEMPLATES["Health & Energy"]=[
+ {t:"Protect recovery first, take a smaller version",d:"Negotiate the reduced version: fewer hours, later start, or one day not both. You keep some income without spending the last of yourself.",base:74,risk:16,emo:+26,fin:+35,script:"\"I want to help, and I have to be straight: I'm running low. I can do [SMALLER VERSION] and do it well. The full version would put me — and the work — at risk.\""},
+ {t:"Say no cleanly, without over-explaining",d:"A short, kind no. Burnout compounds silently; one protected weekend can prevent a month of collapse.",base:70,risk:20,emo:+30,fin:-10,script:"\"I can't take that on this time — I need the recovery time. No hard feelings, and ask me again next round.\""},
+ {t:"Take it, but bank the money for recovery",d:"If you take it, pre-commit: the extra pay funds real rest after — not more obligations. And set a hard stop.",base:58,risk:44,emo:-6,fin:+65,script:"\"I'll do it this once, with a hard stop at [TIME]. After that I'm offline to recover — that's part of the deal for me.\""},
+ {t:"Push through on willpower alone",d:"Works until it doesn't — and the bill arrives as mistakes, illness, or a blowup at the worst moment.",base:36,risk:70,emo:-28,fin:+40,script:"\"Fine. I'll handle it.\""}
+];
+TEMPLATES["Big Life Decision"]=[
+ {t:"Run a 30-day test before the leap",d:"Shrink the irreversible decision into a reversible experiment. Real data from 30 days beats 30 nights of imagining.",base:75,risk:20,emo:+20,fin:+35,script:"\"I'm giving this a real 30-day test starting now. At the end I'll judge it by numbers and how I feel — not by fear on a bad day.\""},
+ {t:"Build the bridge: milestones & a safety number",d:"Define the exact number (savings, income, date) that makes the leap safe — then work backward to hit it.",base:72,risk:18,emo:+18,fin:+40,script:"\"Here's my line: when [MILESTONE] hits [NUMBER], I make the move. Until then, every week gets me closer on purpose.\""},
+ {t:"Leap now, fully committed",d:"Burn-the-boats energy creates focus nothing else does. It also removes the net. Only right if the downside is survivable.",base:52,risk:66,emo:+4,fin:+70,script:"\"I'm doing it. Fully. Here's day one.\""},
+ {t:"Stay put & kill the idea completely",d:"Peace through closure — but only honest if you truly let it go instead of re-litigating it monthly.",base:57,risk:24,emo:+8,fin:+15,script:"\"I've decided: not now, and I'm closing the question so it stops draining me.\""}
+];
+
+var AFFIRM=["I don't have to solve my whole life today. Just the next right step.","My feelings are information, not orders. I can feel it and still choose well.","I've survived every hard day so far. That's a 100% record.","Calm is a skill. I'm practicing it right now.","I can be kind and still have a boundary. Both are true.","Money problems are math problems with feelings attached. I can do math.","Asking clearly is not begging. It's leadership.","Rest is not quitting. Rest is how I stay in the game."];
+var GAME=[
+ {q:"He got the promotion he'd worked toward for two years. His hands are shaking and he keeps re-reading the email, grinning.",a:"Proud / Joyful",opts:["Anxious","Proud / Joyful","Guilty","Bored"]},
+ {q:"She keeps checking her phone every two minutes. The test results were supposed to come today and haven't.",a:"Anxious",opts:["Anxious","Angry","Relieved","Proud / Joyful"]},
+ {q:"His coworker took credit for his idea in the meeting. He's quiet now, jaw tight, replaying it over and over.",a:"Resentful",opts:["Relieved","Bored","Resentful","Hopeful"]},
+ {q:"After months of bad news, the letter says the door is still open. She exhales for the first time all week.",a:"Hopeful",opts:["Hopeful","Ashamed","Jealous","Numb"]},
+ {q:"He hasn't called anyone back in days. Everything feels flat, heavy, and far away — even things he used to love.",a:"Numb / Low",opts:["Excited","Numb / Low","Furious","Grateful"]},
+ {q:"Someone cut the line and laughed about it. Her face is hot and her fists are clenched.",a:"Angry",opts:["Calm","Sad","Angry","Proud / Joyful"]}
+];
+var gameIdx=0, gameRight=0, gameTotal=0, affirmIdx=0;
+
+function $(id){return document.getElementById(id)}
+function hash(s){var h=0;for(var i=0;i<s.length;i++){h=(h<<5)-h+s.charCodeAt(i);h|=0}return Math.abs(h)}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2200)}
+
+/* Persistence — saved only in this browser, on this device */
+var LSKEY="ae-state-v1";
+function renderLog(){if(!log.length)return;$("logList").innerHTML=log.map(function(l){return '<li><span>'+l.cat.toUpperCase()+' • '+l.p+'% BEST PATH</span><strong>'+l.best+'</strong><br>'+l.title+'</li>'}).join("")}
+function saveState(){try{localStorage.setItem(LSKEY,JSON.stringify({moods:selectedMoods,sliders:{stress:+$("sStress").value,energy:+$("sEnergy").value,conf:+$("sConf").value,hope:+$("sHope").value},simCount:simCount,log:log.slice(0,20)}))}catch(e){}}
+function setSlider(id,out,v){if(typeof v!=="number"||isNaN(v))return;$(id).value=Math.max(0,Math.min(100,v));$(out).textContent=$(id).value+"%"}
+function loadState(){
+  try{
+    var raw=localStorage.getItem(LSKEY); if(!raw)return;
+    var s=JSON.parse(raw); if(!s)return;
+    if(s.moods instanceof Array)selectedMoods=s.moods.filter(function(m){return MOODS.indexOf(m)>-1});
+    if(s.sliders){setSlider("sStress","oStress",s.sliders.stress);setSlider("sEnergy","oEnergy",s.sliders.energy);setSlider("sConf","oConf",s.sliders.conf);setSlider("sHope","oHope",s.sliders.hope)}
+    if(typeof s.simCount==="number"){simCount=s.simCount;$("simCount").textContent=simCount}
+    if(s.log instanceof Array&&s.log.length){log=s.log;renderLog()}
+  }catch(e){}
+}
+loadState();
+
+/* Mood chips */
+MOODS.forEach(function(m){
+  var b=document.createElement("button");b.className="chip"+(selectedMoods.indexOf(m)>-1?" active":"");b.textContent=m;
+  b.onclick=function(){var i=selectedMoods.indexOf(m);if(i>-1){selectedMoods.splice(i,1);b.classList.remove("active")}else{selectedMoods.push(m);b.classList.add("active")}updateOrb();saveState()};
+  $("moodChips").appendChild(b);
+});
+CATS.forEach(function(c){
+  var b=document.createElement("button");b.className="chip teal"+(c===category?" active":"");b.textContent=c;b.dataset.cat=c;
+  b.onclick=function(){category=c;categoryTouched=true;document.querySelectorAll("#catChips .chip").forEach(function(x){x.classList.toggle("active",x.dataset.cat===c)})};
+  $("catChips").appendChild(b);
+});
+function seg(id,cb){document.querySelectorAll("#"+id+" button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#"+id+" button").forEach(function(x){x.classList.remove("active")});b.classList.add("active");cb(b.dataset.v)}})}
+seg("stakesSeg",function(v){stakes=v}); seg("riskSeg",function(v){risk=v});
+
+function bindSlider(id,out){$(id).addEventListener("input",function(){$(out).textContent=$(id).value+"%";updateOrb();saveState()})}
+bindSlider("sStress","oStress");bindSlider("sEnergy","oEnergy");bindSlider("sConf","oConf");bindSlider("sHope","oHope");
+
+function updateOrb(){
+  var stress=+$("sStress").value, energy=+$("sEnergy").value, conf=+$("sConf").value, hope=+$("sHope").value;
+  var mood="Mixed & thinking it through", col1="#6c4cf1", col2="#14b8a6", insight="";
+  if(stress>=75){mood="High stress — protect your peace";col1="#e84a7a";col2="#6c4cf1";insight="A.E. insight: Stress is high. I'll weight calm, reversible options heavily and penalize anything that adds chaos tonight."}
+  else if(selectedMoods.indexOf("Confident")>-1||conf>=70){mood="Confident — you can carry a bolder move";col1="#6c4cf1";col2="#f59e0b";insight="A.E. insight: Confidence is up. Bolder options get a real look — but I'll still flag the ones with no safety net."}
+  else if(energy<=30){mood="Running low — small steps only";col1="#64748b";col2="#6c4cf1";insight="A.E. insight: Energy is low. The best plan is the one future-you can actually do. Big heroic plans score lower right now."}
+  else if(hope>=70){mood="Hopeful — momentum is on your side";col1="#0aa99a";col2="#8b7bff";insight="A.E. insight: Hope is strong. That's fuel — I'll favor options that build on it instead of just defending."}
+  else{insight="A.E. insight: With stress elevated, I'll favor options you can actually follow through on tonight — not perfect plans you'll abandon tomorrow."}
+  document.documentElement.style.setProperty("--orb1",col1);document.documentElement.style.setProperty("--orb2",col2);
+  $("orbMood").textContent="Current vibe: "+(selectedMoods.length?selectedMoods.join(" • "):mood);
+  $("orbText").textContent=mood+". Stress "+stress+"% • Energy "+energy+"% • Confidence "+conf+"% • Hope "+hope+"%.";
+  if(insight)$("moodInsight").textContent=insight;
+}
+
+/* Presets / library */
+PRESETS.forEach(function(p){
+  var card=document.createElement("button");card.className="lib-card";
+  card.innerHTML='<span class="tag">'+p.c+'</span><b>'+p.t+'</b><p>'+p.d+'</p>';
+  card.onclick=function(){loadPreset(p)};
+  $("lib").appendChild(card);
+});
+function loadPreset(p){
+  category=p.c; categoryTouched=true; $("situation").value=p.txt;
+  document.querySelectorAll("#catChips .chip").forEach(function(x){x.classList.toggle("active",x.dataset.cat===p.c)});
+  $("situation").scrollIntoView({behavior:"smooth",block:"center"});
+  toast("Loaded: "+p.t+" — now run the simulation");
+}
+
+/* Simulation engine */
+function detectCategory(text){
+  var t=text.toLowerCase();
+  if(/court|judge|hearing|lawyer|custody|case|legal|filed/.test(t))return "Legal & Court";
+  if(/owe|owes|invoice|rent|bill|debt|loan|pay|money|\$/.test(t))return "Money";
+  if(/tired|burn|exhaust|sleep|sick|overtime|stress|anxiety/.test(t))return "Health & Energy";
+  if(/quit|move|business|all-in|career change/.test(t))return "Big Life Decision";
+  if(/boss|job|customer|client|work|price|prices|borrow/.test(t))return "Work & Business";
+  if(/family|mom|dad|brother|sister|relative/.test(t))return "Family";
+  if(/friend|partner|girlfriend|boyfriend|wife|husband/.test(t))return "Relationships";
+  return category;
+}
+function runSim(){
+  var text=$("situation").value.trim();
+  if(text.length<25){toast("Tell A.E. a little more — at least a couple of real sentences.");$("situation").focus();return}
+  /* A category the user picked by hand — or one loaded from a preset — always wins.
+     Auto-detection only fills in when neither has happened. */
+  var cat=categoryTouched?category:detectCategory(text); category=cat;
+  document.querySelectorAll("#catChips .chip").forEach(function(x){x.classList.toggle("active",x.dataset.cat===cat)});
+  $("thinking").classList.add("show"); $("results").classList.remove("show");
+  $("thinking").scrollIntoView({behavior:"smooth",block:"center"});
+  var phrases=["Reading your mood… mapping emotions to outcomes…","Weighing "+cat.toLowerCase()+" patterns against your stress level…","Simulating 4 futures… scoring regret, relief & results…","Checking each option against what matters most to you…"];
+  var pi=0; $("thinkText").textContent=phrases[0];
+  var iv=setInterval(function(){pi=(pi+1)%phrases.length;$("thinkText").textContent=phrases[pi]},650);
+  setTimeout(function(){clearInterval(iv);$("thinking").classList.remove("show");renderResults(text,cat)},2600);
+}
+/* Talk tracks: fill [BRACKET] slots from the user's own situation text where the
+   facts are actually there; anything unknown stays as a clearly marked blank to
+   fill in by hand — a script is never presented with raw bracket tokens. */
+function parseFacts(text){
+  var f={};
+  var am=text.match(/\$\s?[\d,]+(?:\.\d{2})?/);
+  if(am)f.amount=am[0].replace(/\s/g,"");
+  var days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+  for(var i=0;i<days.length;i++){if(new RegExp("\\b"+days[i]+"\\b","i").test(text)){f.day=days[i];break}}
+  var dm=text.match(/\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}(?:st|nd|rd|th)?\b/i)||text.match(/\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/);
+  if(dm)f.date=dm[0];
+  var tm=text.match(/\b\d{1,2}(?::\d{2})?\s?(?:a\.?m\.?|p\.?m\.?)\b/i);
+  if(tm)f.time=tm[0];
+  return f;
+}
+function fillScript(script,text){
+  var f=parseFacts(text), out=script;
+  out=out.replace(/\[SMALLER VERSION\]/g,"a smaller version — ______ (fill in what you can actually do)");
+  out=out.replace(/\$\[AMOUNT\]/g,f.amount?f.amount:"$______ (fill in the amount)");
+  out=out.replace(/\[AMOUNT\]/g,f.amount?f.amount.replace(/^\$/,""):"______ (fill in the amount)");
+  out=out.replace(/\[DEADLINE\]/g,f.day||f.date||"______ (fill in the deadline)");
+  out=out.replace(/\[DAY\]/g,f.day||"______ (fill in the day)");
+  out=out.replace(/\[DATE\]/g,f.date||f.day||"______ (fill in the date)");
+  out=out.replace(/\[TIME\]/g,f.time||"______ (fill in the time)");
+  out=out.replace(/\[FACT\]/g,"______ (fill in the key fact)");
+  out=out.replace(/\[WHAT YOU NEED\]/g,"______ (fill in what you need)");
+  out=out.replace(/\[MILESTONE\]/g,"______ (fill in your milestone)");
+  out=out.replace(/\[NUMBER\]/g,"______ (fill in the number)");
+  return out;
+}
+function renderResults(text,cat){
+  var stress=+$("sStress").value, energy=+$("sEnergy").value, conf=+$("sConf").value, hope=+$("sHope").value;
+  var prio=$("priority").value, urg=$("urgency").value;
+  var stakeMult={low:.92,med:1,high:1.06,life:1.1}[stakes];
+  var h=hash(text+cat+stress);
+  var tmpl=(TEMPLATES[cat]||TEMPLATES["_default"]).slice();
+  var scored=tmpl.map(function(o,i){
+    var jitter=((h>>(i*3))%11)-5;
+    var p=o.base+jitter;
+    // Mood adjustments
+    if(stress>=70 && o.risk>45)p-=14; if(stress>=70 && o.risk<=22)p+=6;
+    if(energy<=32 && o.risk>40)p-=10;
+    if(conf>=70 && o.risk>=30)p+=6;
+    if(risk==="bold"&&o.risk>=45)p+=9; if(risk==="safe"&&o.risk>=45)p-=12; if(risk==="safe"&&o.risk<=22)p+=5;
+    if(prio==="peace")p+=Math.round(o.emo/4); if(prio==="money")p+=Math.round(o.fin/12); if(prio==="speed"&&urg==="today"&&o.risk>=40)p+=5;
+    p=Math.max(18,Math.min(94,Math.round(p*stakeMult)));
+    return {o:o,p:p};
+  }).sort(function(a,b){return b.p-a.p});
+  var best=scored[0];
+  lastBest={t:best.o.t,p:best.p};
+  simCount++; $("simCount").textContent=simCount;
+  $("vTitle").textContent=best.o.t;
+  $("vWhy").textContent="Out of 4 simulated paths, this one best fits your actual headspace right now — stress at "+stress+"%, energy at "+energy+"%, and \""+prio+"\" as your top priority. It doesn't just score highest on outcome; it's the option you're most likely to actually follow through on, and follow-through is where most good plans die.";
+  $("vProb").textContent="✓ "+best.p+"% success probability";
+  $("vConf").textContent="A.E. confidence: "+(best.p>=70?"High":best.p>=58?"Solid":"Moderate");
+  $("vMoodFit").textContent="Mood fit: "+(best.o.emo>=15?"Restores you":best.o.emo>=0?"Steady":"Costs energy — plan recovery");
+  var box=$("options"); box.innerHTML="";
+  scored.forEach(function(s,idx){
+    var d=document.createElement("div"); d.className="opt"+(idx===0?" best":"");
+    d.innerHTML='<h3>'+s.o.t+'</h3><p>'+s.o.d+'</p>'+
+    '<div class="metric" style="margin-top:12px"><span>Success probability</span>'+s.p+'%</div><div class="bar '+(idx===0?"teal":"")+'"><i style="width:0%"></i></div>'+
+    '<div class="metric"><span>Risk level</span>'+s.o.risk+'%</div><div class="bar pink"><i style="width:'+s.o.risk+'%"></i></div>'+
+    '<div class="two"><div><b>Emotional effect</b>'+(s.o.emo>=0?"+":"")+s.o.emo+' mood</div><div><b>Money effect</b>'+(s.o.fin>=0?"+":"")+s.o.fin+' impact</div></div>';
+    box.appendChild(d);
+    setTimeout(function(){d.querySelector(".bar i").style.width=s.p+"%"},60);
+  });
+  drawChart(stress,hope,conf,best.o);
+  $("timeline").innerHTML=
+    '<div class="tl"><b>First 24 hours</b><p>'+(best.o.risk>45?"Expect a spike of nerves right after you act — that's normal, not a sign you chose wrong. The relief usually lands by tonight once it's DONE instead of pending.":"Relief comes fast. Taking one clear step converts anxious looping into a finished action, and your stress should drop noticeably by tonight.")+'</p></div>'+
+    '<div class="tl"><b>One week</b><p>'+(best.p>=65?"Momentum builds. The first result — a reply, a payment, a clear yes/no — replaces imagination with facts, and facts are almost always less scary.":"You'll have real information instead of guesses. Even a partial result tells you exactly what the next move is.")+'</p></div>'+
+    '<div class="tl"><b>One month</b><p>'+(best.o.emo>=10?"This path compounds: one handled situation raises your confidence for the next one. A.E. projects this becomes a story you tell as 'that's when I got it handled.'":"The situation is resolved or clearly re-routed. Either way, it stops renting space in your head every day — that alone is a win.")+'</p></div>';
+  var steps=[
+    "Today: "+best.o.t.charAt(0).toLowerCase()+best.o.t.slice(1)+" — use the talk track on the right, word for word if you need to.",
+    "Write down the result immediately (date, what was agreed, next date). Memory lies under stress; paper doesn't.",
+    urg==="today"?"Set a check-in for tomorrow morning: did it move? If not, escalate one level — calmly, in writing.":"Set a check-in in 3 days: did it move? If not, take the #2 option from this simulation — you already have it scored."
+  ];
+  $("checklist").innerHTML=steps.map(function(s){return "<li>"+s+"</li>"}).join("");
+  currentScript=fillScript(best.o.script,text);
+  $("scriptBox").innerHTML="<b>Say this:</b><br>"+currentScript;
+  log.unshift({title:text.slice(0,90)+(text.length>90?"…":""),best:best.o.t,p:best.p,cat:cat});
+  renderLog(); saveState();
+  if(typeof renderWeb==="function")renderWeb();
+  $("results").classList.add("show");
+  $("results").scrollIntoView({behavior:"smooth"});
+}
+function drawChart(stress,hope,conf,o){
+  var svg=$("chart"); var ptsS=[],ptsH=[],ptsC=[];
+  function clampY(v){return Math.max(14,Math.min(158,v))}
+  for(var i=0;i<=6;i++){
+    var x=30+i*90;
+    ptsS.push(x+","+clampY(160-Math.max(12,Math.min(98,stress-(o.emo*1.4)*(i/3)))*1.25));
+    ptsH.push(x+","+clampY(160-Math.min(95,hope+(i*6))*1.25));
+    ptsC.push(x+","+clampY(160-Math.min(95,conf+(i*4))*1.25));
+  }
+  svg.innerHTML='<polyline points="'+ptsS.join(" ")+'" fill="none" stroke="#e84a7a" stroke-width="3.5" stroke-linecap="round"/><polyline points="'+ptsH.join(" ")+'" fill="none" stroke="#14b8a6" stroke-width="3.5" stroke-linecap="round"/><polyline points="'+ptsC.join(" ")+'" fill="none" stroke="#6c4cf1" stroke-width="3.5" stroke-linecap="round"/><text x="30" y="172" font-size="12" style="fill:var(--muted)">Today</text><text x="570" y="172" font-size="12" text-anchor="end" style="fill:var(--muted)">30 days</text>';
+}
+$("runBtn").onclick=runSim;
+function fallbackCopy(t){
+  try{
+    var ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);
+    var ok=document.execCommand("copy");document.body.removeChild(ta);return !!ok;
+  }catch(e){return false}
+}
+$("copyBtn").onclick=function(){
+  var t=currentScript||$("scriptBox").innerText.replace("Say this:","").trim();
+  function done(){toast("Talk track copied — paste it anywhere")}
+  function failed(){toast("Copy didn't work here — press and hold the script to select & copy it")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(done,function(){if(fallbackCopy(t))done();else failed()});
+  }else if(fallbackCopy(t)){done()}else{failed()}
+};
+
+/* Mood lab */
+var breathing=false, bTO=null, bTick=null, bEnd=0;
+function stopBreathing(msg){breathing=false;clearTimeout(bTO);clearInterval(bTick);$("breathCircle").style.transform="scale(1)";$("breathCircle").textContent=msg;$("breathBtn").textContent="Start breathing"}
+$("breathBtn").onclick=function(){
+  if(breathing){stopBreathing("Paused");return}
+  breathing=true;$("breathBtn").textContent="Stop";
+  bEnd=Date.now()+60000;
+  $("breathCircle").textContent="Breathe in… 60s";
+  bTick=setInterval(function(){
+    var left=Math.max(0,Math.ceil((bEnd-Date.now())/1000));
+    if(left<=0){stopBreathing("Done ✓");toast("60-second reset complete — nice work");return}
+    $("breathCircle").textContent=($("breathCircle").dataset.ph||"Breathe in…")+" "+left+"s";
+  },250);
+  function cycle(){if(!breathing)return;$("breathCircle").dataset.ph="Breathe in…";$("breathCircle").style.transform="scale(1.35)";bTO=setTimeout(function(){if(!breathing)return;$("breathCircle").dataset.ph="Let it go…";$("breathCircle").style.transform="scale(1)";bTO=setTimeout(cycle,4000)},4000)}
+  cycle();
+};
+$("affirmBtn").onclick=function(){affirmIdx=(affirmIdx+1)%AFFIRM.length;$("affirmBox").textContent="“"+AFFIRM[affirmIdx]+"”"};
+var gameLocked=false;
+function renderGame(){
+  gameLocked=false;
+  var g=GAME[gameIdx]; $("gameQ").textContent=g.q; var c=$("gameChips"); c.innerHTML="";
+  g.opts.forEach(function(op){var b=document.createElement("button");b.className="chip";b.textContent=op;b.onclick=function(){
+    if(gameLocked)return; gameLocked=true; /* one answer per question — no re-clicks */
+    gameTotal++;
+    if(op===g.a){gameRight++;$("gameFeedback").textContent="✓ Exactly right. Naming it accurately is the first step to handling it."}
+    else{$("gameFeedback").textContent="Not quite — that was "+g.a+". Close reads still train the skill."}
+    c.querySelectorAll(".chip").forEach(function(x){x.disabled=true;if(x.textContent===g.a)x.classList.add("active")});
+    $("gameScore").textContent=gameRight+" / "+gameTotal;
+  };c.appendChild(b)});
+}
+$("nextQBtn").onclick=function(){gameIdx=(gameIdx+1)%GAME.length;$("gameFeedback").textContent="";renderGame()};
+/* ===== Today's Twist — a date-seeded daily scenario ===== */
+var TWISTS=[
+ {t:"The Friday That Never Comes",c:"Money",d:"Twist: the payment you were promised lands in your lap again — another excuse, another moved date. Today's simulation runs the moment you stop waiting and set the terms.",sit:"A customer owes me $1,350 for a finished job. He sent $100 and keeps saying he will pay Friday, but Friday keeps moving. Today he texted another excuse. I need the money for bills this week and I am done being patient, but I do not want a public fight."},
+ {t:"Double-Booked Day",c:"Work & Business",d:"Twist: two good jobs land on the same day and you can only be in one place. A.E. helps you pick which one to keep, which one to move — and what to say to the one who waits.",sit:"Two customers both want me on the same day. One is a bigger job that pays more, the other is a loyal repeat customer I do not want to let down. I cannot do both well. I need to choose and tell one of them today without burning the relationship."},
+ {t:"The 2 A.M. Text",c:"Relationships",d:"Twist: a message arrives in the middle of the night that demands an answer — and everything in you wants to fire back instantly. Simulate the reply before you send it.",sit:"Someone I care about sent me a heavy text at 2 a.m. — part apology, part accusation. I want to answer right now while I am emotional, but I know a tired reply could make it worse. I need to decide what to say and when to say it."},
+ {t:"Found Money, Found Problem",c:"Money",d:"Twist: unexpected money shows up — a refund, a bonus, an offer — but it comes with strings, pressure, or a deadline. A.E. weighs grabbing it against what it really costs.",sit:"An unexpected offer is on the table: quick money, but the terms are fuzzy and the deadline to answer is in two days. Part of me wants to grab it, part of me smells a catch. I keep going back and forth and need a clear-eyed call."},
+ {t:"The Quiet-Quit Temptation",c:"Big Life Decision",d:"Twist: today the safe path feels heavier than the risky one. A.E. stress-tests the leap you've been rehearsing in your head — with your real numbers, not daydreams.",sit:"I am thinking about quitting my job to go all-in on my own business. The paycheck is safe but draining. My own thing is already making some money but not enough to feel secure. I have about two months of savings and today the temptation is strong."},
+ {t:"The Family Group Chat Explodes",c:"Family",d:"Twist: one message in the family chat turns into everybody picking sides. A.E. helps you answer once, calmly, instead of fighting on five fronts.",sit:"A family group chat blew up over money and old grudges, and now everyone is texting me separately to take their side. I love these people but I am being pulled apart. I need one calm response that protects my peace without cutting anyone off."},
+ {t:"The Deadline Moved Up",c:"Legal & Court",d:"Twist: the date you were preparing for just got closer. A.E. rebuilds your plan around the new clock — organized, documented, calm.",sit:"I have a court hearing coming up and the timeline just got tighter. My paperwork is messy, the other side has not responded properly, and I keep worrying I will say the wrong thing in front of the judge. I need a plan that keeps me calm and credible."},
+ {t:"Zero-Battery Morning",c:"Health & Energy",d:"Twist: you wake up already empty and the day still wants everything. A.E. finds the smaller, survivable version of today that still moves your life forward.",sit:"I woke up exhausted, slept badly, and I am already snapping at people. My boss offered weekend overtime at double pay. The money would help a lot, but I am running on empty and worried I will crash or make a costly mistake."},
+ {t:"A Rival Undercuts Your Price",c:"Work & Business",d:"Twist: someone cheaper just entered your customer's ear. A.E. simulates holding your price, matching, or walking — and what each one does to your name.",sit:"A customer just told me someone else quoted the same job for much less and asked if I will match it. I am booked out and clearly undercharging already, but I do not want to lose the job or start a race to the bottom. I need to answer today."},
+ {t:"The Apology You Didn't Expect",c:"Relationships",d:"Twist: the person who hurt you actually says sorry. A.E. helps you decide what forgiveness looks like here — full, partial, or not yet — without pretending it didn't happen.",sit:"A close friend who crossed a line and shared something private just apologized, and it sounded real. I value the friendship but I still feel disrespected. I do not know whether to accept it fully, keep some distance, or tell them what I still need."},
+ {t:"The One-Star Threat",c:"Money",d:"Twist: a customer hints a bad review is coming unless you give them what they want. A.E. weighs standing firm against caving — and the cost of each to your reputation.",sit:"A customer is unhappy and hinted they will leave a one-star review unless I redo work for free that was not part of the deal. The job is finished and paid except a small balance. I need the review problem gone without training people to threaten me."},
+ {t:"The Door You Keep Walking Past",c:"Big Life Decision",d:"Twist: the opportunity you've been circling shows up one more time — with an expiration date. A.E. turns 'someday' into a yes, a no, or a dated test.",sit:"I am considering moving to a new city for a fresh start and better opportunities. A real opening just appeared there, but it will not wait long. Rent is higher and I do not know many people, but I feel stuck where I am and think about it every day."}
+];
+(function(){
+  var now=new Date();
+  var seed=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+  var tw=TWISTS[seed%TWISTS.length];
+  $("twistDate").textContent="Today's Twist • "+now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+  $("twistTitle").textContent=tw.t;
+  $("twistText").textContent=tw.d;
+  $("twistBtn").onclick=function(){
+    category=tw.c; categoryTouched=true; $("situation").value=tw.sit;
+    document.querySelectorAll("#catChips .chip").forEach(function(x){x.classList.toggle("active",x.dataset.cat===tw.c)});
+    if(typeof renderWeb==="function")renderWeb();
+    $("situation").scrollIntoView({behavior:"smooth",block:"center"});
+    toast("Today's twist loaded — run the simulation when you're ready");
+  };
+})();
+
+/* ===== Relationship web — built from your own simulation log ===== */
+var WEBROLES=[
+ {name:"Customers",full:"Customers & Clients",cats:["Money"],keys:["customer","client","invoice","owes","owe ","paid","balance","review"],x:300,y:58,color:"#6c4cf1",blurb:"The people who pay you — and the ones who still owe you. Most money stress in a story lives on this thread."},
+ {name:"Work",full:"Work & Boss",cats:["Work & Business"],keys:["boss","job","coworker","price","prices","borrow","quote"],x:466,y:112,color:"#0aa99a",blurb:"Jobs, bosses, coworkers and prices. This thread carries your income — and a lot of your daily friction."},
+ {name:"Court",full:"Court & Legal",cats:["Legal & Court"],keys:["court","judge","hearing","lawyer","custody","case","filed"],x:478,y:238,color:"#d97706",blurb:"Hearings, paperwork and deadlines. Calm, organized and in writing is how this thread stays strong."},
+ {name:"Future You",full:"Big Decisions & Future You",cats:["Big Life Decision"],keys:["quit","move","all-in","business","fresh start","future"],x:386,y:330,color:"#8b7bff",blurb:"The version of you on the other side of the big calls — quitting, moving, going all-in. Every sim here is a letter to them."},
+ {name:"Energy",full:"Your Energy & Health",cats:["Health & Energy"],keys:["tired","burn","exhaust","sleep","sick","overtime","stress"],x:214,y:330,color:"#15803d",blurb:"Not a person — the battery every other thread drains. When this one runs dry, every other connection frays."},
+ {name:"Friends",full:"Friends & Partner",cats:["Relationships"],keys:["friend","partner","girlfriend","boyfriend","wife","husband"],x:122,y:238,color:"#e84a7a",blurb:"Friends, partners and the conversations you keep rehearsing. Honesty lands best on this thread when it's early and calm."},
+ {name:"Family",full:"Family",cats:["Family"],keys:["family","mom","dad","mother","father","brother","sister","relative"],x:134,y:112,color:"#64748b",blurb:"The oldest threads in the web — love, money and boundaries all tangled together. They bend; the goal is they don't break."}
+];
+var webSelected=-1;
+function webCount(r){var n=0;log.forEach(function(l){if(r.cats.indexOf(l.cat)>-1)n++});return n}
+function inStory(r){var t=($("situation").value||"").toLowerCase();if(t.length<10)return false;for(var i=0;i<r.keys.length;i++){if(t.indexOf(r.keys[i])>-1)return true}return false}
+function renderWeb(){
+  var svg=$("webSvg"); if(!svg)return;
+  var cx=300, cy=200, out="";
+  WEBROLES.forEach(function(r){
+    var n=webCount(r), w=Math.min(9,1.5+n*1.6);
+    out+='<line x1="'+cx+'" y1="'+cy+'" x2="'+r.x+'" y2="'+r.y+'" stroke="'+r.color+'" stroke-width="'+w+'" stroke-linecap="round" opacity="'+(n>0?0.75:0.3)+'"'+(n===0?' stroke-dasharray="4 6"':'')+'/>';
+  });
+  out+='<circle cx="'+cx+'" cy="'+cy+'" r="34" fill="#14122b"/><text x="'+cx+'" y="'+(cy+5)+'" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">You</text>';
+  WEBROLES.forEach(function(r,i){
+    var n=webCount(r), hot=inStory(r);
+    out+='<g class="web-node" data-i="'+i+'" role="button" aria-label="'+r.full+'">'+
+      (hot?'<circle cx="'+r.x+'" cy="'+r.y+'" r="36" fill="none" stroke="'+r.color+'" stroke-width="2.5" opacity="0.65"/>':'')+
+      '<circle cx="'+r.x+'" cy="'+r.y+'" r="27" fill="'+r.color+'"/>'+
+      '<text x="'+r.x+'" y="'+(r.y+4)+'" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">'+r.name+'</text>'+
+      '<text x="'+r.x+'" y="'+(r.y+46)+'" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--muted)">'+(n>0?n+" sim"+(n===1?"":"s")+" on this thread":"not in your log yet")+(hot?" • in your story now":"")+'</text></g>';
+  });
+  svg.innerHTML=out;
+  svg.querySelectorAll(".web-node").forEach(function(g){
+    g.addEventListener("click",function(){webTap(+g.getAttribute("data-i"))});
+  });
+}
+function webTap(i){
+  var r=WEBROLES[i];
+  if(webSelected===i){
+    var p=null;
+    for(var j=0;j<PRESETS.length;j++){if(r.cats.indexOf(PRESETS[j].c)>-1){p=PRESETS[j];break}}
+    if(p){loadPreset(p);webSelected=-1;$("webDetail").textContent="Loaded a scenario with "+r.full+" — edit the details to match your life, then run the simulation."}
+    return;
+  }
+  webSelected=i;
+  var n=webCount(r), latest=null;
+  for(var k=0;k<log.length;k++){if(r.cats.indexOf(log[k].cat)>-1){latest=log[k];break}}
+  $("webDetail").innerHTML="<strong>"+r.full+"</strong> — "+r.blurb+"<br>"+
+    (n>0?("<strong>"+n+" of your sims</strong> run through this thread."+(latest?" Most recent: “"+latest.title+"” — A.E.'s call: "+latest.best+" ("+latest.p+"%).":"")):"No sims on this thread yet — it's drawn dashed until your story touches it.")+
+    (inStory(r)?" <strong>They're in the situation you've written right now.</strong>":"")+
+    "<br>Tap "+r.name+" again to load a scenario with them in it.";
+}
+$("situation").addEventListener("input",function(){webSelected=-1;renderWeb()});
+renderWeb();
+
+/* ===== Share this moment — teaser only ===== */
+var lastBest=null;
+$("shareBtn").onclick=function(){
+  if(!lastBest){toast("Run a simulation first — then share the moment");return}
+  var text="A.E. — Artificial Emotions Life Simulator™ just simulated my situation. Best path: “"+lastBest.t+"” — "+lastBest.p+"% success probability. Run your own scenario and see your best move.";
+  function copied(){toast("Teaser copied — paste it anywhere to share")}
+  if(navigator.share){navigator.share({title:"A.E. — Artificial Emotions Life Simulator™",text:text}).catch(function(){})}
+  else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(copied,function(){if(fallbackCopy(text))copied();else toast("Sharing isn't available here")})}
+  else if(fallbackCopy(text)){copied()}
+  else{toast("Sharing isn't available here")}
+};
+
+/* ===== Dahle App Family™ ===== */
+var FAMILY=[
+ ["Business Tools",[
+  ["Before & After Photo Maker™","before-after-trade-photo-maker"],["BidBoard™","bidboard"],["Booked Solid™","booked-solid-booking-reminders"],["Contractor Job Board — Houston","contractor-job-board-houston"],["Dahle Job Cam™","dahle-job-cam"],["DahleDash™","dahledash"],["Easy Trader™","easy-trader-app"],["Free Money Finder™","free-money-finder"],["Instant Quote™","instant-quote-contractor-quotes-invoices"],["Lead Generator™","lead-generator"],["YouMaintain™","maintenance-app"],["PartsHunt™","partshunt"],["PoolPro Manager™","poolpro-manager"],["Price Book Pro™","price-book-pro-what-should-i-charge"],["QuoteCam™","quotecam"],["Review Rocket™","review-rocket-automatic-review-requests"],["Shirt Order™","shirt-order"]]],
+ ["Games",[
+  ["BoltPop™","boltpop"],["CrateStack™","cratestack"],["Creeper Kart™","creeper-kart-tool-edition"],["Dahle Arcade™","dahle-arcade-all-my-games"],["Dahle Valley™","dahle-valley"],["Dragon Ball Z vs Sonic","dragon-ball-z-vs-sonic-clash-of-speed-power"],["DynoRun™","dynorun"],["Engine Removal™","engine-removal-step-by-step-mechanic-game"],["Five Nights at the Shop™","five-nights-at-the-shop"],["GearMatch™","gearmatch"],["God of Torque™","god-of-torque"],["Grand Tool Auto: Houston™","grand-tool-auto-houston"],["HighwayHaul™","highwayhaul"],["Legend of the Master Wrench™","legend-of-the-master-wrench"],["Mall Tycoon™","mall-tycoon"],["Puff Puff Pass™","puff-puff-pass-the-rotation-game"],["Red Wrench Redemption™","red-wrench-redemption"],["The Torque Ring™","the-torque-ring"],["The Wrencher™","the-wrencher"],["Tool Chest Domination™","tool-chest-domination"],["Tool Kombat™","tool-kombat"],["Tool Snap™","tool-snap-tool-hunter-camera-game"],["Tool Warriors™","tool-warriors-dynasty-of-the-shop"],["ToolBox Tycoon™","toolbox-tycoon"],["Toolcraft™","toolcraft"],["ToolCraft Evolve™","toolcraft-evolve-starcraft-tool-edition"],["Toolémon™","toolemon-tool-edition"],["Tooltris™","tooltris"],["TorqueMerge™","torquemerge"],["TowSnake™","towsnake"]]],
+ ["Kids & Learning",[
+  ["Kids Learning Adventure™","kids-learning-adventure"],["Kids Tool Learning™","kids-tool-learning-app"],["Reading Adventure Game™","reading-adventure-game"],["Robot Lab™","robot-lab-build-race-bridge"],["Scary Maze (Kids)™","scary-maze-tool-edition-kids"],["Tool Kids Arcade™","tool-kids-arcade-top-5-tool-editions"],["ToolMaster Academy™","toolmaster-academy"]]],
+ ["Video & Social",[
+  ["BlooperTube™","bloopertube"],["CrewChat™","crewchat"],["DahleTube™","dahletube"],["Neighborhood Video Marketplace™","neighborhood-video-marketplace-houston"],["ShopGram™","shopgram"],["TorqueTunes™","torquetunes"],["WrenchReels™","wrenchreels"]]],
+ ["Everyday Tools",[
+  ["FindMyThing™","family-locator-stickers"],["NearYou™","nearyou-2"],["The Sims — Today's Era","the-sims-today-s-era"],["Three Apps in One™","three-apps-in-one"],["WrenchWord Daily™","wrenchword-daily"]]]
+];
+(function(){
+  var box=$("famGroups"); if(!box)return;
+  FAMILY.forEach(function(g){
+    var wrap=document.createElement("div"); wrap.className="fam-group";
+    var h=document.createElement("h3"); h.textContent=g[0]; wrap.appendChild(h);
+    var grid=document.createElement("div"); grid.className="fam-grid";
+    g[1].forEach(function(a){
+      var link=document.createElement("a"); link.className="fam-link";
+      link.href="../"+a[1]+"/"; link.textContent=a[0];
+      grid.appendChild(link);
+    });
+    wrap.appendChild(grid); box.appendChild(wrap);
+  });
+})();
+
+renderGame(); updateOrb();
+</script>
+
+<!-- Owner stats — hidden panel, owner only -->
+<style>
+#ownerPanel{position:fixed;inset:0;z-index:200;background:rgba(10,9,24,.62);display:none;align-items:center;justify-content:center;padding:18px}
+#ownerPanel.open{display:flex}
+.owner-card{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:22px;width:100%;max-width:380px;box-shadow:var(--shadow);max-height:calc(100vh - 36px);overflow:auto}
+.owner-card h2{font-size:22px;letter-spacing:-.02em;margin:0}
+.owner-card .owner-app{font-size:13px;color:var(--muted);margin:4px 0 6px;line-height:1.5}
+.owner-row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.owner-row span{color:var(--muted)}
+.owner-row b{text-align:right;font-variant-numeric:tabular-nums}
+.owner-actions{display:flex;gap:8px;margin-top:16px}
+.owner-actions button{flex:1;border-radius:999px;padding:11px 14px;font-weight:800;cursor:pointer;min-height:44px}
+#ownerReset{border:1.5px solid var(--line);background:var(--surface2);color:var(--ink)}
+#ownerClose{border:0;background:var(--panel);color:#fff}
+</style>
+<div id="ownerPanel" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Owner stats">
+  <div class="owner-card">
+    <h2>Owner Stats</h2>
+    <p class="owner-app" id="ownerAppName">A.E. — Artificial Emotions Life Simulator</p>
+    <div class="owner-row"><span>Total visits</span><b id="osVisits">0</b></div>
+    <div class="owner-row"><span>Total clicks / taps</span><b id="osClicks">0</b></div>
+    <div class="owner-row"><span>Total time used</span><b id="osTime">0s</b></div>
+    <div class="owner-row"><span>Average session</span><b id="osAvg">0s</b></div>
+    <div class="owner-row"><span>Sessions today</span><b id="osToday">0</b></div>
+    <div class="owner-row" style="border-bottom:0"><span>Last visit</span><b id="osLast">—</b></div>
+    <div class="owner-actions">
+      <button id="ownerReset" type="button">Reset counters</button>
+      <button id="ownerClose" type="button">Close</button>
+    </div>
+  </div>
+</div>
+<script>
+/* ===== Private owner traffic counter — this app only, stored on this device =====
+   Counts visits, clicks/taps, and active time in localStorage only.
+   No server calls, nothing is sent anywhere.
+   Open the panel with #owner-stats in the URL or by triple-tapping the title. */
+(function(){
+  var KEY="a-e-artificial-emotions-life-simulator-2-owner-stats-v1";
+  var OLD_KEY="ae-owner-stats-v1";
+  var panel=document.getElementById("ownerPanel");
+  function el(id){return document.getElementById(id)}
+  function dayStr(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function blank(){return {visits:0,clicks:0,totalMs:0,day:dayStr(new Date()),today:0,lastVisit:0}}
+  function valid(s){return s&&typeof s==="object"&&typeof s.visits==="number"}
+  function load(){
+    try{
+      var s=JSON.parse(localStorage.getItem(KEY));
+      if(valid(s)){try{localStorage.removeItem(OLD_KEY)}catch(e){}return s}
+    }catch(e){}
+    /* Migrate the older counter stored under the previous key, then remove it */
+    try{
+      var old=JSON.parse(localStorage.getItem(OLD_KEY));
+      localStorage.removeItem(OLD_KEY);
+      if(valid(old)){try{localStorage.setItem(KEY,JSON.stringify(old))}catch(e){}return old}
+    }catch(e){}
+    return blank();
+  }
+  var st=load();
+  var prevVisit=st.lastVisit||0;
+  st.visits+=1;
+  if(st.day!==dayStr(new Date())){st.day=dayStr(new Date());st.today=0}
+  st.today+=1;
+  st.lastVisit=Date.now();
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+  save();
+
+  /* Active-time tracking: a 1-second timer that accrues only while the page is visible */
+  var ticks=0;
+  setInterval(function(){
+    if(document.visibilityState==="visible"&&!document.hidden)st.totalMs+=1000;
+    if(++ticks>=5){ticks=0;save()}
+    if(panel.classList.contains("open"))render();
+  },1000);
+  document.addEventListener("visibilitychange",function(){save()});
+  window.addEventListener("pagehide",save);
+  window.addEventListener("beforeunload",save);
+
+  /* Clicks / taps — corrected family spec.
+     The capture-phase pointerdown listener counts EVERY tap with NO timestamp
+     guard, excluding taps inside the owner panel itself. The separate click
+     fallback counts a click only when no pointerdown occurred in the preceding
+     700ms, using its own separate last-pointerdown timestamp. */
+  var lastPointerDownAt=0;
+  document.addEventListener("pointerdown",function(e){
+    lastPointerDownAt=Date.now();
+    if(panel.contains(e.target))return;
+    st.clicks+=1;
+    save();
+  },true);
+  document.addEventListener("click",function(e){
+    if(panel.contains(e.target))return;
+    if(Date.now()-lastPointerDownAt<700)return;
+    st.clicks+=1;
+    save();
+  },true);
+
+  function fmt(ms){
+    var s=Math.floor(ms/1000), h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60;
+    if(h>0)return h+"h "+m+"m "+ss+"s";
+    if(m>0)return m+"m "+ss+"s";
+    return ss+"s";
+  }
+  function render(){
+    el("osVisits").textContent=st.visits;
+    el("osClicks").textContent=st.clicks;
+    el("osTime").textContent=fmt(st.totalMs);
+    el("osAvg").textContent=st.visits>0?fmt(st.totalMs/st.visits):"0s";
+    el("osToday").textContent=(st.day===dayStr(new Date()))?st.today:0;
+    var lv=prevVisit||st.lastVisit;
+    el("osLast").textContent=lv?new Date(lv).toLocaleString():"—";
+  }
+  function openPanel(){render();panel.classList.add("open");panel.setAttribute("aria-hidden","false")}
+  function closePanel(){panel.classList.remove("open");panel.setAttribute("aria-hidden","true");save()}
+  el("ownerClose").addEventListener("click",closePanel);
+  panel.addEventListener("click",function(e){if(e.target===panel)closePanel()});
+  el("ownerReset").addEventListener("click",function(){
+    st=blank();
+    prevVisit=0;
+    save(); render();
+  });
+
+  if(window.location.hash==="#owner-stats")openPanel();
+  window.addEventListener("hashchange",function(){if(window.location.hash==="#owner-stats")openPanel()});
+
+  /* Triple-tap the app title to open */
+  var title=document.querySelector(".hero h1");
+  if(title){
+    var taps=[];
+    title.addEventListener("click",function(){
+      var now=Date.now();
+      taps=taps.filter(function(t){return now-t<800});
+      taps.push(now);
+      if(taps.length>=3){taps=[];openPanel()}
+    });
+  }
+})();
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
+</script>
+<!-- BEGIN Dahle App Family cross-promo strip — app-broadcast-2026-12-18 -->
+<section id="dahle-app-family" style="margin:32px auto;max-width:880px;padding:20px 18px;border:2px solid #f5b301;border-radius:14px;background:#141414;color:#f2f2f2;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;text-align:center;">
+  <h2 style="margin:0 0 4px;font-size:1.35rem;letter-spacing:.02em;">More from Dahle App Family&#8482;</h2>
+  <p style="margin:0 0 16px;color:#c9c9c9;font-size:.95rem;">Free apps &amp; games from Dahle Contracting&#8482; — Houston, Texas</p>
+  <a href="https://apps.microsoft.com/detail/9PGX5H9SGHDL" target="_blank" rel="noopener" style="display:block;margin:0 auto 14px;max-width:560px;padding:14px 16px;border-radius:10px;background:#f5b301;color:#141414;text-decoration:none;">
+    <strong style="font-size:1.1rem;">&#11088; Dahle Main Hub&#8482;</strong><br>
+    <span style="font-size:.92rem;">The front door to the whole Dahle App Family&#8482; — every Dahle app in one place. Get it free on the Microsoft Store.</span>
+  </a>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+    <a href="https://apps.microsoft.com/detail/9P8WSGBTH4LF" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>Dirt King&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">Dig. Load. Haul. Get paid. The excavator job game — run the quarry, work contracts, build your fleet.</span>
+    </a>
+    <a href="https://apps.microsoft.com/detail/9N8Q0PSFLXWR" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>Kids Learning Adventure&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">34 learning games, 170 levels for ages 3–7. No ads, no purchases, no accounts.</span>
+    </a>
+    <a href="https://apps.microsoft.com/detail/9N6R911PLJB3" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>WrenchReels&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">Real wrench work, one reel at a time — 1,000+ mechanic &amp; handyman reels from Dahle Mechanics&#8482;, Houston.</span>
+    </a>
+    <a href="https://apps.microsoft.com/detail/9N430G1V1H72" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>ToolMaster Academy&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">Bite-size mechanic &amp; handyman quiz lessons — earn XP, keep your streak, climb the league.</span>
+    </a>
+  </div>
+  <p style="margin:14px 0 0;font-size:.85rem;color:#c9c9c9;">Tools &amp; gear we use (Amazon — affiliate link, we may earn a commission): <a href="https://www.amazon.com/?tag=dahlemechanic-20" target="_blank" rel="noopener" style="color:#f5b301;">amazon.com/?tag=dahlemechanic-20</a></p>
+</section>
+<!-- END Dahle App Family cross-promo strip -->
+
+</body>
+</html>

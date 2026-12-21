@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoboTrade™ — Robot Trading Marketplace</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+body{margin:0;font-family:Georgia,'Times New Roman',serif;background:#f7f5ef;color:#222}
+a{color:#1f4e79}header{background:#fff;border-bottom:2px solid #1f4e79;padding:12px 16px}
+h1{margin:0;font-size:26px;color:#1f4e79}header p{margin:2px 0 0;font-size:14px}
+#postbtn{display:inline-block;margin-top:10px;background:#e85d0c;color:#fff;font-family:system-ui,Arial,sans-serif;font-weight:bold;padding:12px 22px;border-radius:6px;text-decoration:none;font-size:17px}
+main{max-width:900px;margin:0 auto;padding:12px 16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;font-family:system-ui,Arial,sans-serif}
+.bar input,.bar select{padding:9px;font-size:15px;border:1px solid #999;border-radius:4px}
+.bar input{flex:1;min-width:200px}
+.cats{font-size:15px;line-height:1.9}
+.ad{background:#fff;border:1px solid #ccc;padding:10px 12px;margin:8px 0}
+.ad h3{margin:0 0 2px;font-size:18px}.ad h3 a{text-decoration:none}
+.meta{font-size:13px;color:#555;font-family:system-ui,Arial,sans-serif}
+.price{font-weight:bold;color:#256d1b}
+button{font-family:system-ui,Arial,sans-serif;background:#1f4e79;color:#fff;border:0;border-radius:5px;padding:7px 13px;cursor:pointer;font-size:14px}
+button.alt{background:#777}
+form{background:#fff;border:1px solid #ccc;padding:14px;margin:12px 0}
+form label{display:block;margin:9px 0 3px;font-family:system-ui,Arial,sans-serif;font-size:14px}
+form input,form select,form textarea{width:100%;padding:8px;font-size:15px;border:1px solid #999;border-radius:4px}
+.hidden{display:none}
+footer{max-width:900px;margin:0 auto;padding:14px 16px;font-size:13px;color:#555;border-top:1px solid #ccc}
+.notice{background:#fff8d6;border:1px solid #d8c95c;padding:9px 12px;font-size:14px}
+</style></head><body>
+<header>
+<h1>RoboTrade™</h1>
+<p>robot classifieds — buy, sell &amp; trade robots of all types · Houston, TX</p>
+<a id="postbtn" href="#post">+ post an ad — list your robot</a>
+</header>
+<main>
+<p class="notice">Demo edition: the ads below are sample listings that ship with the app, and any ad you post is saved only on this device. No real payments are processed in the app — deals are arranged between people, the classifieds way.</p>
+<div class="bar">
+<input id="q" type="search" placeholder="search ads — try 'vacuum', 'welder', 'tractor'…">
+<select id="cond"><option value="">any condition</option><option>New</option><option>Used</option><option>For Parts</option></select>
+<button id="watchbtn" class="alt">★ my watchlist (<span id="watchcount">0</span>)</button>
+</div>
+<p class="cats" id="cats"></p>
+<h2 id="feedhead">newest ads first</h2>
+<div id="feed"></div>
+
+<form id="post" class="hidden">
+<h2>Post an ad — list your robot</h2>
+<label>Robot type / category</label>
+<select id="f_cat"></select>
+<label>Robot name / title</label>
+<input id="f_name" required placeholder="e.g. RoboMow Yard Bot, runs great">
+<label>City</label>
+<input id="f_city" value="Houston, TX">
+<label>Condition</label>
+<select id="f_cond"><option>New</option><option selected>Used</option><option>For Parts</option></select>
+<label>Asking price ($) — or leave blank and put a trade below</label>
+<input id="f_price" type="number" min="0" placeholder="e.g. 450">
+<label>Or trade for</label>
+<input id="f_trade" placeholder="e.g. trade for a delivery bot or best offer">
+<label>Description</label>
+<textarea id="f_desc" rows="4" placeholder="What it does, what works, what doesn't, battery, accessories…"></textarea>
+<p><button type="submit">Post my ad</button></p>
+</form>
+
+<div id="detail" class="hidden"></div>
+<div id="tradebox" class="hidden"></div>
+</main>
+<footer>
+RoboTrade™ by Dahle Contracting · <a href="privacy.html">Privacy</a> · Website: <a href="https://tinyurl.com/dahle-mechanics">tinyurl.com/dahle-mechanics</a> · Call/text 346-546-5070 · <a href="https://www.amazon.com/?tag=dahlemechanic-20">Tools &amp; gear I use (Amazon — affiliate link, I may earn a commission)</a>
+</footer>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+const CATS=["Industrial","Home & Helper","Trades & Work","Farm","Delivery","Security","Medical Assist","Toy & Collectible","Education","Companion"];
+const SEED=[
+{n:"Factory Arm 'Big Bertha' — 6-axis welding arm",c:"Industrial",city:"Houston, TX",cond:"Used",price:12500,t:"",d:"Retired from a fab line, still tight and true. Controller and teach pendant included. You haul.",days:0},
+{n:"RoboMop Floor Bot — scrubs warehouses overnight",c:"Industrial",city:"Pasadena, TX",cond:"Used",price:3200,t:"",d:"Commercial floor scrubber bot, new brushes, battery holds a full shift.",days:0},
+{n:"SuckMaster 3000 robot vacuum — maps the whole house",c:"Home & Helper",city:"Houston, TX",cond:"Used",price:180,t:"",d:"Runs daily, new filter and brushes, dock included. Dog approved.",days:1},
+{n:"ChefArm Kitchen Helper — stirs, flips, times",c:"Home & Helper",city:"Spring, TX",cond:"New",price:899,t:"",d:"Countertop kitchen arm, in the box, never set up. Got two as gifts.",days:1},
+{n:"PipeCrawler Inspection Bot — sees inside 4in+ pipe",c:"Trades & Work",city:"Houston, TX",cond:"Used",price:2750,t:"",d:"Camera crawler with 100ft tether and monitor. Plumbers: this pays for itself in a month.",days:2},
+{n:"StudFinder Pro Layout Bot — marks walls by itself",c:"Trades & Work",city:"Katy, TX",cond:"Used",price:640,t:"or trade for a laser level setup",d:"Rolls the floor plan and marks studs and plates. Case and charger included.",days:2},
+{n:"AgroRow Crop Scout — checks rows and spots trouble",c:"Farm",city:"Rosenberg, TX",cond:"Used",price:5400,t:"",d:"Solar-assist field bot, camera mast, good tires. Ran 40 acres last season.",days:3},
+{n:"BarnHand Feeder Bot — feeds on schedule, rain or shine",c:"Farm",city:"Conroe, TX",cond:"For Parts",price:700,t:"",d:"Feeder bot, drive motor tired. Good frame, hopper, and controls for parts or a project.",days:3},
+{n:"DashCart Delivery Bot — sidewalk legal, locking cargo box",c:"Delivery",city:"Houston, TX",cond:"Used",price:4100,t:"",d:"Ran a campus route two years. New batteries last spring, spare wheel set.",days:4},
+{n:"PorchRunner Mini — carries groceries from the car",c:"Delivery",city:"Humble, TX",cond:"Used",price:350,t:"or trade for a robot vacuum",d:"Little follow-me hauler, 40 lb capacity, great for unloading the truck.",days:4},
+{n:"YardWatch Patrol Bot — cameras, lights, loud opinion",c:"Security",city:"Houston, TX",cond:"Used",price:1980,t:"",d:"Patrols a lot or yard on a loop, night vision, records to its own drive.",days:5},
+{n:"DoorSentinel — greets, checks badges, logs visitors",c:"Security",city:"Dallas, TX",cond:"New",price:2600,t:"",d:"Lobby bot, still crated. Office closed before it ever got unboxed.",days:5},
+{n:"LiftBuddy Transfer Assist — helps folks stand safely",c:"Medical Assist",city:"Houston, TX",cond:"Used",price:3300,t:"",d:"Gentle lift-assist unit, serviced last year, manual and sling kit included.",days:6},
+{n:"TinTank Battle Bot — 15 lb class, spinner weapon",c:"Toy & Collectible",city:"Austin, TX",cond:"Used",price:520,t:"or trade for a beetleweight kit",d:"Fought three events, scars to prove it. Radio and batteries included.",days:6},
+{n:"1987 RoboBuddy Original — mint in box, collector piece",c:"Toy & Collectible",city:"Houston, TX",cond:"Used",price:1150,t:"",d:"The one from the commercials. Box, manual, and remote. Display shelf ready.",days:7},
+{n:"CodeCritter Classroom Set — 12 learning bots + lessons",c:"Education",city:"San Antonio, TX",cond:"Used",price:780,t:"",d:"Full class set, all charge, curriculum binder included. School upgraded, these gotta go.",days:7},
+{n:"PalParrot Companion Bot — talks, sings, tells terrible jokes",c:"Companion",city:"Houston, TX",cond:"Used",price:240,t:"",d:"Chatty desktop companion, great for grandma's kitchen counter. Fully working.",days:8},
+{n:"NannaCam Companion — video calls and reminders on wheels",c:"Companion",city:"Sugar Land, TX",cond:"New",price:610,t:"",d:"Telepresence companion, unopened. Bought for dad, he picked a tablet instead.",days:8}
+];
+let mine=[];try{mine=JSON.parse(localStorage.getItem('robotrade-myads')||'[]')}catch(e){}
+let watch=new Set(JSON.parse(localStorage.getItem('robotrade-watch')||'[]'));
+let cat='',showWatch=false;
+const ads=()=>[...mine.map(a=>({...a,mine:true})),...SEED];
+function saveWatch(){localStorage.setItem('robotrade-watch',JSON.stringify([...watch]));document.getElementById('watchcount').textContent=watch.size}
+function key(a){return a.n}
+function render(){
+ const q=document.getElementById('q').value.toLowerCase(),cond=document.getElementById('cond').value;
+ let list=ads().filter(a=>(!cat||a.c===cat)&&(!cond||a.cond===cond)&&(!q||(a.n+' '+a.d+' '+a.c+' '+a.city).toLowerCase().includes(q)));
+ if(showWatch)list=list.filter(a=>watch.has(key(a)));
+ document.getElementById('feedhead').textContent=showWatch?'my watchlist':(cat?cat+' ads':'newest ads first');
+ document.getElementById('feed').innerHTML=list.length?list.map((a,i)=>`<div class="ad"><h3><a href="#" data-i="${ads().indexOf(a)}">${a.n}</a></h3>
+ <div class="meta">${a.city} · ${a.c} · ${a.cond}${a.mine?' · YOUR AD':''} · posted ${a.days===0?'today':a.days+'d ago'}</div>
+ <div>${a.price?`<span class="price">$${a.price.toLocaleString()}</span>`:'<span class="price">make offer</span>'}${a.t?` · or ${a.t}`:''}</div>
+ <p style="margin:4px 0">${a.d}</p>
+ <button data-w="${ads().indexOf(a)}">${watch.has(key(a))?'★ watching':'☆ watch'}</button>
+ <button data-t="${ads().indexOf(a)}" class="alt">propose a trade</button></div>`).join(''):'<p>No ads match. Try another search — or post the first one.</p>';
+ document.querySelectorAll('[data-i]').forEach(el=>el.onclick=e=>{e.preventDefault();detail(+el.dataset.i)});
+ document.querySelectorAll('[data-w]').forEach(el=>el.onclick=()=>{const a=ads()[+el.dataset.w];watch.has(key(a))?watch.delete(key(a)):watch.add(key(a));saveWatch();render()});
+ document.querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>trade(+el.dataset.t));
+}
+function detail(i){const a=ads()[i];const d=document.getElementById('detail');d.classList.remove('hidden');
+ d.innerHTML=`<div class="ad"><h3>${a.n}</h3><div class="meta">${a.city} · ${a.c} · ${a.cond} · posted ${a.days===0?'today':a.days+'d ago'}</div>
+ <p>${a.price?`<span class="price">$${a.price.toLocaleString()}</span>`:'make offer'}${a.t?` · or ${a.t}`:''}</p><p>${a.d}</p>
+ <p class="meta">Sample/on-device listing — no payment is taken in this app. Arrange the deal directly, meet in a public place, and check the robot out in person, classifieds style.</p>
+ <button onclick="document.getElementById('detail').classList.add('hidden')">close</button></div>`;d.scrollIntoView()}
+function trade(i){const a=ads()[i];const others=ads();const t=document.getElementById('tradebox');t.classList.remove('hidden');
+ t.innerHTML=`<form id="tform"><h2>Propose a trade for: ${a.n}</h2>
+ <label>Offer one of these robots of yours</label><select id="t_mine">${others.map(o=>`<option>${o.n}</option>`).join('')}</select>
+ <label>Plus cash on top ($, optional)</label><input id="t_cash" type="number" min="0" value="0">
+ <label>Note to the seller</label><textarea id="t_note" rows="3" placeholder="Pickup plan, questions, timing…"></textarea>
+ <p><button type="submit">Save trade offer on this device</button></p><p class="meta" id="tmsg"></p></form>`;
+ document.getElementById('tform').onsubmit=e=>{e.preventDefault();const offers=JSON.parse(localStorage.getItem('robotrade-offers')||'[]');
+  offers.push({for:a.n,offer:document.getElementById('t_mine').value,cash:+document.getElementById('t_cash').value,note:document.getElementById('t_note').value,when:Date.now()});
+  localStorage.setItem('robotrade-offers',JSON.stringify(offers));
+  document.getElementById('tmsg').textContent='Offer saved on this device. In this demo edition nothing is sent — real offers get arranged in person or by phone, classifieds style.'};
+ t.scrollIntoView()}
+const catsEl=document.getElementById('cats');
+catsEl.innerHTML='<a href="#" data-c="">all robots</a> · '+CATS.map(c=>`<a href="#" data-c="${c}">${c}</a>`).join(' · ');
+catsEl.querySelectorAll('[data-c]').forEach(el=>el.onclick=e=>{e.preventDefault();cat=el.dataset.c;showWatch=false;render()});
+document.getElementById('q').oninput=render;document.getElementById('cond').onchange=render;
+document.getElementById('watchbtn').onclick=()=>{showWatch=!showWatch;render()};
+document.getElementById('postbtn').onclick=e=>{e.preventDefault();document.getElementById('post').classList.remove('hidden');document.getElementById('post').scrollIntoView()};
+const fc=document.getElementById('f_cat');fc.innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+document.getElementById('post').onsubmit=e=>{e.preventDefault();
+ const a={n:document.getElementById('f_name').value,c:fc.value,city:document.getElementById('f_city').value||'Houston, TX',cond:document.getElementById('f_cond').value,price:+document.getElementById('f_price').value||0,t:document.getElementById('f_trade').value,d:document.getElementById('f_desc').value,days:0};
+ mine.unshift(a);localStorage.setItem('robotrade-myads',JSON.stringify(mine));cat='';showWatch=false;render();window.scrollTo(0,0);alert('Your ad is posted — on this device, in this demo edition.')};
+saveWatch();render();
+</script></body></html>

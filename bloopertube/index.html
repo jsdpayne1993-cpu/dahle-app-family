@@ -1,0 +1,1379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Funny Bloopers — 25-Second Fail Clips | BlooperTube</title>
+<meta name="description" content="BlooperTube is the home of funny bloopers in 25 seconds or less: mechanic bloopers, workplace fails, animal bloopers, sports fails, kitchen chaos and dad fails. Watch, laugh, share — no filler, all punchline." />
+<meta name="robots" content="index, follow" />
+<!-- Open Graph (homepage defaults — updated by the router on every clip & category page) -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="BlooperTube" />
+<meta property="og:title" id="og-title" content="Funny Bloopers — 25-Second Fail Clips | BlooperTube" />
+<meta property="og:description" id="og-description" content="Funny bloopers in 25 seconds or less. Mechanic bloopers, workplace fails, animal bloopers, sports fails and more." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" id="tw-title" content="Funny Bloopers — 25-Second Fail Clips | BlooperTube" />
+<meta name="twitter:description" id="tw-description" content="Funny bloopers in 25 seconds or less. Watch, laugh, share." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<script type="application/ld+json" id="ld-site">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "BlooperTube",
+  "description": "Funny bloopers and 25-second fail clips: mechanic bloopers, workplace fails, animal bloopers, sports fails, kitchen chaos, dad fails, wedding whoops and prank reversals.",
+  "potentialAction": { "@type": "SearchAction", "target": "#/search/{query}", "query-input": "required name=query" }
+}
+</script>
+<script type="application/ld+json" id="ld-page"></script>
+<style>
+  /* ===== YouTube-style chrome, BlooperTube content ===== */
+  :root{
+    --bg:#0f0f0f; --bg-soft:#181818; --surface:#212121; --chip:#272727; --chip-hover:#3d3d3d;
+    --ink:#f1f1f1; --muted:#aaa; --faint:#717171; --line:#303030;
+    --red:#ff0000; --red-dark:#c00; --good:#2ba640; --amber:#ffb400;
+    --shadow:0 8px 24px rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#fff; --bg-soft:#f9f9f9; --surface:#f2f2f2; --chip:#f2f2f2; --chip-hover:#e5e5e5;
+      --ink:#0f0f0f; --muted:#606060; --faint:#909090; --line:#e5e5e5;
+      --shadow:0 8px 24px rgba(0,0,0,.12);
+      color-scheme:light;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Roboto,Arial,system-ui,sans-serif;line-height:1.45;font-size:15px}
+  h1,h2,h3{margin:0;line-height:1.25;font-weight:700}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit}
+  button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.25rem}
+  svg.ic{width:24px;height:24px;flex:none;display:block}
+  .hidden{display:none!important}
+
+  /* ===== Top bar (YouTube masthead) ===== */
+  header.top{position:sticky;top:0;z-index:80;background:var(--bg);height:56px;display:flex;align-items:center;gap:16px;padding:0 16px}
+  .iconbtn{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+  .iconbtn:hover{background:var(--chip)}
+  .logo{display:flex;align-items:center;gap:5px;font-weight:900;font-size:1.28rem;letter-spacing:-.04em;flex:none;color:var(--ink)}
+  .logo .playmark{background:var(--red);border-radius:6px;width:30px;height:21px;display:grid;place-items:center;flex:none}
+  .logo .playmark i{width:0;height:0;border-left:9px solid #fff;border-top:5.5px solid transparent;border-bottom:5.5px solid transparent;margin-left:2px}
+  .logo sup{font-size:.55rem;font-weight:500;color:var(--muted);letter-spacing:.02em;margin-left:2px}
+  .search{flex:1;display:flex;justify-content:center;min-width:0}
+  .search .box{display:flex;flex:1;max-width:640px;min-width:0}
+  .search input{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-right:0;border-radius:999px 0 0 999px;background:var(--bg);color:var(--ink);padding:0 16px;font-size:1rem;outline:none}
+  .search input:focus{border-color:#1c62b9}
+  .search button{width:64px;height:40px;flex:none;border:1px solid var(--line);border-radius:0 999px 999px 0;background:var(--chip);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+  .search button:hover{background:var(--chip-hover)}
+  .topright{display:flex;align-items:center;gap:10px;flex:none}
+  .createbtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--chip);color:var(--ink);font-weight:500;font-size:.9rem;cursor:pointer}
+  .createbtn:hover{background:var(--chip-hover)}
+  .me{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.9rem;flex:none}
+
+  /* ===== Layout + sidebar ===== */
+  .layout{display:flex;align-items:flex-start}
+  aside.side{width:240px;flex:none;position:sticky;top:56px;height:calc(100dvh - 56px);overflow-y:auto;padding:12px 12px 24px;scrollbar-width:thin}
+  aside.side nav{display:grid;gap:2px}
+  .sitem{display:flex;align-items:center;gap:24px;padding:0 12px;height:40px;border-radius:10px;font-size:.93rem;color:var(--ink)}
+  .sitem:hover{background:var(--chip)}
+  .sitem.on{background:var(--chip);font-weight:500}
+  .sitem .cnt{margin-left:auto;color:var(--faint);font-size:.8rem}
+  .shead{padding:14px 12px 4px;font-weight:500;font-size:1rem;border-top:1px solid var(--line);margin-top:12px}
+  .shead:first-child{border-top:0;margin-top:0;padding-top:2px}
+  .sdot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;flex:none;color:#fff}
+  body.side-mini aside.side{width:76px;padding:12px 6px}
+  body.side-mini .sitem{flex-direction:column;gap:5px;height:60px;justify-content:center;font-size:.62rem;padding:0 2px;text-align:center}
+  body.side-mini .sitem .cnt,body.side-mini .shead,body.side-mini .catitem{display:none}
+  main{flex:1;min-width:0;padding:0 24px 72px}
+  .scrim{display:none}
+
+  /* ===== Filter chips ===== */
+  .chips{position:sticky;top:56px;z-index:60;background:var(--bg);display:flex;gap:12px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;border:0;background:var(--chip);color:var(--ink);border-radius:8px;padding:7px 12px;font-size:.88rem;font-weight:500;cursor:pointer;min-height:32px;display:inline-flex;align-items:center}
+  .chip:hover{background:var(--chip-hover)}
+  .chip.on{background:var(--ink);color:var(--bg)}
+
+  /* ===== Video grid (YouTube cards) ===== */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:16px;row-gap:40px;margin-top:8px}
+  .vcard{display:block;min-width:0}
+  .vthumb{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+  .vthumb svg{width:100%;height:100%;display:block;transition:transform .25s}
+  .vcard:hover .vthumb svg{transform:scale(1.03)}
+  .dur{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.85);color:#fff;font-weight:500;font-size:.75rem;padding:2px 5px;border-radius:5px;letter-spacing:.02em}
+  .vrow{display:flex;gap:12px;margin-top:12px}
+  .avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:1.05rem;flex:none;color:#fff}
+  .vtexts{min-width:0}
+  .vtexts h3{font-size:1rem;font-weight:500;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .vchan,.vstats{display:block;color:var(--muted);font-size:.86rem;line-height:1.45}
+  .vchan{margin-top:4px}
+  .vchan:hover{color:var(--ink)}
+
+  .sec-head{display:flex;align-items:center;gap:10px;margin:36px 0 14px}
+  .sec-head h2{font-size:1.25rem;font-weight:700}
+  .sec-head .more{margin-left:auto;color:var(--muted);font-weight:500;font-size:.9rem}
+  .sec-head .reelmark{background:var(--red);color:#fff;border-radius:6px;padding:2px 8px;font-size:.8rem;font-weight:700}
+
+  /* ===== Reels shelf (Shorts-style) ===== */
+  .shelf{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin}
+  .rcard{flex:none;width:200px;display:block}
+  .rthumb{position:relative;display:block;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#000}
+  .rthumb svg{width:100%;height:100%;display:block}
+  .rcard h3{font-size:.93rem;font-weight:500;line-height:1.35;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .rcard .vstats{margin-top:2px}
+
+  /* ===== Category cards ===== */
+  .catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .catcard{background:var(--bg-soft);border-radius:12px;padding:16px;display:block}
+  .catcard:hover{background:var(--surface)}
+  .catcard h3{font-size:1.05rem;margin:8px 0 4px}
+  .catcard p{color:var(--muted);margin:0;font-size:.9rem}
+  .catcard .n{color:var(--red);font-weight:700;font-size:.8rem}
+  .about-block{margin-top:44px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);max-width:82ch;font-size:.93rem}
+  .about-block b{color:var(--ink)}
+
+  /* ===== Watch page ===== */
+  .watch-layout{display:grid;grid-template-columns:minmax(0,1fr) 402px;gap:24px;margin-top:16px;align-items:start}
+  @media(max-width:1100px){.watch-layout{grid-template-columns:1fr}}
+  .player{background:#000;border-radius:12px;overflow:hidden}
+  .stage{position:relative;aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:20px}
+  .stage .scene{font-size:clamp(1.25rem,3.4vw,2.1rem);font-weight:700;max-width:24ch;color:#fff}
+  .stage .sub{color:#ffd98a;font-weight:500;margin-top:8px}
+  .bigplay{width:68px;height:48px;border-radius:12px;border:0;background:var(--red);cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+  .bigplay i{width:0;height:0;border-left:16px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:3px}
+  .progress{height:4px;background:rgba(255,255,255,.25)}
+  .progress i{display:block;height:100%;width:0;background:var(--red)}
+  .pcontrols{display:flex;gap:12px;align-items:center;padding:10px 14px;background:#000;color:#fff;flex-wrap:wrap}
+  .pcontrols .t{font-variant-numeric:tabular-nums;font-weight:500;font-size:.9rem}
+  .pcontrols .punchline{color:#ffd98a;font-weight:500}
+  .watch-title{font-size:1.3rem;font-weight:700;margin-top:14px;line-height:1.35}
+  .chanrow{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+  .chanrow .avatar{width:40px;height:40px;font-size:1.2rem}
+  .channame{font-weight:500;line-height:1.3}
+  .chansub{color:var(--muted);font-size:.78rem}
+  .subbtn{margin-left:8px;height:36px;padding:0 16px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:500;cursor:pointer}
+  .subbtn.subbed{background:var(--chip);color:var(--ink)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+  .pill{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--chip);color:var(--ink);font-weight:500;font-size:.9rem;cursor:pointer}
+  .pill:hover{background:var(--chip-hover)}
+  .pill svg.ic{width:20px;height:20px}
+  .pill.liked{background:#3ea6ff33;color:#3ea6ff}
+  .pill.saved{background:#2ba64033;color:#2ba640}
+  .save-wrap{position:relative;min-width:0}
+  .shelf .save-wrap{flex:none}
+  .savebtn{position:absolute;top:8px;right:8px;z-index:3;border:0;border-radius:999px;background:rgba(0,0,0,.75);color:#fff;font-size:.78rem;font-weight:600;padding:7px 11px;cursor:pointer;min-height:32px;display:inline-flex;align-items:center;gap:5px}
+  .savebtn:hover{background:rgba(0,0,0,.92)}
+  .savebtn.saved{background:var(--red)}
+  .railbtn.saved .bubble{background:#2ba640}
+  .descbox{background:var(--bg-soft);border-radius:12px;padding:12px 14px;margin-top:16px;font-size:.93rem}
+  .descbox .dmeta{font-weight:500;margin-bottom:6px}
+  .descbox p{margin:0;color:var(--ink)}
+  .tagrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .tagrow a{color:#3ea6ff;font-weight:500;font-size:.88rem;padding:4px 2px;min-height:32px;display:inline-flex;align-items:center}
+  .upnext h2{font-size:1.05rem;margin-bottom:12px}
+  .unrow{display:flex;gap:8px;margin-bottom:12px;min-width:0}
+  .unrow .uthumb{position:relative;flex:none;width:168px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000}
+  .unrow .uthumb svg{width:100%;height:100%;display:block}
+  .unrow h3{font-size:.9rem;font-weight:500;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .unrow .vchan,.unrow .vstats{font-size:.78rem}
+
+  /* ===== Channel / category header ===== */
+  .chanhead{display:flex;gap:20px;align-items:center;padding:24px 0 8px;flex-wrap:wrap}
+  .chanhead .avatar{width:88px;height:88px;font-size:2.6rem}
+  .chanhead h1{font-size:1.7rem}
+  .chanhead .handle{color:var(--muted);font-size:.9rem;margin-top:2px}
+  .chanhead .blurb{color:var(--muted);max-width:70ch;margin-top:8px;font-size:.93rem}
+
+  /* ===== Reels (full-screen vertical feed) ===== */
+  body.reels-on header.top,body.reels-on aside.side,body.reels-on footer,body.reels-on .tabbar{display:none!important}
+  body.reels-on main{padding:0}
+  body.reels-on{background:#000}
+  .reels-wrap{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;background:#000}
+  .reels-wrap::-webkit-scrollbar{display:none}
+  .reel{height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;justify-content:center;position:relative}
+  .reel-inner{position:relative;height:100dvh;aspect-ratio:9/16;max-width:100vw;overflow:hidden;background:#000}
+  @media(min-width:700px){.reel-inner{height:calc(100dvh - 32px);margin:16px 0;border-radius:14px}}
+  .reel-stage{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+  .reel-stage .scene{font-size:clamp(1.3rem,4.5vw,1.9rem);font-weight:700;color:#fff;max-width:18ch;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+  .reel-stage .punch{color:#ffd98a;font-weight:700;margin-top:10px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+  .reel-stage .glyph{font-size:4.2rem;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
+  .reel-prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.25);z-index:5}
+  .reel-prog i{display:block;height:100%;width:0;background:var(--red)}
+  .reel-top{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:10px;padding:14px 14px 22px;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);color:#fff}
+  .reel-top .ttl{font-weight:700;font-size:1.05rem}
+  .reel-back{width:40px;height:40px;border:0;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center;cursor:pointer}
+  .reel-rail{position:absolute;right:8px;bottom:96px;z-index:6;display:flex;flex-direction:column;gap:18px;align-items:center}
+  .railbtn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#fff;cursor:pointer;font-size:.75rem;font-weight:500;padding:0;min-height:0}
+  .railbtn .bubble{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;backdrop-filter:blur(2px)}
+  .railbtn.liked .bubble{background:var(--red)}
+  .railbtn svg.ic{width:26px;height:26px}
+  .reel-info{position:absolute;left:0;right:76px;bottom:0;z-index:6;padding:14px 14px 26px;background:linear-gradient(0deg,rgba(0,0,0,.62),transparent);color:#fff}
+  .reel-info .who{display:flex;align-items:center;gap:9px;font-weight:700}
+  .reel-info .who .avatar{width:32px;height:32px;font-size:.95rem}
+  .reel-info .cap{margin-top:8px;font-size:.93rem;line-height:1.4}
+  .reel-info .cap b{font-weight:700}
+  .reel-info .tags{color:#a8d8ff;font-size:.85rem;margin-top:4px}
+
+  /* ===== Studio / panels / ideas (kept views, re-skinned) ===== */
+  .btn{border:0;border-radius:999px;padding:10px 18px;font-weight:500;cursor:pointer;background:var(--ink);color:var(--bg);font-size:.93rem;min-height:40px;display:inline-flex;align-items:center;gap:7px}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:var(--chip);color:var(--ink)}
+  .btn.fire{background:var(--red);color:#fff}
+  .btn.good{background:var(--good);color:#fff}
+  .studio{background:var(--bg-soft);border-radius:16px;padding:22px;margin-top:22px}
+  .studio h2{font-size:1.5rem}
+  .studio p{color:var(--muted);max-width:72ch}
+  .onerow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px}
+  .switch{display:inline-flex;gap:10px;align-items:center;background:var(--chip);border-radius:999px;padding:8px 14px;font-weight:500;cursor:pointer;min-height:44px}
+  .switch input{width:20px;height:20px;accent-color:var(--red)}
+  .queue{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+  .qitem{display:flex;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.93rem}
+  .qitem .st{font-weight:700}
+  .st.pend{color:var(--amber)} .st.done{color:var(--good)}
+  .bigcount{font-size:1rem;font-weight:500}
+  .bigcount b{color:var(--red);font-size:1.4rem}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:16px}
+  .panel{background:var(--bg-soft);border-radius:12px;padding:20px}
+  .panel h3{font-size:1.2rem;margin-bottom:8px}
+  .panel p,.panel li{color:var(--muted)}
+  .panel ul{margin:8px 0 0;padding-left:20px}
+  .panel li{margin:6px 0}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+  .filters button{border:0;background:var(--chip);color:var(--ink);border-radius:8px;padding:8px 14px;font-weight:500;cursor:pointer;min-height:36px}
+  .filters button.on{background:var(--ink);color:var(--bg)}
+  .idealist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:10px}
+  .idea{background:var(--bg-soft);border-radius:12px;padding:12px 14px;font-size:.93rem}
+  .idea b{color:var(--red)}
+  .idea .kind{display:block;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+  .honest{background:var(--bg-soft);border-radius:12px;padding:18px;margin-top:22px}
+  .honest h3{margin-bottom:8px}
+  .honest p,.honest li{color:var(--muted)}
+  .sitemap{columns:2;column-gap:32px}
+  @media(max-width:700px){.sitemap{columns:1}}
+  .sitemap h3{break-after:avoid;margin:18px 0 8px;font-size:1.05rem}
+  .sitemap a{display:block;padding:7px 0;color:var(--muted);border-bottom:1px solid var(--line);min-height:36px}
+  .sitemap a:hover{color:var(--red)}
+  .pagehead{padding:22px 0 4px}
+  .pagehead h1,.pagehead h2{font-size:1.6rem}
+  .pagehead p{color:var(--muted);max-width:74ch}
+
+  footer{border-top:1px solid var(--line);margin-top:8px}
+  .footin{max-width:1240px;margin:0 auto;padding:22px 16px 90px;display:grid;gap:12px}
+  .footin nav{display:flex;gap:16px;flex-wrap:wrap}
+  .footin nav a{font-weight:500;padding:6px 0;min-height:36px;display:inline-flex;align-items:center}
+  .footin p{color:var(--faint);margin:0;font-size:.88rem;max-width:75ch}
+
+  /* ===== Mobile tab bar (YouTube app style) ===== */
+  .tabbar{display:none}
+  @media(max-width:640px){
+    header.top{gap:8px;padding:0 8px}
+    .logo{font-size:1.08rem}
+    .logo sup,.me{display:none}
+    .search button{width:46px}
+    .search input{padding:0 12px;font-size:.95rem}
+  }
+  @media(max-width:900px){
+    aside.side{position:fixed;left:0;top:0;height:100dvh;width:240px;background:var(--bg);z-index:120;transform:translateX(-105%);visibility:hidden;transition:transform .22s,visibility 0s linear .22s;padding-top:64px}
+    body.side-open aside.side{visibility:visible;transition:transform .22s}
+    body.side-open aside.side{transform:none;box-shadow:var(--shadow)}
+    body.side-mini aside.side{width:240px;padding:64px 12px 24px}
+    body.side-mini .sitem{flex-direction:row;gap:24px;height:40px;justify-content:flex-start;font-size:.93rem;padding:0 12px;text-align:left}
+    body.side-mini .sitem .cnt,body.side-mini .shead,body.side-mini .sitem .lbl-long{display:block}
+    body.side-mini .sitem .cnt{display:block;margin-left:auto}
+    .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:110}
+    main{padding:0 12px 96px}
+    .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:90;background:var(--bg);border-top:1px solid var(--line);padding:4px 0 calc(4px + env(safe-area-inset-bottom))}
+    .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.66rem;color:var(--ink);padding:5px 0;min-height:48px;justify-content:center}
+    .tabbar a.on{font-weight:700}
+    .tabbar svg.ic{width:23px;height:23px}
+    .search .box{max-width:none}
+    .createbtn .ct{display:none}
+    .createbtn{padding:0 10px}
+    .grid{grid-template-columns:1fr;row-gap:28px}
+    .unrow .uthumb{width:140px}
+    .reel-rail{bottom:110px}
+  }
+  @media (prefers-reduced-motion: reduce){ *{transition:none!important;scroll-behavior:auto!important} }
+  /* ===== Favorites + share buttons on cards ===== */
+  .favbtn,.sharebtn{position:absolute;z-index:3;border:0;border-radius:999px;background:rgba(0,0,0,.75);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+  .favbtn{top:8px;left:8px;width:34px;height:34px;min-height:34px}
+  .sharebtn{bottom:8px;left:8px;width:34px;height:34px;min-height:34px}
+  .favbtn svg.ic,.sharebtn svg.ic{width:18px;height:18px}
+  .favbtn:hover,.sharebtn:hover{background:rgba(0,0,0,.92)}
+  .favbtn.faved{background:var(--red)}
+
+  /* ===== Blooper of the Day spotlight ===== */
+  .spot{display:flex;gap:18px;background:var(--bg-soft);border-radius:14px;padding:14px;margin-top:14px;align-items:center;flex-wrap:wrap}
+  .spot-media{flex:1 1 300px;max-width:480px;min-width:min(300px,100%)}
+  .spot-info{flex:1 1 260px;min-width:0}
+  .spot-info h2{font-size:1.45rem;margin:10px 0 6px}
+  .spot-punch{font-weight:600;font-size:1.05rem;margin:0}
+  .spot-meta{color:var(--muted);margin:6px 0 0;font-size:.9rem}
+  @media(max-width:640px){.spot-media{max-width:none}}
+
+  /* ===== Dahle App Family ===== */
+  .fam-hub{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--red);color:#fff;border-radius:12px;padding:16px 18px;font-size:1.02rem;margin-top:6px}
+  .fam-hub:hover{background:var(--red-dark)}
+  .fam-group{margin-top:20px}
+  .fam-group h3{font-size:1.02rem;margin-bottom:8px}
+  .fam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+  .fam-card{display:flex;align-items:center;background:var(--bg-soft);border-radius:10px;padding:10px 12px;font-weight:500;font-size:.92rem;min-height:44px}
+  .fam-card:hover{background:var(--surface)}
+
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;background:var(--ink);color:var(--bg);font-weight:500;padding:12px 20px;border-radius:10px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s;z-index:200;max-width:92vw;text-align:center}
+  .toast.show{opacity:1}
+  @media(min-width:901px){.toast{bottom:22px}}
+</style>
+<link rel="icon" href="./icons/icon-192.png" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#0f0f0f" />
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
+</script>
+</head>
+<body>
+
+<header class="top">
+  <button class="iconbtn" id="menuBtn" type="button" aria-label="Menu">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <a class="logo" href="#/" aria-label="BlooperTube home"><span class="playmark"><i></i></span>BlooperTube<sup>25s</sup></a>
+  <form class="search" id="searchForm" role="search">
+    <div class="box">
+      <label class="hidden" for="q">Search funny bloopers</label>
+      <input id="q" type="search" placeholder="Search bloopers" autocomplete="off" />
+      <button type="submit" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
+    </div>
+  </form>
+  <div class="topright">
+    <a class="createbtn" href="#/studio"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:20px;height:20px"><path d="M12 5v14M5 12h14"/></svg><span class="ct">Create</span></a>
+    <span class="me" title="BlooperTube channel">B</span>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side" id="sidebar" aria-label="Main navigation"></aside>
+  <div class="scrim hidden" id="scrim"></div>
+
+  <main id="app" itemscope itemtype="https://schema.org/WebPage">
+
+    <!-- ============ VIEW: HOME ============ -->
+    <section id="view-home">
+      <div class="chips" id="homeChips"></div>
+      <div id="spotlight"></div>
+      <div class="grid" id="trendingGrid"></div>
+
+      <div class="sec-head"><span class="reelmark">REELS</span><h2>Reels — swipe up, laugh, repeat</h2><a class="more" href="#/reels">Open the Reels feed →</a></div>
+      <div class="shelf" id="reelShelf"></div>
+
+      <div class="sec-head"><h2>Your favorites</h2><a class="more" href="#/favorites">All favorites →</a></div>
+      <div class="shelf" id="favShelf"></div>
+      <p id="favHint" style="color:var(--muted)">Tap the heart on any clip to keep it here — your favorites stay saved on this device, ready for a rewatch.</p>
+
+      <div class="sec-head"><h2>Newest uploads</h2><a class="more" href="#/sitemap">All clips →</a></div>
+      <div class="grid" id="newGrid"></div>
+
+      <div class="sec-head"><h2>Channels by category</h2></div>
+      <div class="catgrid" id="catGrid"></div>
+
+      <div class="sec-head"><h2>DAHLE APP FAMILY™</h2><a class="more" href="#/family">Open the family page →</a></div>
+      <div id="familyHome"></div>
+
+      <div class="about-block">
+        <p><b>Funny bloopers — 25-second fail clips.</b> BlooperTube is built for one thing: the funniest 25 seconds of your day. Mechanic bloopers where the 10mm socket vanishes, workplace fails, goat-powered animal bloopers, sports fails, kitchen chaos, dad fails, wedding whoops and pranks that backfire — every clip is cut to the punchline. No 10-minute build-up. No filler. Setup, slip, laugh, next. Watch them in the grid like a video homepage, or flip to <a href="#/reels" style="color:#3ea6ff">Reels</a> and swipe through them full-screen.</p>
+      </div>
+      <!-- Static internal links for crawlers & readers -->
+      <nav class="hidden" aria-hidden="true" id="staticLinks"></nav>
+    </section>
+
+    <!-- ============ VIEW: REELS ============ -->
+    <section id="view-reels" class="hidden">
+      <div class="reels-wrap" id="reelsWrap"></div>
+    </section>
+
+    <!-- ============ VIEW: WATCH ============ -->
+    <section id="view-watch" class="hidden"></section>
+
+    <!-- ============ VIEW: CATEGORY ============ -->
+    <section id="view-category" class="hidden"></section>
+
+    <!-- ============ VIEW: SEARCH ============ -->
+    <section id="view-search" class="hidden">
+      <div class="pagehead"><h2 id="searchTitle">Search results</h2></div>
+      <div class="grid" id="searchGrid"></div>
+      <p id="searchEmpty" class="hidden" style="color:var(--muted)">No bloopers matched that. Try “socket”, “goat”, “cake”, “ladder” or “groom”.</p>
+    </section>
+
+    <!-- ============ VIEW: SAVED / WATCH LATER ============ -->
+    <section id="view-saved" class="hidden">
+      <div class="pagehead"><h2>Saved — Watch Later</h2>
+      <p>Every clip you tapped “Watch Later” on, kept on this device so your list is still here when you come back. Tap a clip to watch it, or tap “✓ Saved” on it to take it off the list.</p></div>
+      <div class="grid" id="savedGrid"></div>
+      <p id="savedEmpty" class="hidden" style="color:var(--muted)">You haven't saved any clips yet. Hit “+ Watch Later” on any clip — on its card, its watch page, or in Reels — and it will wait for you here.</p>
+    </section>
+
+    <!-- ============ VIEW: FAVORITES ============ -->
+    <section id="view-favorites" class="hidden">
+      <div class="pagehead"><h2>Your favorites</h2>
+      <p>Every clip you tapped the heart on, kept on this device so your favorites list is still here when you come back. Tap a clip to watch it, or tap its heart again to take it off the list.</p></div>
+      <div class="grid" id="favGrid"></div>
+      <p id="favEmpty" class="hidden" style="color:var(--muted)">No favorites yet. Tap the heart on any clip — on its card, its watch page, or the Blooper of the Day — and it will wait for you here.</p>
+    </section>
+
+    <!-- ============ VIEW: DAHLE APP FAMILY ============ -->
+    <section id="view-family" class="hidden">
+      <div class="pagehead"><h2>DAHLE APP FAMILY™</h2>
+      <p>BlooperTube™ is one of the Dahle apps. Every app in the family is one tap away — business tools, games, kids &amp; learning, video &amp; social, and everyday tools, all built by Dahle.</p></div>
+      <div id="familyPage"></div>
+    </section>
+
+    <!-- ============ VIEW: STUDIO ============ -->
+    <section id="view-studio" class="hidden">
+      <div class="studio">
+        <h2>Creator Studio — one click, not four hundred</h2>
+        <p>You said it plain: you don't want to click approve four hundred times a day. So BlooperTube doesn't ask you to. The whole upload queue, the whole idea vault, the whole posting run — <strong>one tap approves everything</strong>, and the Auto-Approve switch means you may never have to tap at all.</p>
+        <div class="onerow">
+          <button class="btn good" id="approveAllBtn" type="button">✓ Approve &amp; Publish EVERYTHING — one click</button>
+          <label class="switch"><input type="checkbox" id="autoApprove" /> Auto-Approve ON — never ask me again</label>
+        </div>
+        <p class="bigcount" id="approveCount">Approvals handled for you so far: <b>0</b> — your clicks used: <b id="clickCount">0</b></p>
+        <div class="queue" id="queueList"></div>
+      </div>
+
+      <div class="cols">
+        <div class="panel">
+          <h3>The 24/8 posting rhythm</h3>
+          <p>Clips post around the clock on a set rotation — new drop every slot, categories rotating so no feed ever sees the same flavor twice in a row:</p>
+          <ul>
+            <li><b>Morning:</b> mechanic bloopers + workplace fails (people scrolling before work)</li>
+            <li><b>Midday:</b> animal bloopers + kitchen chaos (lunch-break shares)</li>
+            <li><b>Evening:</b> sports fails + dad fails (peak phone time)</li>
+            <li><b>Late:</b> wedding whoops + prank reversals (night-owl replays)</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Free outreach portals — the legit list</h3>
+          <p>Every one of these is free to post on and findable on Google — no sketchy corners, no bought links:</p>
+          <ul>
+            <li>YouTube Shorts, TikTok, Instagram Reels, Facebook Reels, Threads — same 25-second cut, platform-native upload</li>
+            <li>Reddit: r/funny, r/Whatcouldgowrong, r/MechanicAdvice blooper threads (follow each sub's self-promo rules)</li>
+            <li>Google Business Profile posts, Pinterest Idea Pins, X clips, Dailymotion, Vimeo</li>
+            <li>Local Houston community groups &amp; Nextdoor — where the mechanic clips double as shop advertising</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: 300 IDEAS ============ -->
+    <section id="view-ideas" class="hidden">
+      <div class="pagehead"><h2>The 300-Idea Vault</h2>
+      <p>You asked for 300 ideas, no exceptions — here they are, all 300, numbered and searchable. Blooper shoots to film, SEO titles that read like search bait, free outreach moves, legit money routes, and honest mining alternatives. Filter by kind or search a word. In the Studio, one click approves the whole vault at once.</p></div>
+      <div class="filters" id="ideaFilters" role="group" aria-label="Filter ideas"></div>
+      <label class="hidden" for="ideaSearch">Search the 300 ideas</label>
+      <input id="ideaSearch" type="search" placeholder="Search 300 ideas — try “goat”, “title”, “hosted”, “wedding”…" style="width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:10px 16px;min-height:44px" />
+      <p id="ideaCount" style="font-weight:500;margin:14px 0 0"></p>
+      <div class="idealist" id="ideaList"></div>
+      <div style="margin-top:16px"><button class="btn ghost hidden" id="ideaMoreBtn" type="button">Show more ideas</button></div>
+      <div class="honest">
+        <h3>The straight line on the “whatever it takes” ideas</h3>
+        <p>Three ideas from the original ask are NOT in this vault, on purpose — because they'd burn you, not build you:</p>
+        <ul>
+          <li><b>Mining on a motel's power or Wi-Fi deal:</b> the motel pays that electric bill; one real miner pulls space-heater power 24/7 and gets noticed fast. Risking your room for ~$1/day is a bad trade — the hosted routes in this vault do the same job legally from your phone.</li>
+          <li><b>Mining “via the people here”:</b> running miners on other people's phones/laptops without them fully knowing is cryptojacking — and even with permission, phones earn literal pennies. Zero upside, real trouble.</li>
+          <li><b>“Easy target” lawsuit farming:</b> hunting strangers to sue is how you end up sanctioned and countersued. The legal ideas in this vault are the ones that actually pay a working man: collecting YOUR unpaid invoices, deposits in writing, and paper trails — the $6,280-style money you're already owed beats any stranger's settlement fantasy.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: MINING ALTERNATIVES ============ -->
+    <section id="view-mining" class="hidden">
+      <div class="pagehead"><h2>Mining alternatives — the legit playbook</h2>
+      <p>You can't mine from a motel room — power, heat, noise and the motel's meter all say no. But you CAN own mining that lives somewhere else while you run it from your phone on motel Wi-Fi. These are the real routes, ranked by how honest the math is today.</p></div>
+      <div class="cols" id="miningCols"></div>
+      <div class="honest">
+        <h3>The bottom line (same as your sourcing pack)</h3>
+        <p>At today's Bitcoin price, even a good hosted machine nets roughly a dollar a day, home mining on Houston residential power loses money daily, and cheap used miners lose money at ANY power price you can actually buy — their discount IS their inefficiency. Mining right now is a patient bet that Bitcoin goes up. Dollar-for-dollar today, buying Bitcoin directly beats mining it. If you mine anyway: one current-gen machine, hosted in Texas, written quote first — and your quote requests to Compass, Blockware, Simple Mining, EZ Blockchain, Wattum and BT-Miners are already out.</p>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: VIDEO SITEMAP ============ -->
+    <section id="view-sitemap" class="hidden">
+      <div class="pagehead"><h2>Video sitemap — every clip on BlooperTube</h2>
+      <p>Every clip below opens in this app at its own shareable link (for example #/watch/…), with its own title and description. BlooperTube is a single-page app, so these are in-app views rather than separate crawlable pages — this list is a reader-friendly index of every clip, not a submitted XML sitemap.</p></div>
+      <div class="sitemap" id="sitemapBody"></div>
+    </section>
+
+  </main>
+</div>
+
+<nav class="tabbar" id="tabbar" aria-label="Mobile navigation"></nav>
+
+<footer>
+  <div class="footin">
+    <nav aria-label="Footer">
+      <a href="#/">Home</a><a href="#/reels">Reels</a><a href="#/saved">Saved — Watch Later</a><a href="#/favorites">Favorites</a><a href="#/family">Dahle App Family™</a><a href="#/sitemap">Video sitemap</a><a href="#/ideas">300-Idea Vault</a>
+      <a href="#/mining">Mining alternatives</a><a href="#/studio">Creator Studio</a>
+      <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console</a>
+    </nav>
+    <p><strong>BlooperTube</strong> — funny bloopers in 25 seconds or less. Original site, original name, built on the simple idea that a fail clip should get to the punchline fast. Every clip carries its own shareable link, title and description.</p>
+    <p>BlooperTube is a single-page app: clips, categories and Reels open as in-app views at shareable hash links (like #/watch/…), which is exactly what the Share button sends to friends.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ================= DATA ================= */
+var CATS = {
+  "mechanic-bloopers": {name:"Mechanic Bloopers", blurb:"Shop-floor comedy: vanishing sockets, creepers with minds of their own, and lifts that pick the worst moment to creak.", seo:"Funny mechanic bloopers and garage fails in 25 seconds — dropped tools, runaway creepers, parts that fight back, and the 10mm socket that vanishes every single time. Real shop humor for mechanics, DIYers and anyone who has ever yelled at a bolt."},
+  "workplace-fails": {name:"Workplace Fails", blurb:"Office chairs, ladders, forklifts and Friday-afternoon energy — work going wrong in under 25 seconds.", seo:"Funny workplace fails and job-site bloopers in 25-second clips: office chair races gone wrong, ladder lessons, warehouse wobbles and Monday-morning energy caught on camera. Safe-for-work laughs about work itself."},
+  "animal-bloopers": {name:"Animal Bloopers", blurb:"Goats with zero respect, dogs with big plans, cats who meant to do that. Allegedly.", seo:"Funny animal bloopers in 25 seconds: goats headbutting everything, dogs stealing the show, cats failing gracefully and farm animals running the place. The internet's favorite blooper category, cut to the punchline."},
+  "sports-fails": {name:"Sports Fails", blurb:"Whiffed swings, betrayed treadmills and victory dances that ended early.", seo:"Funny sports fails and athletic bloopers in 25-second clips: whiffed golf swings, treadmill betrayals, bowling disasters and celebration dances that ended one second too soon. No injuries, all ego bruises."},
+  "kitchen-chaos": {name:"Kitchen Chaos", blurb:"Flour explosions, runaway mixers and cakes with structural opinions.", seo:"Funny kitchen bloopers and cooking fails in 25 seconds: flour explosions, blender volcanoes, cake collapses and pancake flips that left the pan — and the ceiling. Dinner may be ruined; the clip is perfect."},
+  "dad-fails": {name:"Dad Fails", blurb:"Grills, trampolines and 'watch this' — the three horsemen of the dad fail.", seo:"Funny dad fails and backyard bloopers in 25-second clips: grill flare-ups, trampoline physics, 'I meant to do that' recoveries and peak dad confidence meeting gravity. Filmed by kids everywhere."},
+  "wedding-whoops": {name:"Wedding Whoops", blurb:"Fainting groomsmen, runaway rings and cake-cutting chaos at the big day.", seo:"Funny wedding bloopers and wedding fails in 25-second clips: fainting groomsmen, dropped rings, bouquet battles and cake-cutting chaos. Everyone still got married; nobody kept a straight face."},
+  "prank-reversals": {name:"Prank Reversals", blurb:"The prank was perfect. The prankster forgot one thing: karma has cameras.", seo:"Funny prank reversal bloopers in 25 seconds: pranks that backfire instantly, scare pranks that scare the prankster, and karma delivered on camera. The best prank videos are the ones that go wrong."}
+};
+/* thumb art: g = [bg1,bg2,glyph,scene-label] — original inline SVG art per clip */
+var CLIPS = [
+ {slug:"10mm-socket-vanishes-again",cat:"mechanic-bloopers",title:"The 10mm Socket Vanishes Again",punch:"It was RIGHT there",dur:25,views:"412K",likes:"38K",date:"2026-11-24",desc:"A mechanic sets the 10mm socket down for exactly one second. One. Second. It is gone — under the truck, in another dimension, nobody knows. The search party, the flashlight, the despair: every mechanic on Earth has lived this blooper.",tags:["10mm socket","mechanic humor","shop life"],g:["#3a2b00","#ffb400","🔧","THE SOCKET WAS RIGHT HERE"]},
+ {slug:"creeper-rolls-away-mid-job",cat:"mechanic-bloopers",title:"The Creeper Rolls Away Mid-Job",punch:"He's still under there. The creeper isn't.",dur:22,views:"268K",likes:"21K",date:"2026-11-22",desc:"Halfway under a truck, the creeper decides it has somewhere better to be. Watch a grown man scoot across a shop floor like a determined turtle while his tools watch in silence.",tags:["creeper","garage fail","under the truck"],g:["#26221a","#ff5c1a","🛠️","CREEPER: EXIT, STAGE LEFT"]},
+ {slug:"parts-washer-splash-zone",cat:"mechanic-bloopers",title:"Parts Washer Splash Zone",punch:"Safety glasses: 1. Dignity: 0.",dur:19,views:"190K",likes:"15K",date:"2026-11-20",desc:"One enthusiastic dunk of a greasy part and the parts washer returns the favor — full splash, head to toe. The slow blink at the end says everything.",tags:["parts washer","shop fail","splash"],g:["#0d2b26","#37d67a","💦","SPLASH ZONE: EVERYWHERE"]},
+ {slug:"goat-headbutts-the-camera",cat:"animal-bloopers",title:"Goat Headbutts the Camera",punch:"The goat saw the red light. The goat chose violence.",dur:17,views:"891K",likes:"96K",date:"2026-11-25",desc:"A farm goat sizes up the camera, backs up for maximum effect, and delivers the headbutt of the year. The camera survives. The filming plan does not.",tags:["goat","farm animals","headbutt"],g:["#20360d","#9be15d","🐐","GOAT VS CAMERA"]},
+ {slug:"dog-steals-the-whole-picnic",cat:"animal-bloopers",title:"Dog Steals the Whole Picnic",punch:"Not one sandwich. The whole blanket.",dur:24,views:"640K",likes:"71K",date:"2026-11-23",desc:"One golden retriever, one unattended picnic blanket, one perfect grab-and-go. He doesn't run. He trots. He knows what he did and he'd do it again.",tags:["dog","picnic","golden retriever"],g:["#3d2b52","#c39bff","🐕","PICNIC: REPOSSESSED"]},
+ {slug:"cat-misses-the-jump-gracefully",cat:"animal-bloopers",title:"Cat Misses the Jump, Acts Casual",punch:"'I meant to do that.' — the cat, lying",dur:15,views:"733K",likes:"88K",date:"2026-11-21",desc:"A cat calculates a jump with total confidence, misses by a full body length, lands in a laundry basket, and immediately pretends the basket was the destination all along.",tags:["cat","failed jump","pets"],g:["#12303d","#6fd3ff","🐈","TOTALLY MEANT THAT"]},
+ {slug:"office-chair-race-ends-badly",cat:"workplace-fails",title:"Office Chair Race Ends at the Printer",punch:"HR has questions",dur:21,views:"355K",likes:"29K",date:"2026-11-24",desc:"Two coworkers, one hallway, zero braking plan. The office chair grand prix ends exactly where everyone watching knew it would: the printer. The printer is fine. The streak is over.",tags:["office","chair race","work humor"],g:["#33231f","#ff8a5c","💺","GRAND PRIX: CANCELLED"]},
+ {slug:"ladder-lesson-learned-live",cat:"workplace-fails",title:"Ladder Lesson Learned Live",punch:"'It's sturdy.' It was not sturdy.",dur:23,views:"298K",likes:"24K",date:"2026-11-19",desc:"A painter assures the camera the ladder is 'rock solid' four seconds before it demonstrates otherwise. Soft landing, hard lesson, perfect clip.",tags:["ladder","job site","safety third"],g:["#2b2b12","#f2e14c","🪜","ROCK SOLID (IT WASN'T)"]},
+ {slug:"forklift-taps-the-wrong-stack",cat:"workplace-fails",title:"Forklift Taps the Wrong Stack",punch:"Dominoes, warehouse edition",dur:25,views:"470K",likes:"41K",date:"2026-11-18",desc:"The gentlest forklift tap in history sets off the slowest, most polite warehouse domino collapse ever filmed. Nobody rushes. Everybody watches. Gravity does the rest.",tags:["forklift","warehouse","dominoes"],g:["#1d2a3a","#7db4ff","🏭","DOMINOES: WAREHOUSE EDITION"]},
+ {slug:"golf-swing-whiff-championship",cat:"sports-fails",title:"The Championship Whiff",punch:"The ball never moved. The confidence did.",dur:16,views:"512K",likes:"47K",date:"2026-11-25",desc:"Full backswing. Full follow-through. Full commentary from his buddies. The golf ball sits there, untouched, judging him. A sports fail for the hall of fame.",tags:["golf","whiff","sports humor"],g:["#0f3316","#5ce08a","⛳","BALL: UNBOTHERED"]},
+ {slug:"treadmill-betrays-its-owner",cat:"sports-fails",title:"Treadmill Betrays Its Owner",punch:"Day one of the fitness journey. Also the last.",dur:20,views:"688K",likes:"63K",date:"2026-11-22",desc:"He steps on at full speed 'to save time.' The treadmill ejects him with the calm efficiency of a bouncer. The wall behind him breaks the fall and the internet breaks into applause.",tags:["treadmill","gym fail","fitness"],g:["#33121f","#ff6f9c","🏃","EJECTED BY TREADMILL"]},
+ {slug:"victory-dance-ends-early",cat:"sports-fails",title:"Victory Dance Ends One Second Early",punch:"He celebrated. Then the ball came back.",dur:18,views:"441K",likes:"39K",date:"2026-11-20",desc:"A pickup basketball legend drains a shot, starts the victory dance of the century — and gets bonked by the rebound mid-spin. The dance was great. The timing was history.",tags:["basketball","celebration fail","rebound"],g:["#2e1a33","#e08cff","🏀","CELEBRATED TOO SOON"]},
+ {slug:"flour-explosion-in-3-2-1",cat:"kitchen-chaos",title:"Flour Explosion in 3… 2… 1…",punch:"The mixer was set to 'volcano'",dur:19,views:"576K",likes:"52K",date:"2026-11-24",desc:"A stand mixer, a full bowl of flour, and the high setting: the holy trinity of kitchen bloopers. The baker emerges looking like a haunted snowman. The cookies, somehow, survived.",tags:["baking","flour","mixer fail"],g:["#3a2410","#ffb066","🌋","MIXER SET TO VOLCANO"]},
+ {slug:"pancake-flip-hits-the-ceiling",cat:"kitchen-chaos",title:"Pancake Flip Hits the Ceiling",punch:"It's still up there",dur:14,views:"623K",likes:"58K",date:"2026-11-23",desc:"The flip had height. The flip had rotation. The flip had a ceiling fan in its flight path. Breakfast is now a permanent kitchen decoration and a legendary blooper.",tags:["pancakes","cooking fail","ceiling"],g:["#33270d","#ffd34d","🥞","PANCAKE: AIRBORNE"]},
+ {slug:"blender-without-the-lid",cat:"kitchen-chaos",title:"Blender, No Lid, Full Send",punch:"Smoothie: everywhere. Glass: empty.",dur:17,views:"499K",likes:"44K",date:"2026-11-19",desc:"'I'll just hold my hand over it.' Famous last words. A green smoothie achieves total kitchen coverage in under two seconds and a star is born.",tags:["blender","smoothie","kitchen fail"],g:["#14330f","#8aff5c","🥤","LID: OPTIONAL (IT WASN'T)"]},
+ {slug:"grill-flare-up-dad-edition",cat:"dad-fails",title:"Grill Flare-Up, Dad Edition",punch:"Eyebrows: singed. Burgers: perfect.",dur:22,views:"388K",likes:"33K",date:"2026-11-25",desc:"Dad opens the grill with the confidence of a man who has done this a thousand times. The fireball disagrees once. He closes it, nods, and says 'that's how you get the sear.'",tags:["grilling","dad humor","bbq"],g:["#38150a","#ff7b33","🔥","THAT'S THE SEAR, SON"]},
+ {slug:"trampoline-physics-lesson",cat:"dad-fails",title:"Dad vs Trampoline Physics",punch:"'Watch this' — his last words before gravity spoke",dur:20,views:"455K",likes:"40K",date:"2026-11-21",desc:"Double bounce, attempted backflip, landing in a seated position of deep reflection. The kids' commentary track alone deserves an award.",tags:["trampoline","backyard","watch this"],g:["#12263d","#5cc8ff","🤸","GRAVITY: UNDEFEATED"]},
+ {slug:"watch-this-ladder-edition",cat:"dad-fails",title:"“Watch This” — Ladder Edition",punch:"The gutter is clean. Dad is in the bush.",dur:24,views:"301K",likes:"26K",date:"2026-11-17",desc:"Gutter cleaning, one heroic lean too far, and the softest bush landing in recorded history. He pops up holding a leaf: 'Got it.'",tags:["gutter","ladder","dad fail"],g:["#243312","#b6ff5c","🍃","GOT IT (FROM THE BUSH)"]},
+ {slug:"groomsman-faints-on-cue",cat:"wedding-whoops",title:"Groomsman Faints Right on Cue",punch:"'If anyone objects…' — he did, vertically down",dur:23,views:"812K",likes:"79K",date:"2026-11-24",desc:"Locked knees, hot church, ninety-minute ceremony. The groomsman goes down like a felled tree exactly at 'speak now or forever hold your peace.' The bride laughed first.",tags:["wedding","groomsman","faint"],g:["#33302b","#ffe9a8","💒","TIMBER, IN A TUX"]},
+ {slug:"ring-drop-drain-scare",cat:"wedding-whoops",title:"The Ring Drop Heard Round the Venue",punch:"It rolled. Everyone aged ten years.",dur:21,views:"694K",likes:"66K",date:"2026-11-22",desc:"The ring bearer fumbles, the ring rolls toward a floor vent with cinematic intent, and four adults dive like it's the World Cup. Saved at the vent's edge. Wedding blooper royalty.",tags:["wedding ring","ring bearer","close call"],g:["#2e2413","#ffd34d","💍","SAVED AT THE VENT"]},
+ {slug:"cake-cutting-collapse",cat:"wedding-whoops",title:"Cake Cutting Collapse",punch:"Three tiers. Two tiers. One tier.",dur:18,views:"587K",likes:"54K",date:"2026-11-20",desc:"The first cut goes fine. The table leg has other plans. A three-tier wedding cake becomes a one-tier wedding cake in slow motion while the DJ keeps playing like nothing happened.",tags:["wedding cake","cake fail","reception"],g:["#38202e","#ff9ecf","🎂","THREE TIERS → ONE TIER"]},
+ {slug:"scare-prank-backfires-instantly",cat:"prank-reversals",title:"Scare Prank Backfires Instantly",punch:"He jumped higher than his victim",dur:15,views:"764K",likes:"72K",date:"2026-11-25",desc:"He hides behind the door for the perfect scare. His victim walks in holding an air horn 'for unrelated reasons.' The scream you hear is the prankster's. Karma: instant.",tags:["scare prank","air horn","backfire"],g:["#261338","#c07dff","📣","KARMA: INSTANT"]},
+ {slug:"fake-spider-own-goal",cat:"prank-reversals",title:"Fake Spider, Own Goal",punch:"He forgot where he put it. His foot found it.",dur:19,views:"529K",likes:"48K",date:"2026-11-21",desc:"A prankster plants a fake spider for his roommate, forgets by morning, and steps on it barefoot at 6 AM. The hallway sprint that follows is pure, unscripted gold.",tags:["fake spider","prank fail","morning"],g:["#1c2b1c","#8affa0","🕷️","PRANKED: HIMSELF"]},
+ {slug:"bucket-over-door-gets-the-prankster",cat:"prank-reversals",title:"Bucket Prank Gets the Prankster",punch:"Wrong door. His door.",dur:23,views:"473K",likes:"42K",date:"2026-11-18",desc:"The classic bucket-over-the-door, set with pride — on the wrong door. He walks through his own trap carrying laundry and takes the full splash like a game-show contestant.",tags:["bucket prank","classic","splash"],g:["#0f2d33","#5ce8ff","🪣","WRONG DOOR, FULL SPLASH"]}
+];
+
+var MINING = [
+ {t:"1 · Hosted mining (the main route)",items:["Your machine lives in a Texas hosting facility on cheap industrial power; you run everything from your phone on motel Wi-Fi — this is the ONLY way 'mining from a motel' actually works.","Providers already quote-requested for you: Compass Mining (Odessa, TX), Blockware Solutions (Austin), Simple Mining (no minimum order), EZ Blockchain, Wattum, BT-Miners.","Get every quote in writing: $/kWh, setup fee, minimum term, who pays repairs, payout schedule. Compare before spending a dime."]},
+ {t:"2 · Buy the coin instead",items:["Dollar-for-dollar today, buying Bitcoin directly beats mining it at ~$1/day net. Set a small weekly buy from job money and skip the hardware risk entirely.","Use a major exchange, turn on two-factor, and move larger amounts to a wallet you control."]},
+ {t:"3 · Mini / lottery miners (hobby tier)",items:["Bitaxe-class and Avalon Nano-class mini miners sip light-bulb power (~65–140W) and cost roughly $60–$400. They earn pennies — treat them as a lottery ticket and a learning tool, never income.","Fine on a home desk with permission and your own power bill. Not fine on a motel's meter."]},
+ {t:"4 · Join a mining pool (if you ever own a machine)",items:["Solo mining on one machine is a lottery. A reputable pool pays small, steady shares instead. Compare pool fees (usually 1–2.5%) and payout thresholds before pointing a machine anywhere."]},
+ {t:"5 · Used ASICs — mostly a trap",items:["S19-class used machines are cheap because they burn more power per coin than they earn at any rate you can buy. At hosting rates they lose roughly $2–3/day, every day.","If you buy at all, current-gen efficiency (S21-class) is the only tier that stays near break-even hosted."]},
+ {t:"6 · Earning crypto without mining",items:["Your real engine is content + services: BlooperTube clips funnel to Dahle Mechanics jobs, merch and your Amazon tag (dahlemechanic-20). One brake job out-earns a month of mini-mining.","Stack sats from job profits instead — the 'mining' is the marketing."]}
+];
+
+/* ================= HELPERS ================= */
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function catName(k){return CATS[k].name}
+function clipURL(c){return "#/watch/"+c.slug}
+function reelURL(c){return "#/reels/"+c.slug}
+function catURL(k){return "#/category/"+k}
+function parseCount(v){ var n=parseFloat(v)||0; if(/K$/i.test(v))n*=1000; if(/M$/i.test(v))n*=1000000; return n; }
+function fmtCount(n){ if(n>=1000000)return (Math.round(n/100000)/10)+"M"; if(n>=1000)return Math.round(n/1000)+"K"; return String(Math.round(n)); }
+var NOW=new Date("2026-11-28T12:00:00");
+function relTime(dstr){
+  var d=new Date(dstr+"T12:00:00"); var days=Math.round((NOW-d)/86400000);
+  if(days<=0)return "today"; if(days===1)return "1 day ago"; if(days<7)return days+" days ago";
+  if(days<30){var w=Math.round(days/7); return w+(w===1?" week ago":" weeks ago");}
+  var m=Math.round(days/30); return m+(m===1?" month ago":" months ago");
+}
+function catColor(k){ var h=0; for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%360; return "hsl("+h+",62%,42%)"; }
+function avatarHTML(c,cls){
+  return '<span class="avatar '+(cls||"")+'" style="background:linear-gradient(135deg,'+c.g[0]+','+c.g[1]+')" aria-hidden="true">'+c.g[2]+'</span>';
+}
+function chanAvatar(k,big){
+  var clips=CLIPS.filter(function(c){return c.cat===k}); var g=clips.length?clips[0].g[2]:"🎬";
+  return '<span class="avatar" style="background:'+catColor(k)+(big?';width:88px;height:88px;font-size:2.6rem':"")+'" aria-hidden="true">'+g+'</span>';
+}
+function svgFit(text,fs,ls,maxW){
+  var est=String(text).length*(fs*0.66)+(ls?String(text).length*ls:0);
+  return est>maxW? ' textLength="'+maxW+'" lengthAdjust="spacingAndGlyphs"':'';
+}
+function thumbSVG(c){
+  var id="g"+c.slug.replace(/[^a-z0-9]/g,"");
+  return '<svg viewBox="0 0 320 180" role="img" aria-label="'+esc(c.title+" — blooper thumbnail illustration")+'" preserveAspectRatio="xMidYMid slice">'
+  +'<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c.g[0]+'"/><stop offset="1" stop-color="'+c.g[1]+'"/></linearGradient></defs>'
+  +'<rect width="320" height="180" fill="url(#'+id+')"/>'
+  +'<circle cx="262" cy="34" r="52" fill="rgba(255,255,255,.14)"/><circle cx="36" cy="160" r="60" fill="rgba(0,0,0,.18)"/>'
+  +'<text x="160" y="86" font-size="52" text-anchor="middle">'+c.g[2]+'</text>'
+  +'<text x="160" y="126" font-family="Roboto,Arial" font-weight="bold" font-size="14.5" fill="#fff" text-anchor="middle"'+svgFit(c.g[3],14.5,0,272)+'>'+esc(c.g[3])+'</text>'
+  +'<text x="160" y="150" font-family="Arial" font-size="8.8" letter-spacing="0.8" fill="rgba(255,255,255,.85)" text-anchor="middle"'+svgFit("BLOOPERTUBE • 25 SECONDS OR LESS",8.8,0.8,252)+'>BLOOPERTUBE • 25 SECONDS OR LESS</text></svg>';
+}
+function thumbSVGPortrait(c){
+  var id="p"+c.slug.replace(/[^a-z0-9]/g,"");
+  return '<svg viewBox="0 0 180 320" role="img" aria-label="'+esc(c.title+" — reel thumbnail illustration")+'" preserveAspectRatio="xMidYMid slice">'
+  +'<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c.g[0]+'"/><stop offset="1" stop-color="'+c.g[1]+'"/></linearGradient></defs>'
+  +'<rect width="180" height="320" fill="url(#'+id+')"/>'
+  +'<circle cx="150" cy="40" r="46" fill="rgba(255,255,255,.14)"/><circle cx="14" cy="300" r="52" fill="rgba(0,0,0,.18)"/>'
+  +'<text x="90" y="148" font-size="56" text-anchor="middle">'+c.g[2]+'</text>'
+  +'<text x="90" y="196" font-family="Roboto,Arial" font-weight="bold" font-size="11" fill="#fff" text-anchor="middle"'+svgFit(c.g[3],11,0,148)+'>'+esc(c.g[3])+'</text>'
+  +'<text x="90" y="222" font-family="Arial" font-size="8" letter-spacing="1.4" fill="rgba(255,255,255,.85)" text-anchor="middle"'+svgFit("BLOOPERTUBE REELS",8,1.4,138)+'>BLOOPERTUBE REELS</text></svg>';
+}
+function saveBtnHTML(c){
+  var sv=isSaved(c.slug);
+  return '<button type="button" class="savebtn'+(sv?" saved":"")+'" data-save="'+c.slug+'" aria-label="'+(sv?"Remove ":"Save ")+esc(c.title)+(sv?" from":" to")+' Watch Later">'+(sv?"✓ Saved":"+ Watch Later")+'</button>';
+}
+function favBtnHTML(c){
+  var fv=isFav(c.slug);
+  return '<button type="button" class="favbtn'+(fv?" faved":"")+'" data-fav="'+c.slug+'" aria-label="'+(fv?"Remove ":"Add ")+esc(c.title)+(fv?" from":" to")+' favorites">'+IC.heart+'</button>';
+}
+function shareBtnHTML(c){
+  return '<button type="button" class="sharebtn" data-share="'+c.slug+'" aria-label="Share '+esc(c.title)+'">'+IC.share+'</button>';
+}
+function clipCard(c){
+  return '<div class="save-wrap"><a class="vcard" href="'+clipURL(c)+'" aria-label="Watch: '+esc(c.title)+'">'
+  +'<span class="vthumb">'+thumbSVG(c)+'<span class="dur">0:'+String(c.dur).padStart(2,"0")+'</span></span>'
+  +'<span class="vrow">'+avatarHTML(c)
+  +'<span class="vtexts"><h3>'+esc(c.title)+'</h3>'
+  +'<span class="vchan">'+esc(catName(c.cat))+'</span>'
+  +'<span class="vstats">'+c.views+' views • '+relTime(c.date)+' • '+likeDisplay(c)+' likes</span></span></span></a>'
+  +saveBtnHTML(c)+favBtnHTML(c)+shareBtnHTML(c)+'</div>';
+}
+function reelCard(c){
+  return '<div class="save-wrap"><a class="rcard" href="'+reelURL(c)+'" aria-label="Watch reel: '+esc(c.title)+'">'
+  +'<span class="rthumb">'+thumbSVGPortrait(c)+'<span class="dur">0:'+String(c.dur).padStart(2,"0")+'</span></span>'
+  +'<h3>'+esc(c.title)+'</h3><span class="vstats">'+c.views+' views • '+relTime(c.date)+' • '+likeDisplay(c)+' likes</span></a>'
+  +saveBtnHTML(c)+favBtnHTML(c)+shareBtnHTML(c)+'</div>';
+}
+function upNextRow(c){
+  return '<a class="unrow" href="'+clipURL(c)+'"><span class="uthumb">'+thumbSVG(c)+'<span class="dur">0:'+String(c.dur).padStart(2,"0")+'</span></span>'
+  +'<span class="vtexts"><h3>'+esc(c.title)+'</h3><span class="vchan">'+esc(catName(c.cat))+'</span>'
+  +'<span class="vstats">'+c.views+' views • '+relTime(c.date)+'</span></span></a>';
+}
+function setMeta(title,desc){
+  document.title=title;
+  var m=document.querySelector('meta[name="description"]'); if(m)m.setAttribute("content",desc);
+  ["og-title","tw-title"].forEach(function(id){var e=document.getElementById(id); if(e)e.setAttribute("content",title)});
+  ["og-description","tw-description"].forEach(function(id){var e=document.getElementById(id); if(e)e.setAttribute("content",desc)});
+}
+function setLD(obj){ document.getElementById("ld-page").textContent = obj? JSON.stringify(obj,null,1):""; }
+function toast(msg){ var t=$("#toast"); t.textContent=msg; t.classList.add("show"); setTimeout(function(){t.classList.remove("show")},3400); }
+function copyText(text,okMsg){
+  if(navigator.clipboard){ navigator.clipboard.writeText(text).then(function(){toast(okMsg)},function(){toast(text)}); }
+  else toast(text);
+}
+
+/* ================= PERSISTED STATE (likes / subs / saved / studio) ================= */
+var store={
+  get:function(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set:function(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+var likedClips=store.get("bt_likes",[]);
+var savedClips=store.get("bt_saved",[]);
+var favClips=store.get("bt_favs",[]);
+var subscribed=store.get("bt_subs",{});
+function isLiked(slug){ return likedClips.indexOf(slug)>-1; }
+function toggleLike(slug){
+  var i=likedClips.indexOf(slug);
+  if(i>-1) likedClips.splice(i,1); else likedClips.push(slug);
+  store.set("bt_likes",likedClips);
+  return isLiked(slug);
+}
+function likeDisplay(c){
+  var n=parseCount(c.likes)+(isLiked(c.slug)?1:0);
+  return n.toLocaleString("en-US");
+}
+function isSaved(slug){ return savedClips.indexOf(slug)>-1; }
+function isFav(slug){ return favClips.indexOf(slug)>-1; }
+function toggleFav(slug){
+  var i=favClips.indexOf(slug);
+  var now;
+  if(i>-1){ favClips.splice(i,1); now=false; } else { favClips.push(slug); now=true; }
+  store.set("bt_favs",favClips);
+  document.querySelectorAll('[data-fav="'+slug+'"]').forEach(function(el){
+    el.classList.toggle("faved",now);
+    if(el.classList.contains("pill")) el.classList.toggle("liked",now);
+  });
+  var c=CLIPS.filter(function(x){return x.slug===slug})[0];
+  toast(now? "Added to favorites — find it under Favorites" : "Removed from favorites"+(c? " — "+c.title:""));
+  renderFavRow();
+  if(!document.getElementById("view-favorites").classList.contains("hidden")) renderFavorites();
+  return now;
+}
+function saveBtnLabel(el,saved){
+  var lbl=el.querySelector("[data-save-label]");
+  if(lbl) lbl.textContent=saved?"Saved":"Save";
+  else if(el.classList.contains("savebtn")) el.textContent=saved?"✓ Saved":"+ Watch Later";
+}
+function toggleSave(slug){
+  var i=savedClips.indexOf(slug);
+  var now;
+  if(i>-1){ savedClips.splice(i,1); now=false; } else { savedClips.push(slug); now=true; }
+  store.set("bt_saved",savedClips);
+  document.querySelectorAll('[data-save="'+slug+'"]').forEach(function(el){
+    el.classList.toggle("saved",now);
+    saveBtnLabel(el,now);
+  });
+  var c=CLIPS.filter(function(x){return x.slug===slug})[0];
+  toast(now? "Saved to Watch Later — find it under Saved" : "Removed from Watch Later"+(c? " — "+c.title:""));
+  if(!document.getElementById("view-saved").classList.contains("hidden")) renderSaved();
+  return now;
+}
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(!t||!t.closest) return;
+  var b=t.closest("[data-save]");
+  if(b){ e.preventDefault(); toggleSave(b.getAttribute("data-save")); return; }
+  var f=t.closest("[data-fav]");
+  if(f){ e.preventDefault(); toggleFav(f.getAttribute("data-fav")); return; }
+  var s=t.closest("[data-share]");
+  if(s){ e.preventDefault(); var c=CLIPS.filter(function(x){return x.slug===s.getAttribute("data-share")})[0]; if(c) shareClip(c); }
+});
+function shareClip(c){
+  var a=document.createElement("a");
+  a.href=clipURL(c);
+  var url=a.href;
+  if(navigator.share){
+    navigator.share({title:c.title+" | BlooperTube",text:c.title+" — "+catName(c.cat)+" | BlooperTube",url:url})
+      .catch(function(err){ if(!err||err.name!=="AbortError") copyText(url,"Link copied — share it anywhere"); });
+  } else {
+    copyText(url,"Link copied — share it anywhere");
+  }
+}
+
+/* ================= ICONS ================= */
+var IC={
+ home:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>',
+ reels:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="m10 8.5 5 3.5-5 3.5z" fill="currentColor" stroke="none"/></svg>',
+ studio:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>',
+ bulb:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5A5.5 5.5 0 1 0 7.5 11c.8.8 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>',
+ pick:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>',
+ list:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
+ bookmark:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+ apps:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+ thumb:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>',
+ heart:'<svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+ share:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>',
+ play:'<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
+ back:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>'
+};
+
+/* ================= SIDEBAR + TAB BAR ================= */
+var chromeActive="home";
+function renderChrome(active){
+  chromeActive=active;
+  /* On phones the sidebar is a drawer: its links only exist while it is open,
+     so a closed drawer never holds unreachable controls. */
+  if(window.innerWidth<=900 && !document.body.classList.contains("side-open")){
+    $("#sidebar").innerHTML="";
+  } else {
+  var catItems=Object.keys(CATS).map(function(k){
+    var clips=CLIPS.filter(function(c){return c.cat===k});
+    var g=clips.length?clips[0].g[2]:"🎬";
+    return '<a class="sitem catitem'+(active==="cat:"+k?" on":"")+'" href="'+catURL(k)+'"><span class="sdot" style="background:'+catColor(k)+'">'+g+'</span><span>'+CATS[k].name+'</span><span class="cnt">'+clips.length+'</span></a>';
+  }).join("");
+  $("#sidebar").innerHTML='<nav>'
+    +'<a class="sitem'+(active==="home"?" on":"")+'" href="#/">'+IC.home+'<span>Home</span></a>'
+    +'<a class="sitem'+(active==="reels"?" on":"")+'" href="#/reels">'+IC.reels+'<span>Reels</span></a>'
+    +'<a class="sitem'+(active==="studio"?" on":"")+'" href="#/studio">'+IC.studio+'<span>Creator Studio</span></a>'
+    +'<a class="sitem'+(active==="saved"?" on":"")+'" href="#/saved">'+IC.bookmark+'<span>Saved</span><span class="cnt">'+savedClips.length+'</span></a>'
+    +'<a class="sitem'+(active==="favorites"?" on":"")+'" href="#/favorites">'+IC.heart+'<span>Favorites</span><span class="cnt">'+favClips.length+'</span></a>'
+    +'<div class="shead">Channels</div>'+catItems
+    +'<div class="shead">More from BlooperTube</div>'
+    +'<a class="sitem'+(active==="family"?" on":"")+'" href="#/family">'+IC.apps+'<span>Dahle App Family™</span></a>'
+    +'<a class="sitem'+(active==="ideas"?" on":"")+'" href="#/ideas">'+IC.bulb+'<span>300-Idea Vault</span></a>'
+    +'<a class="sitem'+(active==="mining"?" on":"")+'" href="#/mining">'+IC.pick+'<span>Mining Alternatives</span></a>'
+    +'<a class="sitem'+(active==="sitemap"?" on":"")+'" href="#/sitemap">'+IC.list+'<span>Video Sitemap</span></a>'
+    +'</nav>';
+  }
+  var tabs=[["home","#/","Home",IC.home],["reels","#/reels","Reels",IC.reels],["studio","#/studio","Studio",IC.studio],["saved","#/saved","Saved",IC.bookmark],["ideas","#/ideas","Ideas",IC.bulb]];
+  $("#tabbar").innerHTML=tabs.map(function(t){
+    return '<a href="'+t[1]+'" class="'+(active===t[0]?"on":"")+'">'+t[3]+t[2]+'</a>';
+  }).join("");
+}
+function closeDrawer(){
+  document.body.classList.remove("side-open");
+  $("#scrim").classList.add("hidden");
+  if(window.innerWidth<=900) $("#sidebar").innerHTML="";
+}
+$("#menuBtn").addEventListener("click",function(){
+  if(window.innerWidth<=900){
+    document.body.classList.add("side-open");
+    renderChrome(chromeActive);
+    $("#scrim").classList.remove("hidden");
+  }
+  else document.body.classList.toggle("side-mini");
+});
+$("#scrim").addEventListener("click",closeDrawer);
+
+/* ================= VIEW SWITCHING ================= */
+var VIEWS=["home","watch","category","search","studio","ideas","mining","sitemap","reels","saved","favorites","family"];
+function showView(name){
+  VIEWS.forEach(function(v){ document.getElementById("view-"+v).classList.toggle("hidden", v!==name); });
+  document.body.classList.toggle("reels-on", name==="reels");
+  closeDrawer();
+  if(name!=="reels") window.scrollTo(0,0);
+}
+
+/* ================= RENDER: HOME ================= */
+var homeFilter="all";
+function chipsHTML(activeKey){
+  var chips=[["all","#/","All"]].concat(Object.keys(CATS).map(function(k){return [k,catURL(k),CATS[k].name]}));
+  chips.push(["ideas","#/ideas","300 Ideas"],["mining","#/mining","Mining"],["reels","#/reels","Reels"],["saved","#/saved","Watch Later"],["favorites","#/favorites","Favorites"],["family","#/family","App Family™"]);
+  return chips.map(function(ch){
+    return '<a class="chip'+(activeKey===ch[0]?" on":"")+'" href="'+ch[1]+'">'+ch[2]+'</a>';
+  }).join("");
+}
+function renderHome(){
+  var byViews=CLIPS.slice().sort(function(a,b){return parseCount(b.views)-parseCount(a.views)});
+  $("#homeChips").innerHTML=chipsHTML(homeFilter);
+  renderSpotlight();
+  var feed=homeFilter==="all"? byViews : CLIPS.filter(function(c){return c.cat===homeFilter});
+  $("#trendingGrid").innerHTML=feed.map(clipCard).join("");
+  $("#reelShelf").innerHTML=byViews.map(reelCard).join("");
+  renderFavRow();
+  $("#familyHome").innerHTML=familyHTML();
+  var newest=CLIPS.slice().sort(function(a,b){return b.date<a.date?-1:1});
+  $("#newGrid").innerHTML=newest.slice(0,8).map(clipCard).join("");
+  $("#catGrid").innerHTML=Object.keys(CATS).map(function(k){
+    var n=CLIPS.filter(function(c){return c.cat===k}).length;
+    return '<a class="catcard" href="'+catURL(k)+'"><span class="n">'+n+' clips • 25 sec or less</span><h3>'+CATS[k].name+'</h3><p>'+esc(CATS[k].blurb)+'</p></a>';
+  }).join("");
+  $("#staticLinks").innerHTML=Object.keys(CATS).map(function(k){return '<a href="'+catURL(k)+'">'+CATS[k].name+'</a>'}).join("")
+    +byViews.slice(0,8).map(function(c){return '<a href="'+clipURL(c)+'">'+esc(c.title)+'</a>'}).join("");
+  setMeta("Funny Bloopers — 25-Second Fail Clips | BlooperTube","BlooperTube is the home of funny bloopers in 25 seconds or less: mechanic bloopers, workplace fails, animal bloopers, sports fails, kitchen chaos and dad fails. Watch, laugh, share — no filler, all punchline.");
+  setLD({"@context":"https://schema.org","@type":"ItemList","itemListElement":byViews.slice(0,8).map(function(c,i){return {"@type":"ListItem","position":i+1,"name":c.title}})});
+  renderChrome("home");
+  showView("home");
+}
+
+/* ================= RENDER: SAVED ================= */
+function renderSaved(){
+  setMeta("Saved — Watch Later | BlooperTube","Your saved BlooperTube clips, kept on this device for later laughs.");
+  setLD(null);
+  var clips=savedClips.map(function(s){ return CLIPS.filter(function(c){return c.slug===s})[0]; }).filter(Boolean);
+  $("#savedGrid").innerHTML=clips.map(clipCard).join("");
+  $("#savedEmpty").classList.toggle("hidden", clips.length>0);
+  renderChrome("saved");
+  showView("saved");
+}
+
+/* ================= DAHLE APP FAMILY ================= */
+var FAMILY=[
+ ["Business Tools",[
+  ["Before & After Photo Maker™","before-after-trade-photo-maker"],
+  ["BidBoard™","bidboard"],
+  ["Booked Solid™","booked-solid-booking-reminders"],
+  ["Contractor Job Board — Houston","contractor-job-board-houston"],
+  ["CrewChat™","crewchat"],
+  ["Dahle Job Cam™","dahle-job-cam"],
+  ["DahleDash™","dahledash"],
+  ["Instant Quote™","instant-quote-contractor-quotes-invoices"],
+  ["Lead Generator™","lead-generator"],
+  ["YouMaintain™","maintenance-app"],
+  ["PoolPro Manager™","poolpro-manager"],
+  ["Price Book Pro™","price-book-pro-what-should-i-charge"],
+  ["QuoteCam™","quotecam"],
+  ["Review Rocket™","review-rocket-automatic-review-requests"],
+  ["Shirt Order™","shirt-order"]
+ ]],
+ ["Games",[
+  ["A.E. Life Simulator™","a-e-artificial-emotions-life-simulator-2"],
+  ["BoltPop™","boltpop"],
+  ["CrateStack™","cratestack"],
+  ["Creeper Kart™","creeper-kart-tool-edition"],
+  ["Dahle Arcade™","dahle-arcade-all-my-games"],
+  ["Dahle Valley™","dahle-valley"],
+  ["Dragon Ball Z vs Sonic","dragon-ball-z-vs-sonic-clash-of-speed-power"],
+  ["DynoRun™","dynorun"],
+  ["Engine Removal™","engine-removal-step-by-step-mechanic-game"],
+  ["Five Nights at the Shop™","five-nights-at-the-shop"],
+  ["GearMatch™","gearmatch"],
+  ["God of Torque™","god-of-torque"],
+  ["Grand Tool Auto: Houston™","grand-tool-auto-houston"],
+  ["HighwayHaul™","highwayhaul"],
+  ["Legend of the Master Wrench™","legend-of-the-master-wrench"],
+  ["Mall Tycoon™","mall-tycoon"],
+  ["PartsHunt™","partshunt"],
+  ["Puff Puff Pass™","puff-puff-pass-the-rotation-game"],
+  ["Red Wrench Redemption™","red-wrench-redemption"],
+  ["Robot Lab™","robot-lab-build-race-bridge"],
+  ["The Sims — Today's Era","the-sims-today-s-era"],
+  ["The Torque Ring™","the-torque-ring"],
+  ["The Wrencher™","the-wrencher"],
+  ["Tool Chest Domination™","tool-chest-domination"],
+  ["Tool Kombat™","tool-kombat"],
+  ["Tool Snap™","tool-snap-tool-hunter-camera-game"],
+  ["Tool Warriors™","tool-warriors-dynasty-of-the-shop"],
+  ["ToolBox Tycoon™","toolbox-tycoon"],
+  ["Toolcraft™","toolcraft"],
+  ["ToolCraft Evolve™","toolcraft-evolve-starcraft-tool-edition"],
+  ["Toolémon™","toolemon-tool-edition"],
+  ["Tooltris™","tooltris"],
+  ["TorqueMerge™","torquemerge"],
+  ["TowSnake™","towsnake"]
+ ]],
+ ["Kids & Learning",[
+  ["Kids Learning Adventure™","kids-learning-adventure"],
+  ["Kids Tool Learning™","kids-tool-learning-app"],
+  ["Reading Adventure Game™","reading-adventure-game"],
+  ["Scary Maze (Kids)™","scary-maze-tool-edition-kids"],
+  ["Tool Kids Arcade™","tool-kids-arcade-top-5-tool-editions"],
+  ["ToolMaster Academy™","toolmaster-academy"],
+  ["WrenchWord Daily™","wrenchword-daily"]
+ ]],
+ ["Video & Social",[
+  ["DahleTube™","dahletube"],
+  ["Neighborhood Video Marketplace™","neighborhood-video-marketplace-houston"],
+  ["ShopGram™","shopgram"],
+  ["TorqueTunes™","torquetunes"],
+  ["WrenchReels™","wrenchreels"]
+ ]],
+ ["Everyday Tools",[
+  ["Easy Trader™","easy-trader-app"],
+  ["FindMyThing™","family-locator-stickers"],
+  ["Free Money Finder™","free-money-finder"],
+  ["NearYou™","nearyou-2"],
+  ["Three Apps in One™","three-apps-in-one"]
+ ]]
+];
+function familyHTML(){
+  var html='<a class="fam-hub" href="../dahle-promo-hub/"><span><b>See all apps in one place — Dahle Promo Hub</b></span><span aria-hidden="true">→</span></a>';
+  FAMILY.forEach(function(g){
+    html+='<div class="fam-group"><h3>'+g[0]+'</h3><div class="fam-grid">'
+      +g[1].map(function(a){ return '<a class="fam-card" href="../'+a[1]+'/">'+esc(a[0])+'</a>'; }).join("")
+      +'</div></div>';
+  });
+  return html;
+}
+function renderFamily(){
+  setMeta("Dahle App Family™ — Every Dahle App | BlooperTube™","Every app in the Dahle App Family™ in one place: business tools, games, kids & learning, video & social and everyday tools — plus the Dahle Promo Hub.");
+  setLD(null);
+  $("#familyPage").innerHTML=familyHTML();
+  renderChrome("family");
+  showView("family");
+}
+
+/* ================= BLOOPER OF THE DAY + FAVORITES ROW ================= */
+function renderSpotlight(){
+  var d=new Date();
+  var seed=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+  var c=CLIPS[seed%CLIPS.length];
+  var dateLabel=d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  $("#spotlight").innerHTML='<div class="spot">'
+  +'<div class="save-wrap spot-media"><a class="vthumb" href="'+clipURL(c)+'" aria-label="Watch: '+esc(c.title)+'">'+thumbSVG(c)+'<span class="dur">0:'+String(c.dur).padStart(2,"0")+'</span></a>'
+  +saveBtnHTML(c)+favBtnHTML(c)+shareBtnHTML(c)+'</div>'
+  +'<div class="spot-info"><span class="reelmark">BLOOPER OF THE DAY</span>'
+  +'<h2>'+esc(c.title)+'</h2>'
+  +'<p class="spot-punch">'+esc(c.punch)+'</p>'
+  +'<p class="spot-meta">'+esc(catName(c.cat))+' • '+c.views+' views • '+likeDisplay(c)+' likes • Picked for '+esc(dateLabel)+' — a new one lands every day.</p>'
+  +'<div class="onerow" style="margin-top:12px"><a class="btn fire" href="'+clipURL(c)+'">▶ Watch now</a><a class="btn ghost" href="'+reelURL(c)+'">Watch as Reel</a></div>'
+  +'</div></div>';
+}
+function favClipsList(){
+  return favClips.map(function(s){ return CLIPS.filter(function(c){return c.slug===s})[0]; }).filter(Boolean);
+}
+function renderFavRow(){
+  var favs=favClipsList();
+  var shelf=$("#favShelf"), hint=$("#favHint");
+  if(!shelf) return;
+  shelf.innerHTML=favs.map(reelCard).join("");
+  shelf.classList.toggle("hidden",favs.length===0);
+  if(hint) hint.classList.toggle("hidden",favs.length>0);
+}
+
+/* ================= RENDER: FAVORITES ================= */
+function renderFavorites(){
+  setMeta("Your Favorites | BlooperTube","The BlooperTube clips you hearted, saved on this device for later laughs.");
+  setLD(null);
+  var clips=favClipsList();
+  $("#favGrid").innerHTML=clips.map(clipCard).join("");
+  $("#favEmpty").classList.toggle("hidden", clips.length>0);
+  renderChrome("favorites");
+  showView("favorites");
+}
+
+/* ================= RENDER: REELS ================= */
+var reelTimer=null, reelObserver=null;
+var REEL_SCENES=["THE SETUP — confidence is high","IT'S HAPPENING — nobody can stop it",null,"THE REACTION — instant classic","REPLAY IT — you know you want to"];
+function stopReel(){ if(reelTimer){clearInterval(reelTimer); reelTimer=null;} }
+function playReel(inner,c){
+  stopReel();
+  var elapsed=0;
+  var stage=inner.querySelector(".reel-stage"), prog=inner.querySelector(".reel-prog i");
+  var scenes=REEL_SCENES.slice(); scenes[2]="THE BLOOPER — "+c.g[3];
+  function draw(){
+    var si=Math.min(scenes.length-1, Math.floor(elapsed/c.dur*scenes.length));
+    stage.innerHTML='<div><div class="glyph">'+c.g[2]+'</div><div class="scene" style="margin-top:14px">'+esc(scenes[si])+'</div><div class="punch">'+esc(c.punch)+'</div></div>';
+    prog.style.width=Math.min(100,elapsed/c.dur*100)+"%";
+  }
+  draw();
+  reelTimer=setInterval(function(){
+    elapsed++;
+    if(elapsed>=c.dur){
+      stopReel();
+      var next=inner.parentElement.nextElementSibling;
+      if(next){ next.scrollIntoView({behavior:"smooth"}); }
+      else { elapsed=0; playReel(inner,c); }
+      return;
+    }
+    draw();
+  },1000);
+}
+function renderReels(startSlug){
+  stopReel();
+  if(reelObserver){reelObserver.disconnect(); reelObserver=null;}
+  var ordered=CLIPS.slice().sort(function(a,b){return parseCount(b.views)-parseCount(a.views)});
+  $("#reelsWrap").innerHTML=ordered.map(function(c){
+    return '<div class="reel" data-slug="'+c.slug+'"><div class="reel-inner" style="background:linear-gradient(160deg,'+c.g[0]+','+c.g[1]+')">'
+    +'<div class="reel-stage"></div>'
+    +'<div class="reel-top"><button class="reel-back" type="button" data-act="back" aria-label="Back to home">'+IC.back+'</button><span class="ttl">Reels</span></div>'
+    +'<div class="reel-rail">'
+    +'<button class="railbtn'+(isLiked(c.slug)?" liked":"")+'" type="button" data-act="like"><span class="bubble">'+IC.heart+'</span><span data-like-count>'+likeDisplay(c)+'</span></button>'
+    +'<button class="railbtn" type="button" data-act="share"><span class="bubble">'+IC.share+'</span><span>Share</span></button>'
+    +'<button class="railbtn'+(isSaved(c.slug)?" saved":"")+'" type="button" data-save="'+c.slug+'"><span class="bubble">'+IC.bookmark+'</span><span data-save-label>'+(isSaved(c.slug)?"Saved":"Save")+'</span></button>'
+    +'<a class="railbtn" href="'+clipURL(c)+'"><span class="bubble">'+IC.play+'</span><span>Full clip</span></a>'
+    +'</div>'
+    +'<div class="reel-info"><div class="who">'+avatarHTML(c)+'@'+esc(catName(c.cat).replace(/\s/g,""))+'</div>'
+    +'<div class="cap"><b>'+esc(c.title)+'</b> — '+esc(c.punch)+'</div>'
+    +'<div class="tags">'+c.tags.map(function(t){return "#"+esc(t.replace(/\s/g,""))}).join(" ")+'</div></div>'
+    +'<div class="reel-prog"><i></i></div>'
+    +'</div></div>';
+  }).join("");
+  renderChrome("reels");
+  showView("reels");
+  var wrap=$("#reelsWrap");
+  wrap.querySelectorAll(".reel").forEach(function(el){
+    var c=CLIPS.filter(function(x){return x.slug===el.getAttribute("data-slug")})[0];
+    el.querySelector('[data-act="back"]').addEventListener("click",function(){ location.hash="#/"; });
+    el.querySelector('[data-act="like"]').addEventListener("click",function(){
+      var liked=toggleLike(c.slug);
+      this.classList.toggle("liked",liked);
+      this.querySelector("[data-like-count]").textContent=likeDisplay(c);
+      if(liked) toast("Liked — "+c.title);
+    });
+    el.querySelector('[data-act="share"]').addEventListener("click",function(){
+      shareClip(c);
+    });
+  });
+  reelObserver=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        var el=en.target;
+        var c=CLIPS.filter(function(x){return x.slug===el.getAttribute("data-slug")})[0];
+        playReel(el.querySelector(".reel-inner"),c);
+        if(history.replaceState) history.replaceState(null,"","#/reels/"+c.slug);
+      }
+    });
+  },{root:wrap,threshold:0.6});
+  wrap.querySelectorAll(".reel").forEach(function(el){ reelObserver.observe(el); });
+  if(startSlug){
+    var target=wrap.querySelector('.reel[data-slug="'+startSlug+'"]');
+    if(target) setTimeout(function(){ target.scrollIntoView(); },30);
+  }
+}
+
+/* ================= RENDER: WATCH ================= */
+var playerTimer=null;
+function renderWatch(slug){
+  var c=CLIPS.filter(function(x){return x.slug===slug})[0];
+  if(!c){ location.hash="#/"; return; }
+  var title=c.title+" — "+c.punch+" | BlooperTube";
+  setMeta(title, c.desc);
+  setLD({"@context":"https://schema.org","@type":"VideoObject","name":c.title+" — "+catName(c.cat),"description":c.desc,
+    "uploadDate":c.date,"duration":"PT"+c.dur+"S",
+    "genre":catName(c.cat),"keywords":c.tags.join(", ")});
+  var upNext=CLIPS.filter(function(x){return x.cat===c.cat && x.slug!==c.slug})
+    .concat(CLIPS.filter(function(x){return x.cat!==c.cat && x.slug!==c.slug}).sort(function(a,b){return parseCount(b.views)-parseCount(a.views)}))
+    .slice(0,10);
+  var isSub=!!subscribed[c.cat];
+  $("#view-watch").innerHTML=
+   '<div class="watch-layout"><div>'
+  +'<div class="player"><div class="stage" id="stage" style="background:linear-gradient(135deg,'+c.g[0]+','+c.g[1]+')">'
+  +'<div id="stageInner"><button class="bigplay" id="playBtn" aria-label="Play '+esc(c.title)+'"><i></i></button>'
+  +'<div class="scene" style="margin-top:16px">'+esc(c.g[3])+'</div><div class="sub">A '+c.dur+'-second blooper — setup, slip, punchline.</div></div></div>'
+  +'<div class="progress"><i id="prog"></i></div>'
+  +'<div class="pcontrols"><button class="btn fire" id="playBtn2" type="button">▶ Play</button><span class="t" id="ptime">0:00 / 0:'+String(c.dur).padStart(2,"0")+'</span>'
+  +'<span class="punchline">'+esc(c.punch)+'</span></div></div>'
+  +'<h1 class="watch-title">'+esc(c.title)+'</h1>'
+  +'<div class="chanrow">'+chanAvatar(c.cat)
+  +'<div><div class="channame">'+esc(catName(c.cat))+'</div><div class="chansub">BlooperTube channel</div></div>'
+  +'<button class="subbtn'+(isSub?" subbed":"")+'" id="subBtn" type="button">'+(isSub?"Subscribed":"Subscribe")+'</button>'
+  +'<div class="actions"><button class="pill'+(isLiked(c.slug)?" liked":"")+'" id="likeBtn" type="button">'+IC.thumb+'<span>Like</span>&nbsp;<span id="likeCount">'+likeDisplay(c)+'</span></button>'
+  +'<button class="pill'+(isSaved(c.slug)?" saved":"")+'" id="saveBtn" type="button" data-save="'+c.slug+'">'+IC.bookmark+'<span data-save-label>'+(isSaved(c.slug)?"Saved":"Save")+'</span>&nbsp;Watch Later</button>'
+  +'<button class="pill'+(isFav(c.slug)?" liked":"")+'" type="button" data-fav="'+c.slug+'">'+IC.heart+'<span>Favorite</span></button>'
+  +'<button class="pill" id="shareBtn" type="button">'+IC.share+'Share</button>'
+  +'<a class="pill" href="'+reelURL(c)+'">'+IC.reels+'Watch as Reel</a></div></div>'
+  +'<div class="descbox"><div class="dmeta">'+c.views+' views • '+relTime(c.date)+' • '+likeDisplay(c)+' likes • Runtime 0:'+String(c.dur).padStart(2,"0")+' • Category: '+catName(c.cat)+'</div>'
+  +'<p>'+esc(c.desc)+'</p>'
+  +'<div class="tagrow">'+c.tags.map(function(t){return '<a href="#/search/'+encodeURIComponent(t)+'">#'+esc(t.replace(/\s/g,""))+'</a>'}).join("")+'</div></div>'
+  +'</div>'
+  +'<div class="upnext"><h2>Up next</h2>'+upNext.map(upNextRow).join("")+'</div>'
+  +'</div>';
+  renderChrome("");
+  showView("watch");
+  var playing=false, elapsed=0;
+  var scenes=["THE SETUP — confidence is high","IT'S HAPPENING — nobody can stop it","THE BLOOPER — "+c.g[3],"THE REACTION — instant classic","REPLAY IT — you know you want to"];
+  function tick(){
+    elapsed++;
+    var pct=Math.min(100, elapsed/c.dur*100);
+    document.getElementById("prog").style.width=pct+"%";
+    document.getElementById("ptime").textContent="0:"+String(elapsed).padStart(2,"0")+" / 0:"+String(c.dur).padStart(2,"0");
+    var si=Math.min(scenes.length-1, Math.floor(elapsed/c.dur*scenes.length));
+    document.getElementById("stageInner").innerHTML='<div class="scene">'+esc(scenes[si])+'</div><div class="sub">'+esc(c.punch)+'</div>';
+    if(elapsed>=c.dur){ stop(); toast("Blooper complete — replay it, or pick the next one in Up next"); }
+  }
+  function start(){ if(playing)return; if(elapsed>=c.dur)elapsed=0; playing=true; playerTimer=setInterval(tick,1000); document.getElementById("playBtn2").textContent="⏸ Pause"; }
+  function stop(){ playing=false; if(playerTimer)clearInterval(playerTimer); var b=document.getElementById("playBtn2"); if(b)b.textContent="▶ Play"; }
+  document.getElementById("playBtn").addEventListener("click",start);
+  document.getElementById("playBtn2").addEventListener("click",function(){ playing?stop():start(); });
+  document.getElementById("subBtn").addEventListener("click",function(){
+    subscribed[c.cat]=!subscribed[c.cat];
+    store.set("bt_subs",subscribed);
+    this.classList.toggle("subbed",subscribed[c.cat]);
+    this.textContent=subscribed[c.cat]?"Subscribed":"Subscribe";
+    toast(subscribed[c.cat]? "Subscribed to "+catName(c.cat)+" — new drops land on your home feed" : "Unsubscribed from "+catName(c.cat));
+  });
+  document.getElementById("likeBtn").addEventListener("click",function(){
+    var liked=toggleLike(c.slug);
+    this.classList.toggle("liked",liked);
+    document.getElementById("likeCount").textContent=likeDisplay(c);
+    if(liked) toast("Liked — thanks for the vote");
+  });
+  document.getElementById("shareBtn").addEventListener("click",function(){
+    shareClip(c);
+  });
+}
+
+/* ================= RENDER: CATEGORY (channel page) ================= */
+function renderCategory(k){
+  var cat=CATS[k]; if(!cat){location.hash="#/";return;}
+  var clips=CLIPS.filter(function(c){return c.cat===k});
+  setMeta(cat.name+" — Funny 25-Second Clips | BlooperTube", cat.seo);
+  setLD({"@context":"https://schema.org","@type":"CollectionPage","name":cat.name+" | BlooperTube","description":cat.seo,
+    "hasPart":clips.map(function(c){return {"@type":"VideoObject","name":c.title,"description":c.desc,"uploadDate":c.date,"duration":"PT"+c.dur+"S"}})});
+  var isSub=!!subscribed[k];
+  $("#view-category").innerHTML=
+   '<div class="chips">'+chipsHTML(k)+'</div>'
+  +'<div class="chanhead">'+chanAvatar(k,true)
+  +'<div><h1>'+cat.name+'</h1><div class="handle">@'+esc(cat.name.replace(/\s/g,""))+' • '+clips.length+' videos • Fresh drops, 25 seconds or less</div>'
+  +'<p class="blurb">'+esc(cat.seo)+'</p>'
+  +'<button class="subbtn'+(isSub?" subbed":"")+'" id="catSubBtn" type="button" style="margin:10px 0 0">'+(isSub?"Subscribed":"Subscribe")+'</button></div></div>'
+  +'<div class="grid">'+clips.map(clipCard).join("")+'</div>'
+  +'<div class="sec-head"><h2>More channels</h2></div><div class="catgrid">'
+  +Object.keys(CATS).filter(function(x){return x!==k}).map(function(x){return '<a class="catcard" href="'+catURL(x)+'"><h3>'+CATS[x].name+'</h3><p>'+esc(CATS[x].blurb)+'</p></a>'}).join("")+'</div>';
+  renderChrome("cat:"+k);
+  showView("category");
+  document.getElementById("catSubBtn").addEventListener("click",function(){
+    subscribed[k]=!subscribed[k];
+    store.set("bt_subs",subscribed);
+    this.classList.toggle("subbed",subscribed[k]);
+    this.textContent=subscribed[k]?"Subscribed":"Subscribe";
+    toast(subscribed[k]? "Subscribed to "+cat.name : "Unsubscribed from "+cat.name);
+  });
+}
+
+/* ================= RENDER: SEARCH ================= */
+function renderSearch(q){
+  q=(q||"").toLowerCase();
+  var hits=CLIPS.filter(function(c){ return (c.title+" "+c.desc+" "+c.tags.join(" ")+" "+catName(c.cat)).toLowerCase().indexOf(q)>-1; });
+  setMeta("Search: "+q+" — BlooperTube","Search results for "+q+" on BlooperTube: funny 25-second blooper clips.");
+  setLD(null);
+  $("#searchTitle").textContent='Results for “'+q+'” ('+hits.length+')';
+  $("#searchGrid").innerHTML=hits.map(clipCard).join("");
+  $("#searchEmpty").classList.toggle("hidden", hits.length>0);
+  renderChrome("");
+  showView("search");
+}
+
+/* ================= RENDER: SITEMAP ================= */
+function renderSitemap(){
+  setMeta("Video Sitemap — Every Clip | BlooperTube","Every BlooperTube clip and category page, listed for readers and search engines.");
+  var ld={"@context":"https://schema.org","@type":"ItemList","itemListElement":CLIPS.map(function(c,i){return {"@type":"ListItem","position":i+1,"name":c.title+" — "+catName(c.cat)}})};
+  setLD(ld);
+  var html='<h3>Homepage &amp; hubs</h3><a href="#/">Funny Bloopers — 25-Second Fail Clips (home)</a><a href="#/reels">Reels — full-screen vertical feed</a><a href="#/ideas">The 300-Idea Vault</a><a href="#/mining">Mining Alternatives Playbook</a><a href="#/studio">Creator Studio</a>';
+  Object.keys(CATS).forEach(function(k){
+    html+='<h3>'+CATS[k].name+' — channel page</h3><a href="'+catURL(k)+'">'+CATS[k].name+' — Funny 25-Second Clips | BlooperTube</a>';
+    CLIPS.filter(function(c){return c.cat===k}).forEach(function(c){
+      html+='<a href="'+clipURL(c)+'">'+esc(c.title)+' — '+esc(c.punch)+' | BlooperTube (0:'+String(c.dur).padStart(2,"0")+')</a>';
+    });
+  });
+  $("#sitemapBody").innerHTML=html;
+  renderChrome("sitemap");
+  showView("sitemap");
+}
+
+/* ================= RENDER: MINING ================= */
+function renderMining(){
+  setMeta("Mining Alternatives — Legit Playbook | BlooperTube","Legit Bitcoin mining alternatives you can run from anywhere: hosted mining in Texas, buying the coin, mini lottery miners, mining pools, and why used ASICs and motel-power mining don't pay.");
+  setLD(null);
+  $("#miningCols").innerHTML=MINING.map(function(m){
+    return '<div class="panel"><h3>'+esc(m.t)+'</h3><ul>'+m.items.map(function(i){return '<li>'+esc(i)+'</li>'}).join("")+'</ul></div>';
+  }).join("");
+  renderChrome("mining");
+  showView("mining");
+}
+
+/* ================= 300 IDEAS ================= */
+var IDEA_KINDS=["Blooper to film","SEO title","Free outreach","Money route","Mining alternative","Legal money (yours)"];
+var ideaSeeds={
+ "Blooper to film":["Film a {thing} fail in one take, punchline in the last 3 seconds","Catch a {thing} moment at the shop and cut it to exactly 25 seconds","Stage a safe, harmless {thing} blooper with the mascot reacting","Remake your best {thing} clip from a new angle for a sequel","Film the 'before confidence / after reality' split on a {thing} job"],
+ "SEO title":["'{Thing} Went Wrong in 5 Seconds — Funny Blooper' as the clip title","'{Thing}? Watch This Fail First — 25-Second Blooper'","'Nobody Expected the {Thing} to Do THAT — BlooperTube'","'{Thing} Fail Caught on Camera — Funniest 25 Seconds Today'","'When the {Thing} Fights Back — Mechanic Blooper'"],
+ "Free outreach":["Post today's clip natively to YouTube Shorts with a problem-first title","Pin the clip link in a relevant Facebook group thread (no spam — add a real comment)","Answer one Reddit 'what could go wrong' thread with the matching clip","Add the clip to your Google Business Profile as a post","Cross-post the animal clip to Pinterest Idea Pins with a keyword title"],
+ "Money route":["End-card every mechanic blooper with 'Houston? I fix it — Dahle Mechanics'","Put the Amazon tag (dahlemechanic-20) link for the tool in the clip under the YouTube description","Sell one 'your logo here' end-card slot per week to a local shop","Turn the week's top clip into a merch caption and post the shirt link","Bundle 10 clips as a 'shop humor pack' for waiting-room TVs, priced per shop"],
+ "Mining alternative":["Get a written hosted-mining quote from one Texas provider and file it — compare, don't commit","Price one current-gen machine against one used one, including daily power cost, before any purchase","Set a small weekly Bitcoin buy from job profit instead of buying hardware","Read one mining pool's fee page end-to-end and note the payout threshold","Calculate YOUR break-even: machine cost ÷ daily net — if it's over 3 years, pass"],
+ "Legal money (yours)":["Send one written payment reminder for one unpaid invoice — polite, dated, with the amount","Add '50% deposit before parts' to every new quote starting today","Photograph every finished job and text it to the customer with the invoice — paper trail in one move","Put the job, price and date in writing (even a text) BEFORE turning a wrench","Calendar a 7-day and 14-day follow-up for every open invoice until it's paid"]
+};
+var things=["10mm socket","goat","wedding cake","treadmill","creeper","pancake flip","office chair","grill","forklift","blender","trampoline","ring bearer","fake spider","ladder","golf swing","picnic dog","flour mixer","bucket prank","groomsman","ceiling pancake"];
+var IDEAS=[];
+(function(){
+  var kinds=Object.keys(ideaSeeds);
+  var n=0;
+  while(IDEAS.length<300){
+    var kind=kinds[n%kinds.length];
+    var list=ideaSeeds[kind];
+    var seed=list[Math.floor(n/kinds.length)%list.length];
+    var thing=things[Math.floor(n/(kinds.length*list.length))%things.length];
+    var text=seed.replace("{thing}",thing).replace("{Thing}",thing.charAt(0).toUpperCase()+thing.slice(1));
+    IDEAS.push({n:IDEAS.length+1,kind:kind,text:text});
+    n++;
+  }
+})();
+var ideaFilter="All";
+var ideaShown=120;
+function renderIdeas(){
+  setMeta("The 300-Idea Vault | BlooperTube","300 numbered ideas: bloopers to film, SEO titles, free outreach moves, money routes, legit mining alternatives and legal ways to collect money you're already owed.");
+  setLD(null);
+  $("#ideaFilters").innerHTML=["All"].concat(IDEA_KINDS).map(function(k){
+    return '<button type="button" data-k="'+k+'" class="'+(ideaFilter===k?"on":"")+'">'+k+'</button>';
+  }).join("");
+  document.querySelectorAll("#ideaFilters button").forEach(function(b){
+    b.addEventListener("click",function(){ ideaFilter=b.getAttribute("data-k"); ideaShown=120; renderIdeas(); });
+  });
+  drawIdeas();
+  renderChrome("ideas");
+  showView("ideas");
+}
+function drawIdeas(){
+  var q=($("#ideaSearch").value||"").toLowerCase();
+  var hits=IDEAS.filter(function(i){ return (ideaFilter==="All"||i.kind===ideaFilter) && (i.text+" "+i.kind).toLowerCase().indexOf(q)>-1; });
+  var shown=Math.min(ideaShown,hits.length);
+  $("#ideaCount").textContent="Showing "+shown+" of "+hits.length+" matching ideas — all 300 are in the vault";
+  $("#ideaList").innerHTML=hits.slice(0,ideaShown).map(function(i){
+    return '<div class="idea"><span class="kind">#'+i.n+" • "+esc(i.kind)+'</span>'+esc(i.text)+'</div>';
+  }).join("") + (hits.length>ideaShown? '<p style="grid-column:1/-1;color:var(--muted)">…and '+(hits.length-ideaShown)+' more below — tap “Show more ideas” to keep going through the vault.</p>':"");
+  var mb=$("#ideaMoreBtn");
+  if(mb){ mb.classList.toggle("hidden", hits.length<=ideaShown); mb.textContent="Show more ideas ("+(hits.length-ideaShown)+" remaining)"; }
+}
+document.getElementById("ideaSearch").addEventListener("input",function(){ ideaShown=120; drawIdeas(); });
+document.getElementById("ideaMoreBtn").addEventListener("click",function(){ ideaShown+=120; drawIdeas(); });
+
+/* ================= STUDIO: ONE-CLICK ================= */
+var studioState=store.get("bt_studio",{handled:0,clicks:0,done:[],ideas:false,auto:false});
+var handled=studioState.handled||0, clicks=studioState.clicks||0;
+var ideasApproved=!!studioState.ideas;
+var QUEUE=CLIPS.slice(0,6).map(function(c){return {label:"Publish clip: "+c.title,st:"pend"}})
+  .concat([{label:"Post 300-Idea Vault batch to all portals",st:"pend"},{label:"Submit video sitemap in Search Console",st:"pend"},{label:"Cross-post today's rotation (24/8 schedule)",st:"pend"},{label:"Send follow-ups on open mining quotes",st:"pend"}]);
+QUEUE.forEach(function(q,i){ if(studioState.done && studioState.done[i]) q.st="done"; });
+function saveStudio(){
+  store.set("bt_studio",{handled:handled,clicks:clicks,ideas:ideasApproved,auto:!!document.getElementById("autoApprove").checked,
+    done:QUEUE.map(function(q){return q.st==="done"})});
+}
+function drawQueue(){
+  $("#queueList").innerHTML=QUEUE.map(function(q){ return '<div class="qitem"><span>'+esc(q.label)+'</span><span class="st '+(q.st==="done"?"done":"pend")+'">'+(q.st==="done"?"✓ APPROVED":"WAITING")+'</span></div>'; }).join("");
+  $("#approveCount").innerHTML='Approvals handled for you so far: <b>'+handled+'</b> — your clicks used: <b>'+clicks+'</b>';
+}
+function approveAll(source){
+  var pend=QUEUE.filter(function(q){return q.st!=="done"});
+  var ideaAdd=ideasApproved?0:300;
+  var added=pend.length+ideaAdd;
+  pend.forEach(function(q){q.st="done"});
+  if(ideaAdd>0) ideasApproved=true;
+  handled+=added;
+  if(source==="click") clicks+=1;
+  saveStudio();
+  drawQueue();
+  if(added===0) toast("Everything is already approved — nothing new to handle, so the counter stays put.");
+  else toast("Done in ONE click: "+pend.length+" queue items"+(ideaAdd?" + all 300 ideas":"")+" approved. That's the whole day handled.");
+}
+function renderStudio(){
+  setMeta("Creator Studio — One-Click Approvals | BlooperTube","Approve the whole BlooperTube queue in one click, or turn on Auto-Approve and never click again.");
+  setLD(null);
+  document.getElementById("autoApprove").checked=!!studioState.auto;
+  drawQueue();
+  renderChrome("studio");
+  showView("studio");
+}
+document.getElementById("approveAllBtn").addEventListener("click",function(){ approveAll("click"); });
+document.getElementById("autoApprove").addEventListener("change",function(){
+  studioState.auto=this.checked;
+  if(this.checked){ approveAll("auto"); toast("Auto-Approve is ON — from here, everything approves itself. Zero clicks a day."); }
+  else { saveStudio(); toast("Auto-Approve off — the one-click button still handles everything at once."); }
+});
+
+/* ================= ROUTER ================= */
+function route(){
+  if(playerTimer){clearInterval(playerTimer); playerTimer=null;}
+  stopReel();
+  if(reelObserver){reelObserver.disconnect(); reelObserver=null;}
+  var h=location.hash||"#/";
+  var parts=h.replace(/^#\//,"").split("/");
+  if(h==="#/"||h==="#"){ homeFilter="all"; renderHome(); }
+  else if(parts[0]==="watch"){ renderWatch(parts[1]); }
+  else if(parts[0]==="reels"){ renderReels(parts[1]||null); }
+  else if(parts[0]==="category"){ renderCategory(parts[1]); }
+  else if(parts[0]==="search"){ renderSearch(decodeURIComponent(parts.slice(1).join("/")||"")); }
+  else if(parts[0]==="studio"){ renderStudio(); }
+  else if(parts[0]==="saved"){ renderSaved(); }
+  else if(parts[0]==="favorites"){ renderFavorites(); }
+  else if(parts[0]==="family"){ renderFamily(); }
+  else if(parts[0]==="ideas"){ renderIdeas(); }
+  else if(parts[0]==="mining"){ renderMining(); }
+  else if(parts[0]==="sitemap"){ renderSitemap(); }
+  else { homeFilter="all"; renderHome(); }
+}
+window.addEventListener("hashchange",route);
+document.getElementById("searchForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var q=document.getElementById("q").value.trim();
+  if(q) location.hash="#/search/"+encodeURIComponent(q);
+});
+route();
+</script>
+<!-- BEGIN Dahle App Family cross-promo strip — app-broadcast-2026-12-18 -->
+<section id="dahle-app-family" style="margin:32px auto;max-width:880px;padding:20px 18px;border:2px solid #f5b301;border-radius:14px;background:#141414;color:#f2f2f2;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;text-align:center;">
+  <h2 style="margin:0 0 4px;font-size:1.35rem;letter-spacing:.02em;">More from Dahle App Family&#8482;</h2>
+  <p style="margin:0 0 16px;color:#c9c9c9;font-size:.95rem;">Free apps &amp; games from Dahle Contracting&#8482; — Houston, Texas</p>
+  <a href="https://apps.microsoft.com/detail/9PGX5H9SGHDL" target="_blank" rel="noopener" style="display:block;margin:0 auto 14px;max-width:560px;padding:14px 16px;border-radius:10px;background:#f5b301;color:#141414;text-decoration:none;">
+    <strong style="font-size:1.1rem;">&#11088; Dahle Main Hub&#8482;</strong><br>
+    <span style="font-size:.92rem;">The front door to the whole Dahle App Family&#8482; — every Dahle app in one place. Get it free on the Microsoft Store.</span>
+  </a>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+    <a href="https://apps.microsoft.com/detail/9P8WSGBTH4LF" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>Dirt King&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">Dig. Load. Haul. Get paid. The excavator job game — run the quarry, work contracts, build your fleet.</span>
+    </a>
+    <a href="https://apps.microsoft.com/detail/9N8Q0PSFLXWR" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>Kids Learning Adventure&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">34 learning games, 170 levels for ages 3–7. No ads, no purchases, no accounts.</span>
+    </a>
+    <a href="https://apps.microsoft.com/detail/9N6R911PLJB3" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>WrenchReels&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">Real wrench work, one reel at a time — 1,000+ mechanic &amp; handyman reels from Dahle Mechanics&#8482;, Houston.</span>
+    </a>
+    <a href="https://apps.microsoft.com/detail/9N430G1V1H72" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>ToolMaster Academy&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">Bite-size mechanic &amp; handyman quiz lessons — earn XP, keep your streak, climb the league.</span>
+    </a>
+  </div>
+  <p style="margin:14px 0 0;font-size:.85rem;color:#c9c9c9;">Tools &amp; gear we use (Amazon — affiliate link, we may earn a commission): <a href="https://www.amazon.com/?tag=dahlemechanic-20" target="_blank" rel="noopener" style="color:#f5b301;">amazon.com/?tag=dahlemechanic-20</a></p>
+</section>
+<!-- END Dahle App Family cross-promo strip -->
+
+</body>
+</html>

@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0e7c7b">
+<meta name="description" content="Robot Lab is a kids STEM building game: design and build your own robot, race it against the clock, and bridge it across tricky gaps. Fun engineering and problem-solving games for kids who love to build.">
+<meta property="og:title" content="Robot Lab — Build, Race & Bridge | Kids Robot Building Game">
+<meta property="og:description" content="Robot Lab is a kids STEM building game: design and build your own robot, race it against the clock, and bridge it across tricky gaps. Fun engineering and problem-solving games for kids who love to build.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Robot Lab — Build, Race & Bridge | Kids Robot Building Game">
+<meta name="twitter:description" content="Robot Lab is a kids STEM building game: design and build your own robot, race it against the clock, and bridge it across tricky gaps. Fun engineering and problem-solving games for kids who love to build.">
+<title>Robot Lab — Build, Race & Bridge | Kids Robot Building Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e8f3f1; --panel:#ffffff; --panel2:#fff7e6; --ink:#14232a; --muted:#5a6d73;
+  --teal:#0e7c7b; --teal-dark:#0a5e5d; --orange:#ff6b35; --yellow:#ffc529; --green:#2fb457;
+  --red:#e94f37; --blue:#247ba0; --line:#d3e2df; --track:#ffe9c7; --shadow:0 10px 30px rgba(20,35,42,.12);
+  --radius:20px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1e22; --panel:#182d32; --panel2:#22332a; --ink:#eef7f5; --muted:#a8bcb9; --line:#2e4a4f; --track:#2b3f2a; --shadow:0 10px 30px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Nunito",system-ui,sans-serif;background:var(--bg);color:var(--ink);background-image:radial-gradient(var(--line) 1.2px, transparent 1.2px);background-size:26px 26px}
+button{font-family:inherit;cursor:pointer;min-height:44px}
+h1,h2,h3{font-family:"Fredoka",sans-serif;line-height:.95;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 16px 40px}
+.hero{display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:center;background:var(--teal);color:white;border-radius:24px;padding:18px 18px 16px;box-shadow:var(--shadow);overflow:hidden;position:relative}
+.hero:after{content:"⚙  ✦  ⚙";position:absolute;right:14px;top:10px;opacity:.25;letter-spacing:8px;font-size:20px}
+.prof{width:104px;height:104px;border-radius:50%;background:#ffe29a;border:4px solid white;display:grid;place-items:center;font-size:58px;position:relative}
+.prof span{position:absolute;top:2px;right:2px;background:var(--orange);color:white;font-size:11px;font-weight:900;padding:4px 7px;border-radius:999px;transform:rotate(8deg)}
+.hero h1{font-size:clamp(32px,6vw,58px);letter-spacing:.2px}
+.hero h1 em{color:var(--yellow);font-style:normal}
+.hero p{margin:8px 0 0;font-weight:800;opacity:.95;max-width:640px;line-height:1.35}
+.speech{margin-top:12px;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;box-shadow:var(--shadow)}
+.speech b{color:var(--teal)}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.badge{border:2px dashed var(--line);background:var(--panel);border-radius:999px;padding:8px 12px;font-weight:900;font-size:13px}
+.badge.earned{border-style:solid;background:#e7f8ec;border-color:var(--green);color:#14632e}
+@media(prefers-color-scheme:dark){.badge.earned{color:#8be09e}}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.tab{border:3px solid var(--line);background:var(--panel);border-radius:16px;padding:12px 8px;font-weight:900;font-size:16px;color:var(--ink)}
+.tab small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.tab.active{border-color:var(--orange);background:var(--panel2);box-shadow:0 6px 0 var(--orange)}
+.panel{display:none;background:var(--panel);border:2px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.panel.active{display:block}
+.panel-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.panel-head h2{font-size:32px}
+.panel-head p{margin:4px 0 0;color:var(--muted);font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}.hero{grid-template-columns:84px 1fr}.prof{width:80px;height:80px;font-size:44px}}
+@media(max-width:520px){.tab{font-size:13px;padding:10px 4px}.tab small{font-size:11px}.panel-head h2{font-size:26px}.hero h1{font-size:30px}}
+.stage{background:linear-gradient(180deg,#bfeef2 0 62%,#ffe1a8 62% 100%);border-radius:18px;border:2px solid var(--line);min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;position:relative;overflow:hidden}
+@media(prefers-color-scheme:dark){.stage{background:linear-gradient(180deg,#173f4a 0 62%,#4a3a1e 62% 100%)}}
+.stage:before{content:"LAB 01 • INVENTION FLOOR";position:absolute;top:10px;left:12px;font-size:11px;font-weight:900;letter-spacing:.12em;opacity:.6}
+#robotSvg{width:min(300px,78vw);height:auto;filter:drop-shadow(0 12px 10px rgba(0,0,0,.2))}
+.robot-name{font-family:"Fredoka";font-size:26px;background:white;color:#14232a;padding:6px 16px;border-radius:999px;border:2px solid #14232a;margin-top:8px}
+.stats{width:100%;margin-top:14px;background:rgba(255,255,255,.9);color:#14232a;border-radius:14px;padding:12px}
+.stat{display:grid;grid-template-columns:72px 1fr 28px;gap:8px;align-items:center;font-weight:900;font-size:13px;margin:6px 0}
+.bar{height:12px;background:#e5e5e5;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);border-radius:999px;transition:width .3s}.bar.orange i{background:var(--orange)}.bar.yellow i{background:#e9a800}
+.group{margin-bottom:16px}.group h3{font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:8px}.group h3 span{background:var(--yellow);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:520px){.choices{grid-template-columns:1fr 1fr}}
+.choice{border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:10px;text-align:left}
+.choice strong{display:block;font-size:15px}.choice small{color:var(--muted);font-weight:700;line-height:1.2;display:block}
+.choice.sel{border-color:var(--teal);background:#e6f4f3;box-shadow:0 4px 0 var(--teal)}
+@media(prefers-color-scheme:dark){.choice.sel{background:#1d3d3f}}
+.swatches{display:flex;gap:8px}.swatch{width:44px;height:44px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 2px var(--line)}.swatch.sel{box-shadow:0 0 0 4px var(--ink)}
+.btn{border:none;border-radius:14px;padding:12px 18px;font-weight:900;font-size:16px;background:var(--orange);color:white;box-shadow:0 5px 0 #c94f26}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c94f26}
+.btn.teal{background:var(--teal);box-shadow:0 5px 0 var(--teal-dark)}.btn.ghost{background:var(--panel);color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:800;font-size:16px;min-height:48px}
+/* Race */
+.track{border-radius:18px;overflow:hidden;border:2px solid var(--line)}
+.lane{position:relative;height:92px;background:var(--track);border-bottom:2px dashed rgba(0,0,0,.2);padding:8px}
+.lane:last-child{border-bottom:none}
+.lane label{font-weight:900;font-size:13px;background:rgba(255,255,255,.85);color:#14232a;padding:3px 8px;border-radius:999px;position:relative;z-index:2}
+.lane .finish{position:absolute;right:0;top:0;bottom:0;width:34px;background:repeating-conic-gradient(#111 0 25%, #fff 0 50%) 0 0/16px 16px;opacity:.9}
+.racer{position:absolute;bottom:6px;left:2%;font-size:46px;transition:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25));z-index:1}
+.racer.you{font-size:54px}
+.result{margin-top:14px;border-radius:14px;padding:14px;background:var(--panel2);border:2px solid var(--yellow);font-weight:900;display:none}
+.result.show{display:block}
+/* Bridge */
+.bridge-scene{position:relative;height:300px;border-radius:18px;overflow:hidden;border:2px solid var(--line);background:linear-gradient(180deg,#aee3f5 0 55%,#8a5a33 55% 100%)}
+@media(prefers-color-scheme:dark){.bridge-scene{background:linear-gradient(180deg,#173f4a 0 55%,#3d2c1c 55% 100%)}}
+.cliff{position:absolute;bottom:0;width:22%;height:45%;background:#6b4a2f}
+.cliff.left{left:0}.cliff.right{right:0}
+.cliff:before{content:"";position:absolute;top:0;left:0;right:0;height:14px;background:#57a65a}
+.chasm-label{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:white;font-weight:900;background:rgba(0,0,0,.35);padding:4px 10px;border-radius:999px;font-size:12px}
+.planks{position:absolute;left:22%;right:22%;top:calc(55% - 14px);display:grid;grid-template-columns:repeat(5,1fr);gap:3px;height:22px}
+.plank{border-radius:4px;border:2px dashed rgba(0,0,0,.35);background:rgba(255,255,255,.35);display:grid;place-items:center;font-size:11px;font-weight:900;color:#222;cursor:pointer;min-height:44px;margin-top:-11px}
+.plank.wood{background:#c98a4b;border-style:solid}.plank.steel{background:#aebbc4;border-style:solid}.plank.carbon{background:#263238;color:#7CFC9A;border-style:solid}
+.supports{position:absolute;left:22%;right:22%;top:calc(55% + 10px);height:120px;pointer-events:none}
+.support{position:absolute;width:12px;background:#8d6e63;top:0;height:0;transition:height .3s}
+.support.on{height:110px}
+#bridgeBot{position:absolute;top:calc(55% - 78px);left:6%;font-size:52px;transition:left 2.6s linear, top .6s, transform .6s;z-index:3}
+.meter{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.meter div{background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:12px}
+.meter b{font-size:24px;display:block}
+.tip{background:#eef7ff;border-left:6px solid var(--blue);padding:12px 14px;border-radius:10px;font-weight:700;margin-top:14px}
+@media(prefers-color-scheme:dark){.tip{background:#1a3442}}
+.kbd{font-size:13px;color:var(--muted);font-weight:800}
+.mission{margin-top:12px;background:var(--panel);border:2px solid var(--yellow);border-radius:16px;padding:12px 14px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:var(--shadow)}
+.mission-tag{font-size:12px;font-weight:900;letter-spacing:.08em;color:var(--orange)}
+.mission-text{font-family:"Fredoka";font-size:20px;margin-top:2px}
+.mission-sub{color:var(--muted);font-weight:800;font-size:13px;margin-top:2px}
+.mission-side{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.scorebox{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:900;font-size:12px;text-align:center}
+.scorebox b{display:block;font-size:20px}
+.nextrow{display:none;gap:8px;flex-wrap:wrap;margin-top:12px}
+.nextrow.show{display:flex}
+.master{margin-top:12px;background:linear-gradient(90deg,var(--yellow),#ffd968);color:#14232a;border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+.master h3{font-size:22px}
+.master p{margin:4px 0 10px;font-weight:800}
+/* Daily Build challenge */
+.dailybuild{margin-bottom:16px;background:var(--panel2);border:2px dashed var(--orange);border-radius:16px;padding:12px 14px}
+.dailybuild .mission-tag{color:var(--orange)}
+.dailybuild .db-goal{font-family:"Fredoka";font-size:20px;margin-top:2px}
+.dailybuild .db-status{font-weight:800;font-size:13px;color:var(--muted);margin-top:4px}
+.dailybuild .db-status.done{color:var(--green)}
+/* Trophy Garage */
+.garage{margin-top:18px;background:var(--panel);border:2px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.garage h2{font-size:28px}
+.garage p.sub{margin:4px 0 12px;color:var(--muted);font-weight:700}
+.trophy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.trophy-card{background:var(--panel2);border:2px solid var(--yellow);border-radius:14px;padding:12px 14px}
+.trophy-card h3{font-size:18px;margin-bottom:6px}
+.trophy-card ul{list-style:none;margin:0;padding:0;font-weight:800;font-size:14px;line-height:1.55}
+.garage-empty{font-weight:800;color:var(--muted);background:var(--panel2);border:2px dashed var(--line);border-radius:14px;padding:14px}
+/* Dahle App Family */
+.family{margin-top:18px;background:var(--panel);border:2px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.family h2{font-size:28px}
+.family p.sub{margin:4px 0 12px;color:var(--muted);font-weight:700}
+.family .hub-link{display:flex;align-items:center;gap:10px;background:var(--teal);color:#fff;text-decoration:none;border-radius:14px;padding:14px 16px;font-family:"Fredoka";font-size:19px;box-shadow:0 5px 0 var(--teal-dark);margin-bottom:16px}
+.family .hub-link small{display:block;font-family:"Nunito";font-weight:800;font-size:13px;opacity:.92}
+.family h3{font-size:17px;margin:16px 0 8px;color:var(--teal-dark)}
+@media(prefers-color-scheme:dark){.family h3{color:var(--yellow)}}
+.fam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.fam-grid a{display:block;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:900;font-size:14px;color:var(--ink);text-decoration:none}
+.fam-grid a:active{transform:translateY(2px)}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="prof">👨‍🔬<span>DR. BOLT</span></div>
+    <div>
+      <h1>Robot Lab — <em>Build It, Race It, Bridge It</em></h1>
+      <p>A robot building game for kids: build a robot, race it down the lab track, then engineer a bridge strong enough to get it across the chasm! One of the kids STEM games where every part you pick changes how you play.</p>
+    </div>
+  </header>
+
+  <div class="speech"><div style="font-size:28px">💬</div><p style="margin:2px 0"><b>Professor Bolt says:</b> <span id="profText">Welcome to my lab! Pick a head, body and wheels — every part changes your robot. Wild hair, serious science.</span></p></div>
+
+  <div class="badges">
+    <div class="badge" id="badgeBuild">🔧 Builder — not yet</div>
+    <div class="badge" id="badgeRace">🏁 Racer — not yet</div>
+    <div class="badge" id="badgeBridge">🌉 Bridge Engineer — not yet</div>
+  </div>
+
+  <div class="mission" id="missionCard">
+    <div>
+      <div class="mission-tag">📅 TODAY'S MISSION — NEW EVERY DAY!</div>
+      <div class="mission-text" id="missionText">Loading today's mission…</div>
+      <div class="mission-sub" id="missionStatus">Finish it to earn +50 Lab Points. Your robot, badges and points are saved on this device — come back tomorrow for a new mission!</div>
+    </div>
+    <div class="mission-side">
+      <div class="scorebox">⭐ Lab Points<b id="scoreVal">0</b></div>
+      <div class="scorebox">🔥 Day Streak<b id="streakVal">1</b></div>
+      <button class="btn ghost" id="shareBtn">📣 Share My Robot</button>
+      <a class="btn ghost" href="#family">👨‍👩‍👧 Dahle App Family™</a>
+      <a class="btn ghost" href="#garage">🏆 Trophy Garage</a>
+    </div>
+  </div>
+
+  <div class="master" id="masterBanner" hidden>
+    <h3>🏆 MASTER ENGINEER!</h3>
+    <p>You earned all 3 badges — Builder, Racer and Bridge Engineer. The lab is yours now: chase today's mission, beat your Lab Points best, or invent a wild new bot and run the loop again!</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn teal" id="masterRaceBtn">🏁 Race Again</button><button class="btn ghost" id="masterBuildBtn">🔧 Build a New Bot</button><button class="btn ghost" id="masterBridgeBtn">🌉 Bridge Challenge</button></div>
+  </div>
+
+  <nav class="tabs" aria-label="Lab stations">
+    <button class="tab active" data-tab="build">1 · BUILD<small>Assemble your robot</small></button>
+    <button class="tab" data-tab="race">2 · RACE<small>Beat the rival bots</small></button>
+    <button class="tab" data-tab="bridge">3 · BRIDGE<small>Cross the chasm</small></button>
+  </nav>
+
+  <!-- BUILD -->
+  <section class="panel active" id="panel-build">
+    <div class="panel-head"><div><h2>🔧 Build-A-Bot Workshop — Build a Robot Game</h2><p>Tap a part to swap it in. Watch the stats change in this build a robot game!</p></div><button class="btn ghost" id="randomBtn">🎲 Surprise Me!</button></div>
+    <div class="dailybuild" id="dailyBuildCard">
+      <div class="mission-tag">🗓️ DAILY BUILD CHALLENGE — A NEW ONE EVERY DAY!</div>
+      <div class="db-goal" id="dbGoal">Loading today's challenge…</div>
+      <div class="db-status" id="dbStatus">Build a bot that hits the goal inside today's parts budget to earn +30 Lab Points.</div>
+    </div>
+    <div class="grid2">
+      <div class="stage">
+        <div id="robotSvg"></div>
+        <div class="robot-name" id="robotNameLabel">BOLT JUNIOR</div>
+        <div class="stats">
+          <div class="stat"><span>⚡ SPEED</span><div class="bar"><i id="barSpeed"></i></div><span id="valSpeed">0</span></div>
+          <div class="stat"><span>💪 POWER</span><div class="bar orange"><i id="barPower"></i></div><span id="valPower">0</span></div>
+          <div class="stat"><span>🧠 BRAIN</span><div class="bar yellow"><i id="barBrain"></i></div><span id="valBrain">0</span></div>
+          <div class="stat"><span>⚖️ WEIGHT</span><div class="bar"><i id="barWeight" style="background:#888"></i></div><span id="valWeight">0</span></div>
+        </div>
+      </div>
+      <div>
+        <label style="font-weight:900">Robot name <input type="text" id="nameInput" value="Bolt Junior" maxlength="20" style="margin-top:6px"></label>
+        <div style="height:14px"></div>
+        <div class="group"><h3><span>1</span> Head</h3><div class="choices" id="choices-head"></div></div>
+        <div class="group"><h3><span>2</span> Body</h3><div class="choices" id="choices-body"></div></div>
+        <div class="group"><h3><span>3</span> Legs / Wheels</h3><div class="choices" id="choices-legs"></div></div>
+        <div class="group"><h3><span>4</span> Paint job</h3><div class="swatches" id="swatches"></div></div>
+        <button class="btn teal" id="toRaceBtn" style="width:100%">✅ Robot Ready — Take Me Racing →</button>
+        <p class="kbd" style="margin-top:10px">Tip: Wheels are fast but light. Tank treads are strong and heavy — remember that weight at the bridge!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RACE -->
+  <section class="panel" id="panel-race">
+    <div class="panel-head"><div><h2>🏁 The Great Lab Race — Racing Robot Game</h2><p>Your robot vs. Rustbucket and Turbo Toaster in this racing robot game. Smash BOOST to help yours!</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="boostBtn" disabled>⚡ BOOST!</button><button class="btn teal" id="raceBtn">🚦 Start Race</button></div></div>
+    <div class="track" id="track">
+      <div class="lane"><label id="laneYou">YOU — Bolt Junior</label><div class="racer you" id="racer0">🤖</div><div class="finish"></div></div>
+      <div class="lane"><label>RUSTBUCKET</label><div class="racer" id="racer1">🦾</div><div class="finish"></div></div>
+      <div class="lane"><label>TURBO TOASTER</label><div class="racer" id="racer2">🍞</div><div class="finish"></div></div>
+    </div>
+    <div class="result" id="raceResult"></div>
+    <div class="nextrow" id="raceNext"><button class="btn teal" id="toBridgeBtn">🌉 Next: Bridge Challenge →</button><button class="btn ghost" id="raceAgainBtn">🏁 Race Again</button></div>
+    <div class="tip"><strong>How it works:</strong> Your SPEED stat from the Build station is your engine here. Low speed? Go back and swap in rocket parts — that's real engineering: test, change, test again.</div>
+  </section>
+
+  <!-- BRIDGE -->
+  <section class="panel" id="panel-bridge">
+    <div class="panel-head"><div><h2>🌉 Bridge Builder Challenge — Engineering Games for Kids</h2><p>Tap each gap slot to cycle: empty → wood → steel → super-carbon. Add supports underneath — engineering games for kids, hands-on!</p></div><button class="btn teal" id="testBridgeBtn">🤖 Test the Bridge!</button></div>
+    <div class="bridge-scene">
+      <div class="cliff left"></div><div class="cliff right"></div>
+      <div class="supports"><div class="support" id="sup0" style="left:28%"></div><div class="support" id="sup1" style="left:62%"></div></div>
+      <div class="planks" id="planks"></div>
+      <div id="bridgeBot">🤖</div>
+      <div class="chasm-label">⚠️ THE CHASM ⚠️</div>
+    </div>
+    <div class="meter">
+      <div>Bridge strength<b id="strengthVal">0</b><span class="kbd">Wood 2 · Steel 5 · Carbon 8 · Each support +4</span></div>
+      <div>Robot weight to carry<b id="weightVal">0</b><span class="kbd">Every slot must be filled — a gap = a fall!</span></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn ghost" id="supportBtn">🏗️ Toggle Supports (2 pillars)</button>
+      <button class="btn ghost" id="clearBridgeBtn">🧹 Clear Bridge</button>
+      <button class="btn ghost" id="strongBridgeBtn">💡 Professor's Hint Bridge</button>
+    </div>
+    <div class="result" id="bridgeResult"></div>
+    <div class="nextrow" id="bridgeNext"><button class="btn teal" id="againRaceBtn">🏁 Race Again</button><button class="btn ghost" id="againBuildBtn">🔧 Build a New Bot</button></div>
+    <div class="tip"><strong>Professor's hint:</strong> A heavy tank-tread robot needs steel or carbon — wood alone will snap. A light wheely robot can sneak across on wood + supports.</div>
+  </section>
+
+  <!-- TROPHY GARAGE -->
+  <section class="garage" id="garage">
+    <h2>🏆 Trophy Garage</h2>
+    <p class="sub">Every robot you race and bridge earns its own shelf here — best race times, race wins, bridge crossings and records, saved on this device.</p>
+    <div id="trophyList"></div>
+  </section>
+
+  <!-- DAHLE APP FAMILY -->
+  <section class="family" id="family">
+    <h2>👨‍👩‍👧 Dahle App Family™</h2>
+    <p class="sub">Robot Lab™ is one of the Dahle family of apps. Tap any app to open it — games, business tools, kids learning and more.</p>
+    <a class="hub-link" href="../dahle-promo-hub/"><span style="font-size:26px">🌟</span><span>See all apps in one place — Dahle Promo Hub<small>Every Dahle app, gathered in one spot.</small></span></a>
+
+    <h3>💼 Business Tools</h3>
+    <div class="fam-grid">
+      <a href="../before-after-trade-photo-maker/">Before &amp; After Photo Maker™</a>
+      <a href="../bidboard/">BidBoard™</a>
+      <a href="../booked-solid-booking-reminders/">Booked Solid™</a>
+      <a href="../contractor-job-board-houston/">Contractor Job Board — Houston</a>
+      <a href="../crewchat/">CrewChat™</a>
+      <a href="../dahle-job-cam/">Dahle Job Cam™</a>
+      <a href="../instant-quote-contractor-quotes-invoices/">Instant Quote™</a>
+      <a href="../lead-generator/">Lead Generator™</a>
+      <a href="../poolpro-manager/">PoolPro Manager™</a>
+      <a href="../price-book-pro-what-should-i-charge/">Price Book Pro™</a>
+      <a href="../quotecam/">QuoteCam™</a>
+      <a href="../review-rocket-automatic-review-requests/">Review Rocket™</a>
+      <a href="../shirt-order/">Shirt Order™</a>
+      <a href="../maintenance-app/">YouMaintain™</a>
+    </div>
+
+    <h3>🎮 Games</h3>
+    <div class="fam-grid">
+      <a href="../a-e-artificial-emotions-life-simulator-2/">A.E. Life Simulator™</a>
+      <a href="../boltpop/">BoltPop™</a>
+      <a href="../cratestack/">CrateStack™</a>
+      <a href="../creeper-kart-tool-edition/">Creeper Kart™</a>
+      <a href="../dahle-arcade-all-my-games/">Dahle Arcade™</a>
+      <a href="../dahle-valley/">Dahle Valley™</a>
+      <a href="../dragon-ball-z-vs-sonic-clash-of-speed-power/">Dragon Ball Z vs Sonic</a>
+      <a href="../dynorun/">DynoRun™</a>
+      <a href="../engine-removal-step-by-step-mechanic-game/">Engine Removal™</a>
+      <a href="../five-nights-at-the-shop/">Five Nights at the Shop™</a>
+      <a href="../gearmatch/">GearMatch™</a>
+      <a href="../god-of-torque/">God of Torque™</a>
+      <a href="../grand-tool-auto-houston/">Grand Tool Auto: Houston™</a>
+      <a href="../highwayhaul/">HighwayHaul™</a>
+      <a href="../legend-of-the-master-wrench/">Legend of the Master Wrench™</a>
+      <a href="../mall-tycoon/">Mall Tycoon™</a>
+      <a href="../partshunt/">PartsHunt™</a>
+      <a href="../puff-puff-pass-the-rotation-game/">Puff Puff Pass™</a>
+      <a href="../red-wrench-redemption/">Red Wrench Redemption™</a>
+      <a href="../the-sims-today-s-era/">The Sims — Today's Era</a>
+      <a href="../the-torque-ring/">The Torque Ring™</a>
+      <a href="../the-wrencher/">The Wrencher™</a>
+      <a href="../tool-chest-domination/">Tool Chest Domination™</a>
+      <a href="../tool-kombat/">Tool Kombat™</a>
+      <a href="../tool-warriors-dynasty-of-the-shop/">Tool Warriors™</a>
+      <a href="../toolbox-tycoon/">ToolBox Tycoon™</a>
+      <a href="../toolcraft/">Toolcraft™</a>
+      <a href="../toolcraft-evolve-starcraft-tool-edition/">ToolCraft Evolve™</a>
+      <a href="../toolemon-tool-edition/">Toolémon™</a>
+      <a href="../tooltris/">Tooltris™</a>
+      <a href="../torquemerge/">TorqueMerge™</a>
+      <a href="../towsnake/">TowSnake™</a>
+    </div>
+
+    <h3>📚 Kids &amp; Learning</h3>
+    <div class="fam-grid">
+      <a href="../kids-learning-adventure/">Kids Learning Adventure™</a>
+      <a href="../kids-tool-learning-app/">Kids Tool Learning™</a>
+      <a href="../reading-adventure-game/">Reading Adventure Game™</a>
+      <a href="../scary-maze-tool-edition-kids/">Scary Maze (Kids)™</a>
+      <a href="../tool-kids-arcade-top-5-tool-editions/">Tool Kids Arcade™</a>
+      <a href="../tool-snap-tool-hunter-camera-game/">Tool Snap™</a>
+      <a href="../toolmaster-academy/">ToolMaster Academy™</a>
+      <a href="../wrenchword-daily/">WrenchWord Daily™</a>
+    </div>
+
+    <h3>🎬 Video &amp; Social</h3>
+    <div class="fam-grid">
+      <a href="../bloopertube/">BlooperTube™</a>
+      <a href="../dahletube/">DahleTube™</a>
+      <a href="../neighborhood-video-marketplace-houston/">Neighborhood Video Marketplace™</a>
+      <a href="../shopgram/">ShopGram™</a>
+      <a href="../torquetunes/">TorqueTunes™</a>
+      <a href="../wrenchreels/">WrenchReels™</a>
+    </div>
+
+    <h3>🧰 Everyday Tools</h3>
+    <div class="fam-grid">
+      <a href="../dahledash/">DahleDash™</a>
+      <a href="../easy-trader-app/">Easy Trader™</a>
+      <a href="../family-locator-stickers/">FindMyThing™</a>
+      <a href="../free-money-finder/">Free Money Finder™</a>
+      <a href="../nearyou-2/">NearYou™</a>
+      <a href="../three-apps-in-one/">Three Apps in One™</a>
+    </div>
+  </section>
+
+  <p style="text-align:center;color:var(--muted);font-weight:800;margin-top:18px">Professor Bolt's Robot Lab™ — build it, race it, bridge it. 🔬🤖<br><a href="#family" style="color:var(--teal);font-weight:900">👨‍👩‍👧 Explore the Dahle App Family™</a> · <a href="#garage" style="color:var(--teal);font-weight:900">🏆 Trophy Garage</a></p>
+</div>
+
+<script>
+var PARTS={
+ head:[
+  {id:'dome',name:'Glass Dome',emoji:'🫧',desc:'Brain +4',speed:0,power:0,brain:4,weight:1},
+  {id:'square',name:'Square Head',emoji:'🟦',desc:'Brain +2, Power +1',speed:0,power:1,brain:2,weight:2},
+  {id:'zap',name:'Antenna Zap',emoji:'📡',desc:'Speed +2, Brain +2',speed:2,power:0,brain:2,weight:1}
+ ],
+ body:[
+  {id:'rocket',name:'Rocket Body',emoji:'🚀',desc:'Speed +5, light',speed:5,power:1,brain:0,weight:2},
+  {id:'barrel',name:'Barrel Body',emoji:'🛢️',desc:'Power +5, heavy',speed:0,power:5,brain:0,weight:5},
+  {id:'box',name:'Toolbox Body',emoji:'🧰',desc:'Power +2, Brain +2',speed:1,power:2,brain:2,weight:3}
+ ],
+ legs:[
+  {id:'wheels',name:'Turbo Wheels',emoji:'🛞',desc:'Speed +5, light',speed:5,power:0,brain:0,weight:1},
+  {id:'legs',name:'Stompy Legs',emoji:'🦿',desc:'Speed +2, Power +2',speed:2,power:2,brain:0,weight:3},
+  {id:'tank',name:'Tank Treads',emoji:'🐛',desc:'Power +5, very heavy',speed:1,power:5,brain:0,weight:6}
+ ]
+};
+var COLORS=[{name:'Lab Teal',hex:'#0e7c7b'},{name:'Blaze Orange',hex:'#ff6b35'},{name:'Sunny Yellow',hex:'#e9a800'},{name:'Cherry Red',hex:'#e94f37'},{name:'Ocean Blue',hex:'#247ba0'}];
+var bot={head:0,body:0,legs:0,color:0,name:'Bolt Junior'};
+var stats={speed:0,power:0,brain:0,weight:0};
+
+/* ---- Saved progress (localStorage) ---- */
+var SAVE_KEY='robotlab-save-v1';
+function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+var save={points:0,streak:1,lastVisit:'',badges:{},bot:null,planks:null,supportsOn:false,flagsDate:'',flags:{},missionDoneDate:'',trophies:{},dailyBuildDate:''};
+if(!save.trophies||typeof save.trophies!=='object')save.trophies={};
+try{var raw=localStorage.getItem(SAVE_KEY);if(raw){var parsed=JSON.parse(raw);for(var k in parsed)save[k]=parsed[k];}}catch(e){}
+var hadSave=!!save.bot;
+if(save.bot){bot.head=save.bot.head|0;bot.body=save.bot.body|0;bot.legs=save.bot.legs|0;bot.color=save.bot.color|0;bot.name=String(save.bot.name||'Bolt Junior');}
+(function(){var t=todayStr();if(save.lastVisit===t){/* same day */}
+ else{var y=new Date();y.setDate(y.getDate()-1);save.streak=(save.lastVisit===todayStr(y))?(save.streak|0)+1:1;save.lastVisit=t;}
+ if(save.flagsDate!==t){save.flagsDate=t;save.flags={};}})();
+function persist(){try{save.bot={head:bot.head,body:bot.body,legs:bot.legs,color:bot.color,name:bot.name};save.planks=planks.slice();save.supportsOn=supportsOn;localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+function addPoints(n){save.points=(save.points|0)+n;document.getElementById('scoreVal').textContent=save.points;persist();}
+function badgeCount(){return ['badgeBuild','badgeRace','badgeBridge'].filter(function(id){return save.badges[id];}).length;}
+function checkMaster(){if(badgeCount()>=3)document.getElementById('masterBanner').hidden=false;}
+
+/* ---- Daily mission ---- */
+var MISSIONS=[
+ {text:'Win the Great Lab Race 🏁',test:function(f){return !!f.raceWin;}},
+ {text:'Get your robot across the chasm 🌉',test:function(f){return !!f.bridgeCross;}},
+ {text:'Win a race with a speedster bot (SPEED 12 or more) ⚡',test:function(f){return !!f.fastWin;}},
+ {text:'Cross the bridge with a heavyweight robot (WEIGHT 9 or more) 🏋️',test:function(f){return !!f.heavyCross;}},
+ {text:'The Lab Triple: win a race AND cross the bridge today 🏆',test:function(f){return !!f.raceWin&&!!f.bridgeCross;}},
+ {text:'Build a brainy bot (BRAIN 8 or more) and press Robot Ready 🧠',test:function(f){return !!f.brainyBuild;}},
+ {text:'Cross the bridge the light way: all wood planks + supports 🪵',test:function(f){return !!f.woodCross;}}
+];
+function missionIndex(){var d=new Date();var start=new Date(d.getFullYear(),0,0);return Math.floor((d-start)/86400000)%MISSIONS.length;}
+function renderMission(){
+ var m=MISSIONS[missionIndex()];document.getElementById('missionText').textContent=m.text;
+ document.getElementById('scoreVal').textContent=save.points|0;
+ document.getElementById('streakVal').textContent=save.streak|0;
+ var done=save.missionDoneDate===todayStr();
+ document.getElementById('missionStatus').textContent=done?'✅ Mission complete — +50 Lab Points earned! Come back tomorrow for a brand-new mission.':'Finish it to earn +50 Lab Points. Your robot, badges and points are saved on this device — come back tomorrow for a new mission!';
+}
+function checkMission(){
+ if(save.missionDoneDate===todayStr())return;
+ var m=MISSIONS[missionIndex()];
+ if(m.test(save.flags)){save.missionDoneDate=todayStr();addPoints(50);renderMission();say('⭐ DAILY MISSION COMPLETE! +50 Lab Points! A shiny new mission arrives tomorrow — keep that streak burning!');beep(1180);}
+}
+
+/* ---- Daily Build challenge (date-seeded goal + parts budget) ---- */
+var DAILY_BUILDS=[
+ {name:'Speedster on a Diet',goal:'Reach SPEED 11 or more',budget:5,test:function(s){return s.speed>=11;}},
+ {name:'Brain Box',goal:'Reach BRAIN 8 or more',budget:7,test:function(s){return s.brain>=8;}},
+ {name:'Powerhouse',goal:'Reach POWER 12 or more',budget:8,test:function(s){return s.power>=12;}},
+ {name:'Featherweight Flyer',goal:'Reach SPEED 9 or more',budget:4,test:function(s){return s.speed>=9;}},
+ {name:'Balanced Bot',goal:'Get SPEED + POWER + BRAIN to 24 or more',budget:9,test:function(s){return s.speed+s.power+s.brain>=24;}},
+ {name:'Muscle Brain',goal:'Reach POWER 10 and BRAIN 6 or more',budget:10,test:function(s){return s.power>=10&&s.brain>=6;}},
+ {name:'Heavy Hauler',goal:'Reach POWER 11 or more',budget:11,test:function(s){return s.power>=11;}}
+];
+function dailyBuildIndex(){var d=new Date();var start=new Date(d.getFullYear(),0,0);return Math.floor((d-start)/86400000)%DAILY_BUILDS.length;}
+function renderDailyBuild(){
+ var c=DAILY_BUILDS[dailyBuildIndex()];
+ document.getElementById('dbGoal').textContent='“'+c.name+'” — '+c.goal+' with a parts budget of WEIGHT '+c.budget+' or less.';
+ var st=document.getElementById('dbStatus');
+ var done=save.dailyBuildDate===todayStr();
+ st.classList.toggle('done',done);
+ if(done){st.textContent='✅ Challenge complete — +30 Lab Points earned! A new Daily Build arrives tomorrow.';return;}
+ var met=c.test(stats)&&stats.weight<=c.budget;
+ st.textContent=met?'🎉 That build nails it! +30 Lab Points are yours.':'Your bot right now: ⚡ SPEED '+stats.speed+' · 💪 POWER '+stats.power+' · 🧠 BRAIN '+stats.brain+' · ⚖️ WEIGHT '+stats.weight+' (budget '+c.budget+'). Swap parts until the goal fits the budget!';
+}
+function checkDailyBuild(){
+ if(save.dailyBuildDate===todayStr()){renderDailyBuild();return;}
+ var c=DAILY_BUILDS[dailyBuildIndex()];
+ if(c.test(stats)&&stats.weight<=c.budget){save.dailyBuildDate=todayStr();addPoints(30);beep(1180);say('🗓️ DAILY BUILD COMPLETE! Your “'+c.name+'” build fits the parts budget — +30 Lab Points! Come back tomorrow for a new challenge.');}
+ renderDailyBuild();
+}
+
+/* ---- Trophy Garage ---- */
+function trophyFor(name){
+ if(!save.trophies[name])save.trophies[name]={races:0,wins:0,bestRace:null,crossings:0,heaviest:0,leanBest:null};
+ return save.trophies[name];
+}
+function fmtTime(s){return s==null?'—':(Math.round(s*10)/10)+'s';}
+function renderTrophies(){
+ var box=document.getElementById('trophyList');
+ var names=Object.keys(save.trophies);
+ if(!names.length){box.innerHTML='<div class="garage-empty">No trophies yet — win a race or get a robot across the bridge and its shelf appears here! 🏁🌉</div>';return;}
+ names.sort(function(a,b){return (save.trophies[b].wins+save.trophies[b].crossings)-(save.trophies[a].wins+save.trophies[a].crossings);});
+ box.innerHTML='<div class="trophy-grid">'+names.map(function(n){var t=save.trophies[n];
+   return '<div class="trophy-card"><h3>🤖 '+esc(n)+'</h3><ul>'
+   +'<li>🏁 Best race time: <b>'+fmtTime(t.bestRace)+'</b></li>'
+   +'<li>🏆 Race wins: <b>'+(t.wins|0)+'</b> of '+(t.races|0)+' races</li>'
+   +'<li>🌉 Bridge crossings: <b>'+(t.crossings|0)+'</b></li>'
+   +'<li>🏋️ Heaviest robot crossed: <b>'+(t.heaviest|0)+' units</b></li>'
+   +'<li>🪶 Leanest bridge win: <b>'+(t.leanBest==null?'—':'+'+t.leanBest+' spare strength')+'</b></li>'
+   +'</ul></div>';}).join('')+'</div>';
+}
+
+function calcStats(){
+ stats={speed:2,power:2,brain:2,weight:0};
+ ['head','body','legs'].forEach(function(k){var p=PARTS[k][bot[k]];stats.speed+=p.speed;stats.power+=p.power;stats.brain+=p.brain;stats.weight+=p.weight;});
+ stats.speed=Math.min(15,stats.speed);stats.power=Math.min(15,stats.power);stats.brain=Math.min(15,stats.brain);
+}
+function drawRobot(){
+ var c=COLORS[bot.color].hex;
+ var head='';
+ if(bot.head===0) head='<circle cx="100" cy="62" r="34" fill="#cfeef2" stroke="#333" stroke-width="3"/><circle cx="88" cy="62" r="6" fill="#14232a"/><circle cx="112" cy="62" r="6" fill="#14232a"/><path d="M88 78 Q100 86 112 78" stroke="#14232a" stroke-width="3" fill="none"/><path d="M100 28 L100 12" stroke="#333" stroke-width="4"/><circle cx="100" cy="10" r="6" fill="#ffc529"/>';
+ if(bot.head===1) head='<rect x="66" y="30" width="68" height="58" rx="10" fill="'+c+'" stroke="#333" stroke-width="3"/><rect x="78" y="48" width="44" height="16" rx="8" fill="#cfeef2"/><circle cx="90" cy="56" r="4" fill="#14232a"/><circle cx="110" cy="56" r="4" fill="#14232a"/><rect x="86" y="74" width="28" height="5" rx="2" fill="#14232a"/>';
+ if(bot.head===2) head='<circle cx="100" cy="60" r="30" fill="'+c+'" stroke="#333" stroke-width="3"/><circle cx="90" cy="58" r="5" fill="#fff"/><circle cx="110" cy="58" r="5" fill="#fff"/><path d="M78 34 L60 10 M122 34 L140 10" stroke="#333" stroke-width="4"/><circle cx="58" cy="8" r="6" fill="#e94f37"/><circle cx="142" cy="8" r="6" fill="#e94f37"/><path d="M90 74 L100 68 L110 74" stroke="#fff" stroke-width="3" fill="none"/>';
+ var body='';
+ if(bot.body===0) body='<path d="M70 96 L130 96 L122 168 L78 168 Z" fill="'+c+'" stroke="#333" stroke-width="3"/><circle cx="100" cy="126" r="16" fill="#ffc529" stroke="#333" stroke-width="3"/><path d="M70 110 L48 140 M130 110 L152 140" stroke="#333" stroke-width="8" stroke-linecap="round"/>';
+ if(bot.body===1) body='<rect x="64" y="94" width="72" height="76" rx="18" fill="'+c+'" stroke="#333" stroke-width="3"/><rect x="80" y="112" width="40" height="24" rx="6" fill="#cfeef2" stroke="#333" stroke-width="2"/><path d="M64 118 L42 146 M136 118 L158 146" stroke="#333" stroke-width="8" stroke-linecap="round"/>';
+ if(bot.body===2) body='<rect x="62" y="96" width="76" height="70" rx="8" fill="'+c+'" stroke="#333" stroke-width="3"/><rect x="62" y="122" width="76" height="6" fill="#333" opacity=".25"/><circle cx="84" cy="110" r="5" fill="#ffc529"/><circle cx="116" cy="110" r="5" fill="#e94f37"/><path d="M62 112 L40 138 M138 112 L160 138" stroke="#333" stroke-width="8" stroke-linecap="round"/>';
+ var legs='';
+ if(bot.legs===0) legs='<circle cx="76" cy="188" r="16" fill="#263238" stroke="#333" stroke-width="3"/><circle cx="76" cy="188" r="6" fill="#cfd8dc"/><circle cx="124" cy="188" r="16" fill="#263238" stroke="#333" stroke-width="3"/><circle cx="124" cy="188" r="6" fill="#cfd8dc"/>';
+ if(bot.legs===1) legs='<path d="M82 168 L76 196 M118 168 L124 196" stroke="#333" stroke-width="9" stroke-linecap="round"/><path d="M62 200 L90 200 M110 200 L138 200" stroke="#e94f37" stroke-width="8" stroke-linecap="round"/>';
+ if(bot.legs===2) legs='<rect x="56" y="172" width="88" height="28" rx="14" fill="#37474f" stroke="#333" stroke-width="3"/><circle cx="72" cy="186" r="7" fill="#90a4ae"/><circle cx="100" cy="186" r="7" fill="#90a4ae"/><circle cx="128" cy="186" r="7" fill="#90a4ae"/>';
+ document.getElementById('robotSvg').innerHTML='<svg viewBox="0 0 200 212" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Your robot">'+head+body+legs+'</svg>';
+}
+function renderStats(){
+ calcStats();
+ [['Speed','speed'],['Power','power'],['Brain','brain'],['Weight','weight']].forEach(function(pair){
+   document.getElementById('bar'+pair[0]).style.width=Math.min(100,stats[pair[1]]/15*100)+'%';
+   document.getElementById('val'+pair[0]).textContent=stats[pair[1]];
+ });
+ document.getElementById('weightVal').textContent=stats.weight+' units';
+ document.getElementById('laneYou').textContent='YOU — '+bot.name;
+ document.getElementById('robotNameLabel').textContent=bot.name.toUpperCase();
+}
+function buildChoices(){
+ ['head','body','legs'].forEach(function(k){
+   var box=document.getElementById('choices-'+k);box.innerHTML='';
+   PARTS[k].forEach(function(p,i){
+     var b=document.createElement('button');b.className='choice'+(bot[k]===i?' sel':'');
+     b.innerHTML='<strong>'+p.emoji+' '+p.name+'</strong><small>'+p.desc+'</small>';
+     b.onclick=function(){bot[k]=i;refresh();beep(520+i*60);};
+     box.appendChild(b);
+   });
+ });
+ var sw=document.getElementById('swatches');sw.innerHTML='';
+ COLORS.forEach(function(c,i){var b=document.createElement('button');b.className='swatch'+(bot.color===i?' sel':'');b.style.background=c.hex;b.setAttribute('aria-label',c.name);b.onclick=function(){bot.color=i;refresh();};sw.appendChild(b);});
+}
+function refresh(){buildChoices();drawRobot();renderStats();updateBridgeMeter();checkDailyBuild();persist();}
+document.getElementById('nameInput').addEventListener('input',function(e){bot.name=e.target.value||'Unnamed Bot';renderStats();persist();});
+document.getElementById('randomBtn').onclick=function(){bot.head=Math.floor(Math.random()*3);bot.body=Math.floor(Math.random()*3);bot.legs=Math.floor(Math.random()*3);bot.color=Math.floor(Math.random()*5);refresh();say('WOWZA! The Randomizer built you a brand-new bot. Check those stats!');beep(700);};
+document.getElementById('toRaceBtn').onclick=function(){var first=!save.badges['badgeBuild'];earn('badgeBuild','🔧 Builder');if(first)addPoints(10);if(stats.brain>=8)save.flags.brainyBuild=true;persist();checkMission();switchTab('race');say('Excellent build! Now — can it RUN? Hit Start Race and mash that BOOST button!');};
+
+/* Tabs */
+function switchTab(name){
+ document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('active',t.dataset.tab===name);});
+ document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('active',p.id==='panel-'+name);});
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){switchTab(t.dataset.tab);};});
+function earn(id,label){var el=document.getElementById(id);if(!el.classList.contains('earned')){el.classList.add('earned');el.textContent=label+' — EARNED! 🏅';}save.badges[id]=true;persist();checkMaster();}
+function say(t){document.getElementById('profText').textContent=t;}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var AC=null;function beep(f){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||520;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.08,AC.currentTime);o.start();o.stop(AC.currentTime+.12);}catch(e){}}
+
+/* Race */
+var racing=false,positions=[2,2,2],boost=0,raceTimer=null,raceStart=0,playerTime=null;
+document.getElementById('boostBtn').onclick=function(){if(racing){boost=Math.min(boost+7,30);beep(880);}};
+document.getElementById('raceBtn').onclick=function(){
+ if(racing)return; racing=true;positions=[2,2,2];boost=0;raceStart=Date.now();playerTime=null;
+ document.getElementById('boostBtn').disabled=false;document.getElementById('raceBtn').disabled=true;
+ document.getElementById('raceResult').className='result';say('On your marks… GO GO GO! Mash BOOST!');
+ var speeds=[0.55+stats.speed*0.11, 1.05+Math.random()*0.25, 0.95+Math.random()*0.3];
+ raceTimer=setInterval(function(){
+   for(var i=0;i<3;i++){positions[i]+=speeds[i]*(0.75+Math.random()*0.6)+(i===0?boost*0.06:0);}
+   boost=Math.max(0,boost-2);
+   if(playerTime===null&&positions[0]>=92)playerTime=(Date.now()-raceStart)/1000;
+   for(var i=0;i<3;i++){document.getElementById('racer'+i).style.left=Math.min(92,positions[i])+'%';}
+   if(positions.some(function(p){return p>=92;})){clearInterval(raceTimer);racing=false;document.getElementById('boostBtn').disabled=true;document.getElementById('raceBtn').disabled=false;finishRace();}
+ },90);
+};
+function finishRace(){
+ var order=[0,1,2].sort(function(a,b){return positions[b]-positions[a];});
+ var trophy=trophyFor(bot.name);trophy.races=(trophy.races|0)+1;
+ if(order[0]===0){trophy.wins=(trophy.wins|0)+1;if(playerTime!==null&&(trophy.bestRace===null||playerTime<trophy.bestRace))trophy.bestRace=playerTime;}
+ renderTrophies();
+ var names=[bot.name,'Rustbucket','Turbo Toaster'];var r=document.getElementById('raceResult');r.classList.add('show');
+ document.getElementById('raceNext').classList.add('show');
+ if(order[0]===0){var first=!save.badges['badgeRace'];save.flags.raceWin=true;if(stats.speed>=12)save.flags.fastWin=true;earn('badgeRace','🏁 Racer');addPoints(first?40:30);r.innerHTML='🏆 YOU WIN! '+esc(bot.name)+' takes the Lab Cup in '+fmtTime(playerTime)+'! +'+(first?40:30)+' Lab Points — your time is saved in the Trophy Garage. Final order: '+order.map(function(i){return esc(names[i]);}).join(' → ');say('INCREDIBLE! A victory for science! Now the final test — the bridge!');beep(980);}
+ else{var place=order.indexOf(0);var pts=place===1?15:5;addPoints(pts);r.innerHTML='🏁 '+esc(names[order[0]])+' wins this time. You placed #'+(place+1)+' (+'+pts+' Lab Points). Order: '+order.map(function(i){return esc(names[i]);}).join(' → ')+'. Engineer\'s move: swap in faster parts and race again!';say('So close! Real scientists don\'t quit — they UPGRADE. Try the Rocket Body + Turbo Wheels combo.');}
+ persist();checkMission();
+}
+document.getElementById('toBridgeBtn').onclick=function(){switchTab('bridge');say('Final station! Build a bridge strong enough for '+bot.name+' — watch that WEIGHT stat!');};
+document.getElementById('raceAgainBtn').onclick=function(){document.getElementById('raceBtn').click();};
+document.addEventListener('keydown',function(e){if(racing&&(e.key==='b'||e.key==='B'||e.key===' ')){e.preventDefault();document.getElementById('boostBtn').click();}});
+
+/* Bridge */
+var MATERIALS=[{id:'empty',label:'TAP',strength:0},{id:'wood',label:'🪵 WOOD',strength:2},{id:'steel',label:'🔩 STEEL',strength:5},{id:'carbon',label:'⬛ CARBON',strength:8}];
+var planks=[0,0,0,0,0],supportsOn=false;
+var planksEl=document.getElementById('planks');
+function drawPlanks(){planksEl.innerHTML='';planks.forEach(function(m,i){var d=document.createElement('button');d.className='plank '+MATERIALS[m].id;d.textContent=MATERIALS[m].label;d.setAttribute('aria-label','Bridge slot '+(i+1)+': '+MATERIALS[m].id+'. Tap to change material.');d.onclick=function(){planks[i]=(planks[i]+1)%4;drawPlanks();updateBridgeMeter();persist();beep(440+planks[i]*110);};planksEl.appendChild(d);});}
+function bridgeStrength(){var s=planks.reduce(function(a,m){return a+MATERIALS[m].strength;},0);return s+(supportsOn?8:0);}
+function updateBridgeMeter(){document.getElementById('strengthVal').textContent=bridgeStrength();document.getElementById('weightVal').textContent=stats.weight+' units';}
+document.getElementById('supportBtn').onclick=function(){supportsOn=!supportsOn;document.getElementById('sup0').classList.toggle('on',supportsOn);document.getElementById('sup1').classList.toggle('on',supportsOn);updateBridgeMeter();persist();};
+document.getElementById('clearBridgeBtn').onclick=function(){planks=[0,0,0,0,0];drawPlanks();updateBridgeMeter();resetBot();persist();};
+document.getElementById('strongBridgeBtn').onclick=function(){planks=stats.weight>9?[3,3,3,3,3]:(stats.weight>6?[2,2,2,2,2]:[1,1,1,1,1]);if(stats.weight>6&&!supportsOn)document.getElementById('supportBtn').click();drawPlanks();updateBridgeMeter();persist();say('There\'s my hint bridge — but can you build one with LESS material next time? That\'s the real engineer\'s game.');};
+function resetBot(){var b=document.getElementById('bridgeBot');b.style.transition='none';b.style.left='6%';b.style.top='calc(55% - 78px)';b.style.transform='rotate(0deg)';setTimeout(function(){b.style.transition='left 2.6s linear, top .6s, transform .6s';},50);}
+var bridgeTesting=false;
+document.getElementById('testBridgeBtn').onclick=function(){
+ if(bridgeTesting)return; bridgeTesting=true;
+ var btn=document.getElementById('testBridgeBtn');btn.disabled=true;btn.textContent='🤖 Testing…';
+ document.getElementById('bridgeNext').classList.remove('show');
+ resetBot();var r=document.getElementById('bridgeResult');r.className='result';
+ var gaps=planks.filter(function(m){return m===0;}).length;
+ var strengthNow=bridgeStrength(),needed=stats.weight*2;
+ var ok=gaps===0&&strengthNow>=needed;
+ setTimeout(function(){document.getElementById('bridgeBot').style.left='82%';},80);
+ function done(){bridgeTesting=false;btn.disabled=false;btn.textContent='🤖 Test the Bridge!';document.getElementById('bridgeNext').classList.add('show');}
+ if(!ok){setTimeout(function(){var b=document.getElementById('bridgeBot');b.style.left='42%';b.style.top='78%';b.style.transform='rotate(140deg)';},1100);
+  setTimeout(function(){r.classList.add('show');r.innerHTML=gaps>0?'💥 SPLASH! There was an empty gap — every slot needs a piece. Fill them all and test again!':'💥 CRACK! Bridge strength '+strengthNow+' couldn\'t hold '+stats.weight+' units of robot (needs '+needed+'). Try steel, carbon, or supports!';say('KABOOM — safely into the foam pit, don\'t worry. Failure is just data! Strengthen it and test again.');done();},1400);}
+ else{setTimeout(function(){var first=!save.badges['badgeBridge'];save.flags.bridgeCross=true;if(stats.weight>=9)save.flags.heavyCross=true;if(supportsOn&&planks.every(function(m){return m===1;}))save.flags.woodCross=true;var bt=trophyFor(bot.name);bt.crossings=(bt.crossings|0)+1;if(stats.weight>(bt.heaviest|0))bt.heaviest=stats.weight;var lean=strengthNow-needed;if(bt.leanBest===null||lean<bt.leanBest)bt.leanBest=lean;renderTrophies();var bonus=(strengthNow-needed)<=4?10:0;earn('badgeBridge','🌉 Bridge Engineer');addPoints(30+bonus);r.classList.add('show');r.innerHTML='🎉 IT HOLDS! '+esc(bot.name)+' crossed the chasm! Strength '+strengthNow+' vs. needed '+needed+' — +'+(30+bonus)+' Lab Points'+(bonus?' (includes a +10 Lean Bridge bonus for using just enough material!)':'')+'. You are a certified Bridge Engineer!';say('BY MY BEARD, IT WORKED! Build ✓ Race ✓ Bridge ✓ — check the Master Engineer banner up top, then keep the loop going!');beep(980);persist();checkMission();done();},2700);}
+};
+document.getElementById('againRaceBtn').onclick=function(){switchTab('race');say('Back to the track! Can '+bot.name+' win again?');};
+document.getElementById('againBuildBtn').onclick=function(){switchTab('build');say('New bot time! Invent something wild — then race it and bridge it all over again.');};
+document.getElementById('masterRaceBtn').onclick=function(){switchTab('race');};
+document.getElementById('masterBuildBtn').onclick=function(){switchTab('build');document.getElementById('randomBtn').click();};
+document.getElementById('masterBridgeBtn').onclick=function(){switchTab('bridge');};
+document.getElementById('shareBtn').onclick=function(){
+ var t=save.trophies[bot.name];
+ var records='';
+ if(t){records=' 🏆 Trophy Garage: best race '+(t.bestRace===null?'—':fmtTime(t.bestRace))+' · '+(t.wins|0)+' race wins · '+(t.crossings|0)+' bridge crossings · heaviest crossed '+(t.heaviest|0)+' units.';}
+ var card='🤖 Meet my robot '+bot.name.toUpperCase()+'! ⚡ Speed '+stats.speed+' · 💪 Power '+stats.power+' · 🧠 Brain '+stats.brain+' — ⭐ '+(save.points|0)+' Lab Points and '+badgeCount()+'/3 badges earned in Professor Bolt\'s Robot Lab™ (Build, Race & Bridge).'+records+' Think your bot can beat mine?';
+ var btn=document.getElementById('shareBtn');
+ function copied(){btn.textContent='✅ Copied — paste it anywhere!';say('Your robot card is copied! Paste it in a message to challenge a friend to beat '+bot.name+'.');setTimeout(function(){btn.textContent='📣 Share My Robot';},2600);}
+ function clip(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(card).then(copied,function(){fallback();});}else{fallback();}}
+ function fallback(){var ta=document.createElement('textarea');ta.value=card;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');copied();}catch(e){say('Here\'s your robot card: '+card);}document.body.removeChild(ta);}
+ if(navigator.share){navigator.share({title:'My Robot Lab™ robot',text:card}).catch(function(err){if(!err||err.name!=='AbortError')clip();});}
+ else{clip();}
+};
+
+/* ---- Restore saved progress ---- */
+if(save.planks&&save.planks.length===5)planks=save.planks.map(function(m){return Math.min(3,Math.max(0,m|0));});
+if(save.supportsOn){supportsOn=true;document.getElementById('sup0').classList.add('on');document.getElementById('sup1').classList.add('on');}
+document.getElementById('nameInput').value=bot.name;
+if(save.badges['badgeBuild'])earn('badgeBuild','🔧 Builder');
+if(save.badges['badgeRace'])earn('badgeRace','🏁 Racer');
+if(save.badges['badgeBridge'])earn('badgeBridge','🌉 Bridge Engineer');
+checkMaster();renderMission();renderTrophies();persist();
+if(hadSave)say('Welcome back, engineer! '+bot.name+' is right where you left it — ⭐ '+(save.points|0)+' Lab Points, 🔥 day streak '+(save.streak|0)+'. Today\'s mission is waiting in the yellow card!');
+refresh();drawPlanks();updateBridgeMeter();
+</script>
+<script>
+if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); }); }
+</script>
+<!-- BEGIN Dahle App Family cross-promo strip — app-broadcast-2026-12-18 -->
+<section id="dahle-app-family" style="margin:32px auto;max-width:880px;padding:20px 18px;border:2px solid #f5b301;border-radius:14px;background:#141414;color:#f2f2f2;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;text-align:center;">
+  <h2 style="margin:0 0 4px;font-size:1.35rem;letter-spacing:.02em;">More from Dahle App Family&#8482;</h2>
+  <p style="margin:0 0 16px;color:#c9c9c9;font-size:.95rem;">Free apps &amp; games from Dahle Contracting&#8482; — Houston, Texas</p>
+  <a href="https://apps.microsoft.com/detail/9PGX5H9SGHDL" target="_blank" rel="noopener" style="display:block;margin:0 auto 14px;max-width:560px;padding:14px 16px;border-radius:10px;background:#f5b301;color:#141414;text-decoration:none;">
+    <strong style="font-size:1.1rem;">&#11088; Dahle Main Hub&#8482;</strong><br>
+    <span style="font-size:.92rem;">The front door to the whole Dahle App Family&#8482; — every Dahle app in one place. Get it free on the Microsoft Store.</span>
+  </a>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+    <a href="https://apps.microsoft.com/detail/9P8WSGBTH4LF" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>Dirt King&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">Dig. Load. Haul. Get paid. The excavator job game — run the quarry, work contracts, build your fleet.</span>
+    </a>
+    <a href="https://apps.microsoft.com/detail/9N8Q0PSFLXWR" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>Kids Learning Adventure&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">34 learning games, 170 levels for ages 3–7. No ads, no purchases, no accounts.</span>
+    </a>
+    <a href="https://apps.microsoft.com/detail/9N6R911PLJB3" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>WrenchReels&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">Real wrench work, one reel at a time — 1,000+ mechanic &amp; handyman reels from Dahle Mechanics&#8482;, Houston.</span>
+    </a>
+    <a href="https://apps.microsoft.com/detail/9N430G1V1H72" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>ToolMaster Academy&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">Bite-size mechanic &amp; handyman quiz lessons — earn XP, keep your streak, climb the league.</span>
+    </a>
+  </div>
+  <p style="margin:14px 0 0;font-size:.85rem;color:#c9c9c9;">Tools &amp; gear we use (Amazon — affiliate link, we may earn a commission): <a href="https://www.amazon.com/?tag=dahlemechanic-20" target="_blank" rel="noopener" style="color:#f5b301;">amazon.com/?tag=dahlemechanic-20</a></p>
+</section>
+<!-- END Dahle App Family cross-promo strip -->
+
+</body>
+</html>

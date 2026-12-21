@@ -1,0 +1,48 @@
+{
+ "name": "FindMyThing™ — Hidden Object Hunt",
+ "short_name": "FindMyThing™",
+ "description": "FindMyThing™ is a hidden-object seek-and-find game: three crowded, realistic workshop scenes — a workbench, a toolbox drawer, and a parts shelf — each hiding six everyday things the way they really get lost. Pan and zoom to hunt, tap what you find, beat the clock. The star of every hunt is the lost 10mm socket. No location tracking of any kind — it is a game, played entirely on your device.",
+ "lang": "en-US",
+ "start_url": ".",
+ "scope": ".",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#F3F1ED",
+ "theme_color": "#E85D0C",
+ "categories": [
+  "games",
+  "entertainment"
+ ],
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-256.png",
+   "sizes": "256x256",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-384.png",
+   "sizes": "384x384",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
