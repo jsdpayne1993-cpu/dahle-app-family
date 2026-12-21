@@ -3,7 +3,7 @@
    cache-first with a network fallback. Cross-origin requests are NOT
    intercepted. Bump CACHE_VERSION whenever the shell files change. */
 
-const CACHE_VERSION = 'bloopertube-v1';
+const CACHE_VERSION = 'bloopertube-v2';
 const APP_SHELL = [
   './',
   './index.html',

@@ -8,7 +8,7 @@
 <meta name="description" content="Tool Snap™ is a camera safari game: ride the shop cart through 4 hunting grounds, photograph 24 wild living tools, and get every shot graded by Foreman Hank on size, pose, and technique." />
 <link rel="icon" href="./icons/icon-192.png" />
 <link rel="manifest" href="./manifest.webmanifest" />
-<title>Tool Snap — Tool Hunter Camera Game</title>
+<title>Tool Snap™ — Tool Hunter Camera Game</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -289,6 +289,7 @@
         <button class="btn ghost" id="btnDexTop">🧰 Open ToolDex</button>
         <button class="btn ghost" id="btnFamilyTop">👨‍👩‍👧 Dahle App Family™</button>
       </div>
+      <p style="margin:14px auto 0;max-width:560px;color:var(--muted);line-height:1.5;font-size:14px;">🔧 On real jobs across Houston, Dahle Mechanics™ identifies tools and parts just like this — gas, diesel &amp; hydraulic work, 24/7. Need a mechanic? <a href="tel:+13465465070" style="font-weight:800;">Call 346-546-5070</a> or <a href="sms:+13465465070?body=Hi%20Dahle%20Mechanics%2C%20I%20need%20a%20quote%20for%3A%20" style="font-weight:800;">text for a quote</a>.</p>
     </div>
 
     <div class="bounty" id="bountyBar"></div>
@@ -335,9 +336,9 @@
 
     <div class="sec-title">👨‍👩‍👧 Dahle App Family™</div>
     <p style="color:var(--muted);margin:0 0 12px;line-height:1.5;">Tool Snap™ is one of the family. Every other Dahle app is right here — no extra tap needed. Business tools, games, kids' learning, video and everyday helpers, all in one place.</p>
-    <a class="hub-card" href="../dahle-promo-hub/">
+    <a class="hub-card" href="../index.html">
       <span class="hub-emoji">🏠</span>
-      <span><span class="hub-name">See all apps in one place — Dahle Promo Hub</span>
+      <span><span class="hub-name">See all apps in one place — Dahle App Family Hub</span>
       <small>The front door to the whole Dahle App Family™ — every app, every link, one page.</small></span>
       <span class="hub-arr">→</span>
     </a>
@@ -453,9 +454,9 @@
   <section id="scr-family" class="hidden">
     <div class="sec-title" style="margin-top:2px;">👨‍👩‍👧 Dahle App Family™</div>
     <p style="color:var(--muted);margin:0 0 14px;line-height:1.5;">Tool Snap™ is one of the family. Every other Dahle app lives one tap away — business tools, games, kids' learning, video and everyday helpers, all in one place.</p>
-    <a class="hub-card" href="../dahle-promo-hub/">
+    <a class="hub-card" href="../index.html">
       <span class="hub-emoji">🏠</span>
-      <span><span class="hub-name">See all apps in one place — Dahle Promo Hub</span>
+      <span><span class="hub-name">See all apps in one place — Dahle App Family Hub</span>
       <small>The front door to the whole Dahle App Family™ — every app, every link, one page.</small></span>
       <span class="hub-arr">→</span>
     </a>
@@ -1326,80 +1327,20 @@ $("btnShare").addEventListener("click", async ()=>{
 /* ==================== DAHLE APP FAMILY ==================== */
 const FAMILY = [
   { group:"🧰 Business Tools", apps:[
-    ["BidBoard™","bidboard"],
-    ["Booked Solid™","booked-solid-booking-reminders"],
-    ["Contractor Job Board — Houston","contractor-job-board-houston"],
-    ["CrewChat™","crewchat"],
-    ["Dahle Job Cam™","dahle-job-cam"],
-    ["Easy Trader™","easy-trader-app"],
-    ["Free Money Finder™","free-money-finder"],
-    ["Instant Quote™","instant-quote-contractor-quotes-invoices"],
-    ["Lead Generator™","lead-generator"],
-    ["PoolPro Manager™","poolpro-manager"],
-    ["Price Book Pro™","price-book-pro-what-should-i-charge"],
-    ["QuoteCam™","quotecam"],
-    ["Review Rocket™","review-rocket-automatic-review-requests"],
-    ["Shirt Order™","shirt-order"]
+    ["Contractor Job Board — Houston","contractor-job-board-houston"]
   ]},
   { group:"🎮 Games", apps:[
-    ["A.E. Life Simulator™","a-e-artificial-emotions-life-simulator-2"],
-    ["BoltPop™","boltpop"],
-    ["CrateStack™","cratestack"],
-    ["Creeper Kart™","creeper-kart-tool-edition"],
-    ["Dahle Arcade™","dahle-arcade-all-my-games"],
-    ["Dahle Valley™","dahle-valley"],
-    ["DahleDash™","dahledash"],
-    ["Dragon Ball Z vs Sonic","dragon-ball-z-vs-sonic-clash-of-speed-power"],
-    ["DynoRun™","dynorun"],
-    ["Engine Removal™","engine-removal-step-by-step-mechanic-game"],
-    ["Five Nights at the Shop™","five-nights-at-the-shop"],
-    ["GearMatch™","gearmatch"],
-    ["God of Torque™","god-of-torque"],
-    ["Grand Tool Auto: Houston™","grand-tool-auto-houston"],
-    ["HighwayHaul™","highwayhaul"],
-    ["Legend of the Master Wrench™","legend-of-the-master-wrench"],
-    ["Mall Tycoon™","mall-tycoon"],
-    ["Puff Puff Pass™","puff-puff-pass-the-rotation-game"],
-    ["Red Wrench Redemption™","red-wrench-redemption"],
-    ["Robot Lab™","robot-lab-build-race-bridge"],
-    ["The Sims — Today's Era","the-sims-today-s-era"],
-    ["The Torque Ring™","the-torque-ring"],
-    ["The Wrencher™","the-wrencher"],
-    ["Tool Chest Domination™","tool-chest-domination"],
-    ["Tool Kombat™","tool-kombat"],
-    ["Tool Warriors™","tool-warriors-dynasty-of-the-shop"],
-    ["ToolBox Tycoon™","toolbox-tycoon"],
-    ["Toolcraft™","toolcraft"],
-    ["ToolCraft Evolve™","toolcraft-evolve-starcraft-tool-edition"],
-    ["Toolémon™","toolemon-tool-edition"],
+    ["Engine Removal™","engine-removal"],
+    ["Robot Lab™","robot-lab"],
     ["Tooltris™","tooltris"],
-    ["TorqueMerge™","torquemerge"],
-    ["TowSnake™","towsnake"],
-    ["WrenchWord Daily™","wrenchword-daily"]
-  ]},
-  { group:"🧒 Kids & Learning", apps:[
-    ["Kids Learning Adventure™","kids-learning-adventure"],
-    ["Kids Tool Learning™","kids-tool-learning-app"],
-    ["Reading Adventure Game™","reading-adventure-game"],
-    ["Scary Maze (Kids)™","scary-maze-tool-edition-kids"],
-    ["Tool Kids Arcade™","tool-kids-arcade-top-5-tool-editions"],
-    ["ToolMaster Academy™","toolmaster-academy"]
-  ]},
-  { group:"🎬 Video & Social", apps:[
+    ["FindMyThing™","findmything"],
+    ["RoboTrade™","robotrade"],
     ["BlooperTube™","bloopertube"],
-    ["DahleTube™","dahletube"],
-    ["Neighborhood Video Marketplace™","neighborhood-video-marketplace-houston"],
-    ["ShopGram™","shopgram"],
-    ["TorqueTunes™","torquetunes"],
-    ["WrenchReels™","wrenchreels"]
+    ["A.E. Life Simulator™","ae-life-simulator"]
   ]},
-  { group:"🔧 Everyday Tools", apps:[
-    ["Before & After Photo Maker™","before-after-trade-photo-maker"],
-    ["FindMyThing™","family-locator-stickers"],
-    ["NearYou™","nearyou-2"],
-    ["PartsHunt™","partshunt"],
-    ["Three Apps in One™","three-apps-in-one"],
-    ["YouMaintain™","maintenance-app"]
+  { group:"📚 Learning", apps:[
+    ["Kids Tool Learning","kids-tool-learning"],
+    ["WrenchWord Daily™","wrenchword-daily"]
   ]}
 ];
 function renderFamily(){
@@ -1720,6 +1661,12 @@ renderFamily();
     <a href="https://apps.microsoft.com/detail/9N430G1V1H72" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
       <strong>ToolMaster Academy&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">Bite-size mechanic &amp; handyman quiz lessons — earn XP, keep your streak, climb the league.</span>
     </a>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0 4px;">
+    <a href="tel:+13465465070" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#f5b301;color:#141414;text-decoration:none;font-weight:700;">&#128222; Call 346-546-5070</a>
+    <a href="sms:+13465465070?body=Hi%20Dahle%20Mechanics%2C%20I%20need%20a%20quote%20for%3A%20" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;font-weight:700;">&#128172; Text for Quote</a>
+    <a href="https://tinyurl.com/dahle-mechanics" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;font-weight:700;">Prices &amp; Website</a>
+    <a href="../index.html" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;font-weight:700;">&#127968; Dahle App Family Hub</a>
   </div>
   <p style="margin:14px 0 0;font-size:.85rem;color:#c9c9c9;">Tools &amp; gear we use (Amazon — affiliate link, we may earn a commission): <a href="https://www.amazon.com/?tag=dahlemechanic-20" target="_blank" rel="noopener" style="color:#f5b301;">amazon.com/?tag=dahlemechanic-20</a></p>
 </section>

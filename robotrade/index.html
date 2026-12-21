@@ -2,6 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RoboTrade™ — Robot Trading Marketplace</title>
+<meta name="description" content="RoboTrade™ is a Craigslist-style classifieds board for robots of all types — buy, sell and trade, Houston TX. Demo edition: sample listings ship with the app and your ads, watchlist and trade offers stay on your device. No real payments are processed in the app.">
+<meta name="theme-color" content="#1f4e79">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <style>
@@ -64,9 +66,10 @@ footer{max-width:900px;margin:0 auto;padding:14px 16px;font-size:13px;color:#555
 
 <div id="detail" class="hidden"></div>
 <div id="tradebox" class="hidden"></div>
+<p class="notice"><strong>For businesses, shops &amp; fleets:</strong> got work robots to move — warehouse bots, floor scrubbers, delivery units, farm bots? List them here free. And when a work robot breaks, Dahle Contracting is a mobile mechanic service that dispatches across the Houston area — call or text 346-546-5070 and we'll talk through getting it running again.</p>
 </main>
 <footer>
-RoboTrade™ by Dahle Contracting · <a href="privacy.html">Privacy</a> · Website: <a href="https://tinyurl.com/dahle-mechanics">tinyurl.com/dahle-mechanics</a> · Call/text 346-546-5070 · <a href="https://www.amazon.com/?tag=dahlemechanic-20">Tools &amp; gear I use (Amazon — affiliate link, I may earn a commission)</a>
+RoboTrade™ by Dahle Contracting · <a href="privacy.html">Privacy</a> · <a href="tel:+13465465070">Call 346-546-5070</a> · <a href="sms:+13465465070?&amp;body=Hi%2C%20I%27d%20like%20a%20quote%20from%20Dahle%20Mechanics.">Text for Quote</a> · <a href="https://tinyurl.com/dahle-mechanics">Prices / Website</a> · <a href="../index.html">Dahle App Family Hub</a> · <a href="https://www.amazon.com/?tag=dahlemechanic-20">Tools &amp; gear I use (Amazon — affiliate link, I may earn a commission)</a>
 </footer>
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
@@ -97,34 +100,39 @@ let cat='',showWatch=false;
 const ads=()=>[...mine.map(a=>({...a,mine:true})),...SEED];
 function saveWatch(){localStorage.setItem('robotrade-watch',JSON.stringify([...watch]));document.getElementById('watchcount').textContent=watch.size}
 function key(a){return a.n}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function render(){
  const q=document.getElementById('q').value.toLowerCase(),cond=document.getElementById('cond').value;
- let list=ads().filter(a=>(!cat||a.c===cat)&&(!cond||a.cond===cond)&&(!q||(a.n+' '+a.d+' '+a.c+' '+a.city).toLowerCase().includes(q)));
+ const all=ads();
+ let list=all.filter(a=>(!cat||a.c===cat)&&(!cond||a.cond===cond)&&(!q||(a.n+' '+a.d+' '+a.c+' '+a.city).toLowerCase().includes(q)));
  if(showWatch)list=list.filter(a=>watch.has(key(a)));
  document.getElementById('feedhead').textContent=showWatch?'my watchlist':(cat?cat+' ads':'newest ads first');
- document.getElementById('feed').innerHTML=list.length?list.map((a,i)=>`<div class="ad"><h3><a href="#" data-i="${ads().indexOf(a)}">${a.n}</a></h3>
- <div class="meta">${a.city} · ${a.c} · ${a.cond}${a.mine?' · YOUR AD':''} · posted ${a.days===0?'today':a.days+'d ago'}</div>
- <div>${a.price?`<span class="price">$${a.price.toLocaleString()}</span>`:'<span class="price">make offer</span>'}${a.t?` · or ${a.t}`:''}</div>
- <p style="margin:4px 0">${a.d}</p>
- <button data-w="${ads().indexOf(a)}">${watch.has(key(a))?'★ watching':'☆ watch'}</button>
- <button data-t="${ads().indexOf(a)}" class="alt">propose a trade</button></div>`).join(''):'<p>No ads match. Try another search — or post the first one.</p>';
+ document.getElementById('feed').innerHTML=list.length?list.map(a=>`<div class="ad"><h3><a href="#" data-i="${all.indexOf(a)}">${esc(a.n)}</a></h3>
+ <div class="meta">${esc(a.city)} · ${esc(a.c)} · ${esc(a.cond)}${a.mine?' · YOUR AD':''} · posted ${a.days===0?'today':a.days+'d ago'}</div>
+ <div>${a.price?`<span class="price">$${a.price.toLocaleString()}</span>`:'<span class="price">make offer</span>'}${a.t?` · or ${esc(a.t)}`:''}</div>
+ <p style="margin:4px 0">${esc(a.d)}</p>
+ <button data-w="${all.indexOf(a)}">${watch.has(key(a))?'★ watching':'☆ watch'}</button>
+ <button data-t="${all.indexOf(a)}" class="alt">propose a trade</button></div>`).join(''):'<p>No ads match. Try another search — or post the first one.</p>';
  document.querySelectorAll('[data-i]').forEach(el=>el.onclick=e=>{e.preventDefault();detail(+el.dataset.i)});
  document.querySelectorAll('[data-w]').forEach(el=>el.onclick=()=>{const a=ads()[+el.dataset.w];watch.has(key(a))?watch.delete(key(a)):watch.add(key(a));saveWatch();render()});
  document.querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>trade(+el.dataset.t));
 }
-function detail(i){const a=ads()[i];const d=document.getElementById('detail');d.classList.remove('hidden');
- d.innerHTML=`<div class="ad"><h3>${a.n}</h3><div class="meta">${a.city} · ${a.c} · ${a.cond} · posted ${a.days===0?'today':a.days+'d ago'}</div>
- <p>${a.price?`<span class="price">$${a.price.toLocaleString()}</span>`:'make offer'}${a.t?` · or ${a.t}`:''}</p><p>${a.d}</p>
+function detail(i){const a=ads()[i];if(!a)return;const d=document.getElementById('detail');d.classList.remove('hidden');
+ d.innerHTML=`<div class="ad"><h3>${esc(a.n)}</h3><div class="meta">${esc(a.city)} · ${esc(a.c)} · ${esc(a.cond)} · posted ${a.days===0?'today':a.days+'d ago'}</div>
+ <p>${a.price?`<span class="price">$${a.price.toLocaleString()}</span>`:'make offer'}${a.t?` · or ${esc(a.t)}`:''}</p><p>${esc(a.d)}</p>
  <p class="meta">Sample/on-device listing — no payment is taken in this app. Arrange the deal directly, meet in a public place, and check the robot out in person, classifieds style.</p>
- <button onclick="document.getElementById('detail').classList.add('hidden')">close</button></div>`;d.scrollIntoView()}
-function trade(i){const a=ads()[i];const others=ads();const t=document.getElementById('tradebox');t.classList.remove('hidden');
- t.innerHTML=`<form id="tform"><h2>Propose a trade for: ${a.n}</h2>
- <label>Offer one of these robots of yours</label><select id="t_mine">${others.map(o=>`<option>${o.n}</option>`).join('')}</select>
+ <button id="d_trade">propose a trade</button> <button id="d_watch">${watch.has(key(a))?'★ watching':'☆ watch'}</button> <button class="alt" onclick="document.getElementById('detail').classList.add('hidden')">close</button></div>`;
+ d.querySelector('#d_trade').onclick=()=>trade(i);
+ d.querySelector('#d_watch').onclick=()=>{watch.has(key(a))?watch.delete(key(a)):watch.add(key(a));saveWatch();render();detail(i)};
+ d.scrollIntoView()}
+function trade(i){const a=ads()[i];if(!a)return;const others=ads().filter((o,j)=>j!==i);const t=document.getElementById('tradebox');t.classList.remove('hidden');
+ t.innerHTML=`<form id="tform"><h2>Propose a trade for: ${esc(a.n)}</h2>
+ <label>Offer one of these robots of yours</label><select id="t_mine"><option value="">Something else — I'll describe it in the note</option>${others.map(o=>`<option>${esc(o.n)}</option>`).join('')}</select>
  <label>Plus cash on top ($, optional)</label><input id="t_cash" type="number" min="0" value="0">
  <label>Note to the seller</label><textarea id="t_note" rows="3" placeholder="Pickup plan, questions, timing…"></textarea>
  <p><button type="submit">Save trade offer on this device</button></p><p class="meta" id="tmsg"></p></form>`;
  document.getElementById('tform').onsubmit=e=>{e.preventDefault();const offers=JSON.parse(localStorage.getItem('robotrade-offers')||'[]');
-  offers.push({for:a.n,offer:document.getElementById('t_mine').value,cash:+document.getElementById('t_cash').value,note:document.getElementById('t_note').value,when:Date.now()});
+  offers.push({for:a.n,offer:document.getElementById('t_mine').value||'Something else (see note)',cash:+document.getElementById('t_cash').value,note:document.getElementById('t_note').value,when:Date.now()});
   localStorage.setItem('robotrade-offers',JSON.stringify(offers));
   document.getElementById('tmsg').textContent='Offer saved on this device. In this demo edition nothing is sent — real offers get arranged in person or by phone, classifieds style.'};
  t.scrollIntoView()}
@@ -136,7 +144,10 @@ document.getElementById('watchbtn').onclick=()=>{showWatch=!showWatch;render()};
 document.getElementById('postbtn').onclick=e=>{e.preventDefault();document.getElementById('post').classList.remove('hidden');document.getElementById('post').scrollIntoView()};
 const fc=document.getElementById('f_cat');fc.innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
 document.getElementById('post').onsubmit=e=>{e.preventDefault();
- const a={n:document.getElementById('f_name').value,c:fc.value,city:document.getElementById('f_city').value||'Houston, TX',cond:document.getElementById('f_cond').value,price:+document.getElementById('f_price').value||0,t:document.getElementById('f_trade').value,d:document.getElementById('f_desc').value,days:0};
+ const name=document.getElementById('f_name').value.trim(),price=+document.getElementById('f_price').value||0,tradeFor=document.getElementById('f_trade').value.trim();
+ if(!name){alert('Give your robot a name/title first.');return}
+ if(!price&&!tradeFor){alert('Add an asking price — or say what you would trade for. Every ad needs a price or a trade.');return}
+ const a={n:name,c:fc.value,city:document.getElementById('f_city').value||'Houston, TX',cond:document.getElementById('f_cond').value,price:price,t:tradeFor,d:document.getElementById('f_desc').value,days:0};
  mine.unshift(a);localStorage.setItem('robotrade-myads',JSON.stringify(mine));cat='';showWatch=false;render();window.scrollTo(0,0);alert('Your ad is posted — on this device, in this demo edition.')};
 saveWatch();render();
 </script></body></html>

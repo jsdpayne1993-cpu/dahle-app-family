@@ -90,92 +90,92 @@ Error generating stack: `+n.message+`
 </main>
 <section class="house-ad" aria-label="Advertisement"><div class="house-ad-in">
 <div class="ad-tag">AD · Dahle App Family™</div>
-<a class="fam-hub" href="../dahle-promo-hub/"><span><b>More from the Dahle App Family™</b><br/><span class="hub-sub">Dozens of tools, games and shop apps from Dahle Mechanics™ — all in one hub.</span></span><span class="go">Browse apps →</span></a>
+<a class="fam-hub" href="../index.html"><span><b>More from the Dahle App Family™</b><br/><span class="hub-sub">Dozens of tools, games and shop apps from Dahle Mechanics™ — all in one hub.</span></span><span class="go">Browse apps →</span></a>
 </div></section>
 <section class="family" id="family"><div class="family-in">
 <h2>DAHLE APP FAMILY™</h2>
-<p class="fam-sub">Every other app in the family — tap one to open it in its own space.</p>
-<a class="fam-hub" href="../dahle-promo-hub/"><span><b>Dahle Promo Hub</b><br/><span class="hub-sub">See all apps in one place — Dahle Promo Hub</span></span><span class="go">Open →</span></a>
+<p class="fam-sub">More apps in this hosting bundle — tap one to open it.</p>
+<a class="fam-hub" href="../index.html"><span><b>Dahle App Family Hub</b><br/><span class="hub-sub">See all apps in one place — Dahle App Family Hub</span></span><span class="go">Open →</span></a>
 <div class="fam-group">Business Tools</div>
 <div class="fam-grid">
-<a href="../bidboard/">BidBoard™</a>
-<a href="../booked-solid-booking-reminders/">Booked Solid™</a>
+
+
 <a href="../contractor-job-board-houston/">Contractor Job Board — Houston</a>
-<a href="../dahle-job-cam/">Dahle Job Cam™</a>
-<a href="../instant-quote-contractor-quotes-invoices/">Instant Quote™</a>
-<a href="../lead-generator/">Lead Generator™</a>
-<a href="../poolpro-manager/">PoolPro Manager™</a>
-<a href="../price-book-pro-what-should-i-charge/">Price Book Pro™</a>
-<a href="../quotecam/">QuoteCam™</a>
-<a href="../review-rocket-automatic-review-requests/">Review Rocket™</a>
-<a href="../shirt-order/">Shirt Order™</a>
-<a href="../maintenance-app/">YouMaintain™</a>
+
+
+
+
+
+
+
+
+
 </div>
 <div class="fam-group">Games</div>
 <div class="fam-grid">
-<a href="../boltpop/">BoltPop™</a>
-<a href="../cratestack/">CrateStack™</a>
-<a href="../creeper-kart-tool-edition/">Creeper Kart™</a>
-<a href="../dahle-arcade-all-my-games/">Dahle Arcade™</a>
-<a href="../dahle-valley/">Dahle Valley™</a>
-<a href="../dahledash/">DahleDash™</a>
-<a href="../dragon-ball-z-vs-sonic-clash-of-speed-power/">Dragon Ball Z vs Sonic</a>
-<a href="../dynorun/">DynoRun™</a>
-<a href="../engine-removal-step-by-step-mechanic-game/">Engine Removal™</a>
-<a href="../five-nights-at-the-shop/">Five Nights at the Shop™</a>
-<a href="../gearmatch/">GearMatch™</a>
-<a href="../god-of-torque/">God of Torque™</a>
-<a href="../grand-tool-auto-houston/">Grand Tool Auto: Houston™</a>
-<a href="../highwayhaul/">HighwayHaul™</a>
-<a href="../legend-of-the-master-wrench/">Legend of the Master Wrench™</a>
-<a href="../mall-tycoon/">Mall Tycoon™</a>
-<a href="../partshunt/">PartsHunt™</a>
-<a href="../puff-puff-pass-the-rotation-game/">Puff Puff Pass™</a>
-<a href="../red-wrench-redemption/">Red Wrench Redemption™</a>
-<a href="../robot-lab-build-race-bridge/">Robot Lab™</a>
-<a href="../the-sims-today-s-era/">The Sims — Today's Era</a>
-<a href="../the-torque-ring/">The Torque Ring™</a>
-<a href="../the-wrencher/">The Wrencher™</a>
-<a href="../tool-chest-domination/">Tool Chest Domination™</a>
-<a href="../tool-kombat/">Tool Kombat™</a>
-<a href="../tool-warriors-dynasty-of-the-shop/">Tool Warriors™</a>
-<a href="../toolbox-tycoon/">ToolBox Tycoon™</a>
-<a href="../toolcraft/">Toolcraft™</a>
-<a href="../toolcraft-evolve-starcraft-tool-edition/">ToolCraft Evolve™</a>
-<a href="../toolemon-tool-edition/">Toolémon™</a>
-<a href="../torquemerge/">TorqueMerge™</a>
-<a href="../towsnake/">TowSnake™</a>
+
+
+
+
+
+
+
+
+<a href="../engine-removal/">Engine Removal™</a>
+
+
+
+
+
+
+
+
+
+
+<a href="../robot-lab/">Robot Lab™</a>
+
+
+
+
+
+
+
+
+
+
+
+
 <a href="../wrenchword-daily/">WrenchWord Daily™</a>
 </div>
 <div class="fam-group">Kids &amp; Learning</div>
 <div class="fam-grid">
-<a href="../kids-learning-adventure/">Kids Learning Adventure™</a>
-<a href="../kids-tool-learning-app/">Kids Tool Learning™</a>
-<a href="../reading-adventure-game/">Reading Adventure Game™</a>
-<a href="../scary-maze-tool-edition-kids/">Scary Maze (Kids)™</a>
-<a href="../tool-kids-arcade-top-5-tool-editions/">Tool Kids Arcade™</a>
-<a href="../toolmaster-academy/">ToolMaster Academy™</a>
+<a href="../kids-tool-learning/">Kids Learning Adventure™</a>
+
+
+
+
+
 </div>
 <div class="fam-group">Video &amp; Social</div>
 <div class="fam-grid">
 <a href="../bloopertube/">BlooperTube™</a>
-<a href="../crewchat/">CrewChat™</a>
-<a href="../dahletube/">DahleTube™</a>
-<a href="../neighborhood-video-marketplace-houston/">Neighborhood Video Marketplace™</a>
-<a href="../shopgram/">ShopGram™</a>
-<a href="../torquetunes/">TorqueTunes™</a>
-<a href="../wrenchreels/">WrenchReels™</a>
+
+
+
+
+
+
 </div>
 <div class="fam-group">Everyday Tools</div>
 <div class="fam-grid">
-<a href="../a-e-artificial-emotions-life-simulator-2/">A.E. Life Simulator™</a>
-<a href="../before-after-trade-photo-maker/">Before &amp; After Photo Maker™</a>
-<a href="../easy-trader-app/">Easy Trader™</a>
-<a href="../family-locator-stickers/">FindMyThing™</a>
-<a href="../free-money-finder/">Free Money Finder™</a>
-<a href="../nearyou-2/">NearYou™</a>
-<a href="../three-apps-in-one/">Three Apps in One™</a>
-<a href="../tool-snap-tool-hunter-camera-game/">Tool Snap™</a>
+<a href="../ae-life-simulator/">A.E. Life Simulator™</a>
+
+
+
+
+
+
+<a href="../tool-snap/">Tool Snap™</a>
 </div>
 </div></section>
 <footer class="site-foot"><div class="site-foot-in">

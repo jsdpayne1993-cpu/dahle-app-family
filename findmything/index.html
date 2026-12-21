@@ -2,6 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>FindMyThing™ — Hidden Object Hunt</title>
+<meta name="description" content="FindMyThing™ is a hidden-object seek-and-find game: three crowded, realistic workshop scenes, six lost things per scene, pan and zoom to hunt. No location tracking — a game, played entirely on your device.">
+<meta name="theme-color" content="#e85d0c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <style>
@@ -20,9 +22,20 @@ button.ghost{background:#45351c}
 .marker{position:absolute;border:3px solid #ffd166;border-radius:50%;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;animation:pop .5s ease-out}
 @keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
 #win{display:none;padding:22px 14px;text-align:center;background:#2c2113}
+#home{padding:26px 16px;text-align:center;background:#2c2113}
+#home p{max-width:560px;margin:8px auto;line-height:1.55}
+body.notstarted header,body.notstarted #clues,body.notstarted #stage{display:none}
+.ramps{margin:16px auto 4px;max-width:640px;font-size:14px;line-height:2;border-top:1px solid #57431f;padding-top:12px}
+.ramps a{white-space:nowrap}
 footer{padding:10px 14px;font-size:13px;color:#cbbfa8}
 a{color:#ffb26b}
-</style></head><body>
+</style></head><body class="notstarted">
+<div id="home">
+<h1 style="font-size:28px;margin:0 0 6px">FindMyThing™</h1>
+<p><strong>The hidden-object hunt for people who lose things in the shop.</strong> Three crowded, realistic workshop scenes — a workbench, a toolbox drawer, and a parts shelf. Six things hide in each one, tucked the way they really get lost: half under, half behind, down in the shadow. Drag to pan, pinch or scroll to zoom up to 4×, and tap what you find. Every find chimes and checks off the list. Beat the clock, bank the score — and yes, the 10mm socket is in every scene. It always is.</p>
+<p><button id="start" style="font-size:18px;padding:12px 26px">Start hunting</button></p>
+<div class="ramps">Need a real mechanic in Houston? <a href="tel:+13465465070">Call 346-546-5070</a> · <a href="sms:+13465465070?&amp;body=Hi%2C%20I%27d%20like%20a%20quote%20from%20Dahle%20Mechanics.">Text for Quote</a> · <a href="https://tinyurl.com/dahle-mechanics">Prices / Website</a> · <a href="../index.html">Dahle App Family Hub</a> · <a href="https://www.amazon.com/?tag=dahlemechanic-20">Tools &amp; gear I use (Amazon — affiliate link, I may earn a commission)</a></div>
+</div>
 <header>
 <h1>FindMyThing™</h1>
 <span class="pill" id="scenename"></span>
@@ -35,8 +48,9 @@ a{color:#ffb26b}
 </header>
 <div id="clues"><h2>Find list — drag to pan, pinch or scroll to zoom. Things hide the way they really get lost: half under, half behind, down in the shadow.</h2><ul id="cluelist"></ul></div>
 <div id="stage"><img id="scene" alt="A crowded, realistic workshop scene. Hunt for the items on the find list."></div>
-<div id="win"><h2 id="wintext"></h2><button id="next">Next scene</button></div>
-<footer>FindMyThing™ by Dahle Contracting, Houston TX · <a href="privacy.html">Privacy</a> · <a href="https://tinyurl.com/dahle-mechanics">Website</a> · Call/text 346-546-5070 · <a href="https://www.amazon.com/?tag=dahlemechanic-20">Tools &amp; gear I use (Amazon — affiliate link, I may earn a commission)</a></footer>
+<div id="win"><h2 id="wintext"></h2><button id="next">Next scene</button>
+<div class="ramps">Need a real mechanic in Houston? <a href="tel:+13465465070">Call 346-546-5070</a> · <a href="sms:+13465465070?&amp;body=Hi%2C%20I%27d%20like%20a%20quote%20from%20Dahle%20Mechanics.">Text for Quote</a> · <a href="https://tinyurl.com/dahle-mechanics">Prices / Website</a> · <a href="../index.html">Dahle App Family Hub</a> · <a href="https://www.amazon.com/?tag=dahlemechanic-20">Tools &amp; gear I use (Amazon — affiliate link, I may earn a commission)</a></div></div>
+<footer>FindMyThing™ by Dahle Contracting, Houston TX · <a href="privacy.html">Privacy</a></footer>
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 const SCENES=[
@@ -50,7 +64,7 @@ const SCENES=[
 {name:"Scene 2 — The Toolbox Drawer",img:"scenes/scene2.jpg",items:[
  {n:"The lost 10mm socket",c:"Top row, keeping company with its bigger brothers — the little one marked 10.",x:537,y:74},
  {n:"Green-handled pick",c:"Thin and easy to lose — it lies up top, pointing down between the bits.",x:581,y:125},
- {n:"Orange cable coil",c:"Wound up and wedged under the tape roll, top right, bright as a traffic cone.",x:762,y:115},
+ {n:"Orange cable coil",c:"Wound up and wedged under the tape roll, top right, bright as a traffic cone.",x:735,y:115},
  {n:"Gold washer",c:"One bright ring in a sea of bolts — bottom left, flat and shining.",x:86,y:681},
  {n:"Brass key",c:"Dropped in the drawer and slid under the pliers — bottom center, teeth out.",x:506,y:773},
  {n:"Red screwdriver",c:"Standing guard at the right edge, half out of the tray.",x:940,y:566}]},
@@ -64,7 +78,9 @@ const SCENES=[
 ];
 let si=0,found=new Set(),score=0,seconds=0,timerId=null,scale=1,tx=0,ty=0;
 const stage=document.getElementById('stage'),img=document.getElementById('scene');
-function apply(){img.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`}
+function apply(){img.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;
+ document.querySelectorAll('.marker').forEach(m=>{m.style.left=((+m.dataset.x/1000*img.clientWidth*scale)+tx)+'px';m.style.top=((+m.dataset.y/1000*img.clientHeight*scale)+ty)+'px'})}
+function startTimer(){clearInterval(timerId);timerId=setInterval(()=>{seconds++;document.getElementById('timer').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')},1000)}
 function loadScene(i){
  si=i;found=new Set();seconds=0;scale=1;tx=0;ty=0;
  img.src=SCENES[i].img;document.getElementById('scenename').textContent=SCENES[i].name;
@@ -72,8 +88,8 @@ function loadScene(i){
  const ul=document.getElementById('cluelist');ul.innerHTML='';
  SCENES[i].items.forEach((it,j)=>{const li=document.createElement('li');li.id='clue'+j;li.textContent=it.n+' — '+it.c;ul.appendChild(li)});
  document.querySelectorAll('.marker').forEach(m=>m.remove());
- upd();clearInterval(timerId);document.getElementById('timer').textContent='0:00';
- timerId=setInterval(()=>{seconds++;document.getElementById('timer').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')},1000);
+ upd();document.getElementById('timer').textContent='0:00';
+ if(!document.body.classList.contains('notstarted'))startTimer();else clearInterval(timerId);
 }
 function upd(){document.getElementById('score').textContent=score;document.getElementById('foundcount').textContent=found.size+'/6'}
 function chime(){try{const ctx=new (window.AudioContext||window.webkitAudioContext)();[880,1320].forEach((f,k)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.15,ctx.currentTime+k*.09);o.start(ctx.currentTime+k*.09);o.stop(ctx.currentTime+k*.09+.15)})}catch(e){}}
@@ -89,23 +105,25 @@ function endPointer(e){
  if(wasTap&&dragStart){const r=stage.getBoundingClientRect();const sx=((e.clientX-r.left)-tx)/scale/img.clientWidth*1000;const sy=((e.clientY-r.top)-ty)/scale/img.clientHeight*1000;tap(sx,sy)}
  dragStart=null;
 }
-stage.addEventListener('pointerup',endPointer);stage.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId)});
+stage.addEventListener('pointerup',endPointer);stage.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(!pointers.size){dragStart=null;lastPinch=0}});
 function zoomAt(f,cx,cy){const r=stage.getBoundingClientRect();const px=cx-r.left,py=cy-r.top;const ns=Math.min(4,Math.max(1,scale*f));tx=px-(px-tx)*(ns/scale);ty=py-(py-ty)*(ns/scale);scale=ns;apply()}
 stage.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.12:0.89,e.clientX,e.clientY)},{passive:false});
-document.getElementById('zoomin').onclick=()=>zoomAt(1.3,innerWidth/2,300);
-document.getElementById('zoomout').onclick=()=>zoomAt(0.77,innerWidth/2,300);
+function stageCenter(){const r=stage.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
+document.getElementById('zoomin').onclick=()=>{const[cx,cy]=stageCenter();zoomAt(1.3,cx,cy)};
+document.getElementById('zoomout').onclick=()=>{const[cx,cy]=stageCenter();zoomAt(0.77,cx,cy)};
 document.getElementById('resetview').onclick=()=>{scale=1;tx=0;ty=0;apply()};
 function tap(sx,sy){
  const items=SCENES[si].items;
  for(let j=0;j<items.length;j++){if(found.has(j))continue;const it=items[j];
   if(Math.hypot(it.x-sx,it.y-sy)<42){found.add(j);score+=100+Math.max(0,60-seconds);chime();
-   const m=document.createElement('div');m.className='marker';
+   const m=document.createElement('div');m.className='marker';m.dataset.x=it.x;m.dataset.y=it.y;
    m.style.left=((it.x/1000*img.clientWidth*scale)+tx)+'px';m.style.top=((it.y/1000*img.clientHeight*scale)+ty)+'px';stage.appendChild(m);
    document.getElementById('clue'+j).classList.add('found');upd();
    if(found.size===items.length){clearInterval(timerId);document.getElementById('wintext').textContent='You found everything in '+document.getElementById('timer').textContent+'! Score: '+score;document.getElementById('win').style.display='block'}
    return}}
 }
 document.getElementById('next').onclick=()=>loadScene((si+1)%SCENES.length);
+document.getElementById('start').onclick=()=>{document.body.classList.remove('notstarted');document.getElementById('home').style.display='none';seconds=0;document.getElementById('timer').textContent='0:00';startTimer();apply()};
 img.addEventListener('load',()=>{img.style.width=stage.clientWidth+'px';apply()});
 loadScene(0);
 </script></body></html>
