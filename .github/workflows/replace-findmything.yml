@@ -1,0 +1,40 @@
+name: Replace findmything folder
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  replace-findmything:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace only findmything from bundle
+        run: |
+          set -euo pipefail
+          test -f dahle-app-family-hosting-bundle.zip
+          unzip -l dahle-app-family-hosting-bundle.zip | head -n 120
+          rm -rf /tmp/bundle
+          mkdir -p /tmp/bundle
+          unzip -o dahle-app-family-hosting-bundle.zip -d /tmp/bundle
+          SRC=$(find /tmp/bundle -type d -name findmything -print -quit)
+          test -n "$SRC"
+          echo "Source folder: $SRC"
+          ls -R "$SRC"
+          rm -rf findmything
+          mkdir -p findmything
+          cp -a "$SRC"/. findmything/
+          grep -F "findmything-game-v3" findmything/sw.js
+          rm -f dahle-app-family-hosting-bundle.zip
+          rm -f .github/workflows/replace-findmything.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          git status --short
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo "No changes to commit"; exit 0; fi
+          git commit -m "Replace findmything folder with scene-rendering fix (sw.js cache v3)"
+          git push
