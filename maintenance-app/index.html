@@ -1,0 +1,1649 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#e85d04" />
+    <meta name="description" content="YouMaintain™ — the recurring-maintenance tracker by Dahle Contracting. Say what needs maintaining and how often, keep the plan on your device, and get matched with a pro. Houston in-person service by Dahle Mechanics™." />
+    <title>YouMaintain™ — Maintenance App</title>
+    <script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }</script>
+    <style>
+      :root {
+        --bg: #f4f2ee;
+        --surface: #ffffff;
+        --surface-2: #eceae4;
+        --ink: #16130f;
+        --ink-2: #57534a;
+        --line: #ddd8cd;
+        --accent: #e85d04;
+        --accent-ink: #ffffff;
+        --accent-soft: #fdeadd;
+        --good: #1e7a3c;
+        --good-soft: #e2f2e6;
+        --warn: #9a6206;
+        --warn-soft: #fbf0d3;
+        --bad: #a3271b;
+        --bad-soft: #f9dedb;
+        --radius: 14px;
+        --shadow: 0 1px 2px rgba(22,19,15,.06), 0 8px 24px rgba(22,19,15,.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121110;
+          --surface: #1d1b18;
+          --surface-2: #26231f;
+          --ink: #f2efe9;
+          --ink-2: #b3aa9c;
+          --line: #37332c;
+          --accent: #f97316;
+          --accent-ink: #16130f;
+          --accent-soft: #3a2412;
+          --good: #5fce82;
+          --good-soft: #17301f;
+          --warn: #e8b34b;
+          --warn-soft: #332a12;
+          --bad: #ff9d94;
+          --bad-soft: #3d1a16;
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Barlow", system-ui, "Segoe UI", Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 18px 64px; }
+
+      /* ---------- Header ---------- */
+      header.hero {
+        padding: 34px 0 8px;
+      }
+      .brand {
+        font-family: "Barlow Condensed", "Arial Narrow", "Franklin Gothic Medium", sans-serif;
+        font-weight: 700;
+        font-size: clamp(44px, 8vw, 76px);
+        letter-spacing: .01em;
+        line-height: .95;
+        margin: 0;
+        text-transform: uppercase;
+      }
+      .brand .you { color: var(--accent); }
+      .tagline {
+        font-size: clamp(17px, 2.6vw, 21px);
+        color: var(--ink-2);
+        max-width: 620px;
+        margin: 12px 0 0;
+      }
+      .tagline strong { color: var(--ink); }
+      .hero-steps {
+        display: flex; flex-wrap: wrap; gap: 8px 22px;
+        margin-top: 18px;
+        font-weight: 600; font-size: 15px;
+      }
+      .hero-steps span { display: inline-flex; align-items: center; gap: 8px; }
+      .step-num {
+        width: 24px; height: 24px; border-radius: 50%;
+        background: var(--ink); color: var(--bg);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 13px; font-weight: 700; flex: none;
+      }
+
+      /* ---------- Layout ---------- */
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        margin-top: 26px;
+      }
+      @media (min-width: 920px) {
+        .grid { grid-template-columns: 5fr 6fr; align-items: start; }
+        .sticky { position: sticky; top: 18px; }
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 22px;
+      }
+      .card h2 {
+        font-family: "Barlow Condensed", "Arial Narrow", "Franklin Gothic Medium", sans-serif;
+        font-size: 26px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: .02em;
+        margin: 0 0 4px;
+      }
+      .card .sub { color: var(--ink-2); margin: 0 0 18px; font-size: 15px; }
+
+      label.field-label {
+        display: block;
+        font-weight: 700; font-size: 13px;
+        text-transform: uppercase; letter-spacing: .07em;
+        color: var(--ink-2);
+        margin: 18px 0 8px;
+      }
+      label.field-label:first-of-type { margin-top: 0; }
+      input[type="text"], input[type="date"], select, textarea {
+        width: 100%;
+        font: inherit;
+        color: var(--ink);
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 12px 14px;
+        outline: none;
+      }
+      input[type="text"]:focus, input[type="date"]:focus, select:focus, textarea:focus {
+        border-color: var(--accent);
+      }
+      .big-input { font-size: 19px; font-weight: 600; padding: 14px 16px; }
+
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .chip {
+        font: inherit; font-size: 14px; font-weight: 600;
+        background: var(--surface-2);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 7px 13px;
+        cursor: pointer;
+      }
+      .chip:hover { border-color: var(--accent); }
+      .chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+      .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+      .pill {
+        font: inherit; font-size: 15px; font-weight: 600;
+        background: var(--surface);
+        color: var(--ink);
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        padding: 9px 14px;
+        cursor: pointer;
+      }
+      .pill.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .custom-interval { display: none; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+      .custom-interval.show { display: flex; }
+      .custom-interval input[type="number"] {
+        width: 76px; font: inherit; padding: 10px 12px;
+        border: 1.5px solid var(--line); border-radius: 10px;
+        background: var(--surface); color: var(--ink);
+      }
+      .custom-interval select { width: auto; padding: 10px 12px; }
+
+      .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 480px) { .row2 { grid-template-columns: 1fr; } }
+
+      .btn {
+        font: inherit; font-weight: 700; font-size: 17px;
+        border: none; border-radius: 12px;
+        padding: 15px 20px;
+        cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        text-decoration: none;
+      }
+      .btn-accent { background: var(--accent); color: var(--accent-ink); width: 100%; margin-top: 22px; }
+      .btn-accent:hover { filter: brightness(1.07); }
+      .btn-dark { background: var(--ink); color: var(--bg); }
+      .btn-ghost {
+        background: transparent; color: var(--ink);
+        border: 1.5px solid var(--line); font-size: 15px; padding: 10px 16px;
+      }
+      .btn-small { font-size: 14px; padding: 9px 14px; border-radius: 9px; }
+
+      /* ---------- Plan ---------- */
+      .plan-empty { color: var(--ink-2); font-size: 15px; margin: 6px 0 0; }
+      .plan-item {
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-top: 12px;
+        cursor: pointer;
+        background: var(--surface);
+      }
+      .plan-item:hover { border-color: var(--accent); }
+      .plan-item.selected { border-color: var(--accent); background: var(--accent-soft); }
+      .plan-item .top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+      .plan-item .what { font-weight: 700; font-size: 17px; }
+      .plan-item .meta { color: var(--ink-2); font-size: 14px; margin-top: 2px; }
+      .due {
+        font-size: 13px; font-weight: 700;
+        padding: 4px 10px; border-radius: 999px;
+        background: var(--good-soft); color: var(--good);
+        white-space: nowrap;
+      }
+      .due.soon { background: var(--warn-soft); color: var(--warn); }
+      .due.overdue { background: var(--bad-soft); color: var(--bad); }
+      .remove-btn {
+        background: none; border: none; cursor: pointer;
+        color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 600;
+        padding: 4px 0 0; text-decoration: underline;
+      }
+      .plan-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+      .plan-tools { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; align-items: center; }
+
+      /* ---------- Due strip & history ---------- */
+      .due-strip {
+        display: none;
+        margin-top: 18px;
+        background: var(--warn-soft);
+        color: var(--warn);
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-weight: 600; font-size: 15px;
+        max-width: 620px;
+      }
+      .due-strip.show { display: block; }
+      .due-strip strong { font-weight: 700; }
+      .history-block { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px; }
+      .history-block h3 {
+        font-family: "Barlow Condensed", "Arial Narrow", "Franklin Gothic Medium", sans-serif;
+        font-size: 20px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: .02em;
+        margin: 0 0 4px;
+      }
+      .history-item {
+        display: flex; justify-content: space-between; gap: 10px;
+        padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 15px;
+      }
+      .history-item:last-child { border-bottom: none; }
+      .history-item .h-what { font-weight: 600; }
+      .history-item .h-date { color: var(--ink-2); white-space: nowrap; text-align: right; }
+      .history-empty { color: var(--ink-2); font-size: 14px; margin: 4px 0 0; }
+
+      /* ---------- Matches ---------- */
+      section.matches { margin-top: 28px; }
+      .matches-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+      .matches-head h2 {
+        font-family: "Barlow Condensed", "Arial Narrow", "Franklin Gothic Medium", sans-serif;
+        font-size: 32px; font-weight: 700; text-transform: uppercase;
+        margin: 0;
+      }
+      .demo-note { font-size: 13px; color: var(--ink-2); }
+      .match-for { font-size: 16px; color: var(--ink-2); margin: 4px 0 0; }
+      .match-for strong { color: var(--ink); }
+
+      .pro-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 16px; }
+      @media (min-width: 700px) { .pro-grid { grid-template-columns: 1fr 1fr; } }
+      .pro {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 18px;
+        display: flex; flex-direction: column; gap: 8px;
+      }
+      .pro.featured { border: 2px solid var(--accent); }
+      .pro .p-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+      .pro .p-name { font-weight: 700; font-size: 19px; line-height: 1.2; }
+      .pro .p-area { color: var(--ink-2); font-size: 14px; }
+      .badge {
+        font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+        padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+      }
+      .badge-real { background: var(--accent); color: var(--accent-ink); }
+      .badge-demo { background: var(--surface-2); color: var(--ink-2); }
+      .stars { color: var(--accent); font-size: 15px; letter-spacing: 1px; }
+      .pro .p-stats { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--ink-2); }
+      .pro .p-stats b { color: var(--ink); }
+      .pro .p-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+      .pro .p-cats span {
+        font-size: 12.5px; font-weight: 600;
+        background: var(--surface-2); border-radius: 999px; padding: 3px 10px;
+      }
+      .pro .p-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; flex-wrap: wrap; }
+      .no-match { color: var(--ink-2); font-size: 16px; padding: 18px 0 4px; }
+
+      /* ---------- Request panel ---------- */
+      .request-panel {
+        display: none;
+        margin-top: 20px;
+        background: var(--surface);
+        border: 2px solid var(--ink);
+        border-radius: var(--radius);
+        padding: 20px;
+      }
+      .request-panel.show { display: block; }
+      .request-panel h3 {
+        font-family: "Barlow Condensed", "Arial Narrow", "Franklin Gothic Medium", sans-serif;
+        font-size: 24px; text-transform: uppercase; margin: 0 0 6px;
+      }
+      .request-panel p { color: var(--ink-2); margin: 0 0 12px; font-size: 15px; }
+      .request-panel textarea { min-height: 120px; resize: vertical; }
+      .req-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+      .copied-msg { font-size: 14px; font-weight: 700; color: var(--good); align-self: center; }
+
+      .brand .tm { font-size: .32em; color: var(--accent); vertical-align: super; letter-spacing: 0; }
+
+      /* ---------- Hero links ---------- */
+      .hero-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+      .hero-links a {
+        font-size: 14px; font-weight: 700;
+        color: var(--ink); text-decoration: none;
+        border: 1.5px solid var(--line); border-radius: 999px;
+        background: var(--surface); padding: 8px 14px;
+      }
+      .hero-links a:hover { border-color: var(--accent); color: var(--accent); }
+
+      /* ---------- Due-this-week digest ---------- */
+      section.digest { margin-top: 26px; }
+      .digest-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .digest-head h2 {
+        font-family: "Barlow Condensed", "Arial Narrow", "Franklin Gothic Medium", sans-serif;
+        font-size: 26px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: .02em;
+        margin: 0; flex: 1;
+      }
+      .digest-row {
+        display: flex; justify-content: space-between; gap: 10px; align-items: flex-start;
+        padding: 10px 0; border-bottom: 1px dashed var(--line);
+      }
+      .digest-row:last-child { border-bottom: none; }
+      .digest-row .d-what { font-weight: 700; font-size: 16px; }
+      .digest-row .d-meta { color: var(--ink-2); font-size: 14px; }
+
+      /* ---------- Seasonal checklists ---------- */
+      section.seasonal { margin-top: 28px; }
+      section.seasonal > h2 {
+        font-family: "Barlow Condensed", "Arial Narrow", "Franklin Gothic Medium", sans-serif;
+        font-size: 32px; font-weight: 700; text-transform: uppercase;
+        margin: 0 0 4px;
+      }
+      section.seasonal > .sub { color: var(--ink-2); margin: 0 0 16px; font-size: 15px; }
+      .season-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+      @media (min-width: 760px) { .season-grid { grid-template-columns: repeat(3, 1fr); } }
+      .season-card ul { margin: 10px 0 16px; padding-left: 20px; font-size: 15px; }
+      .season-card ul li { margin: 4px 0; }
+      .season-card h3 {
+        font-family: "Barlow Condensed", "Arial Narrow", "Franklin Gothic Medium", sans-serif;
+        font-size: 22px; font-weight: 700; text-transform: uppercase;
+        margin: 0;
+      }
+      .season-card .s-when { color: var(--ink-2); font-size: 14px; margin: 2px 0 0; }
+      .season-msg { font-size: 14px; font-weight: 700; color: var(--good); margin-top: 14px; min-height: 20px; }
+
+      /* ---------- Dahle App Family ---------- */
+      section.family { margin-top: 36px; }
+      section.family > h2 {
+        font-family: "Barlow Condensed", "Arial Narrow", "Franklin Gothic Medium", sans-serif;
+        font-size: 32px; font-weight: 700; text-transform: uppercase;
+        margin: 0 0 4px;
+      }
+      section.family > .sub { color: var(--ink-2); margin: 0 0 16px; font-size: 15px; }
+      .hub-card {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        background: var(--accent); color: var(--accent-ink);
+        border-radius: var(--radius); padding: 18px 20px;
+        text-decoration: none; font-weight: 700; font-size: 18px;
+        box-shadow: var(--shadow);
+      }
+      .hub-card .hub-arrow { font-size: 24px; line-height: 1; }
+      .hub-card small { display: block; font-weight: 600; font-size: 14px; opacity: .9; }
+      .fam-group { margin-top: 22px; }
+      .fam-group h3 {
+        font-family: "Barlow Condensed", "Arial Narrow", "Franklin Gothic Medium", sans-serif;
+        font-size: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+        margin: 0 0 10px; color: var(--ink-2);
+      }
+      .fam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      @media (min-width: 700px) { .fam-grid { grid-template-columns: repeat(3, 1fr); } }
+      @media (min-width: 1000px) { .fam-grid { grid-template-columns: repeat(4, 1fr); } }
+      .fam-card {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 10px; padding: 11px 13px;
+        color: var(--ink); text-decoration: none;
+        font-weight: 600; font-size: 14.5px; line-height: 1.25;
+      }
+      .fam-card:hover { border-color: var(--accent); color: var(--accent); }
+      .fam-card .fam-arrow { color: var(--ink-2); flex: none; }
+      .fam-card:hover .fam-arrow { color: var(--accent); }
+
+      footer {
+        margin-top: 44px; padding-top: 18px;
+        border-top: 1px solid var(--line);
+        color: var(--ink-2); font-size: 14px;
+        display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      }
+      footer a { color: var(--ink); font-weight: 600; }
+
+      /* ---------- Owner stats (on-device edition) ---------- */
+      .owner-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 60; padding: 18px; overflow: auto; }
+      .owner-overlay.show { display: block; }
+      .owner-panel { background: var(--surface); color: var(--ink); border-radius: var(--radius); max-width: 640px; margin: 4vh auto; padding: 22px; box-shadow: var(--shadow); }
+      .owner-panel h3 { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-size: 24px; text-transform: uppercase; margin: 0; }
+      .owner-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+      .owner-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+      @media (max-width: 560px) { .owner-grid { grid-template-columns: repeat(2, 1fr); } }
+      .owner-cell { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+      .owner-cell b { display: block; font-size: 20px; }
+      .owner-cell span { font-size: 12.5px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
+      .owner-period { margin-top: 16px; }
+      .owner-period h4 { margin: 0 0 6px; font-size: 15px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); }
+      .owner-note { font-size: 13.5px; color: var(--ink-2); margin-top: 14px; }
+      .owner-daily { margin-top: 10px; font-size: 14px; max-height: 220px; overflow: auto; }
+      .owner-daily-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+      .owner-reset.armed { background: var(--bad); color: #fff; border-color: var(--bad); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <h1 class="brand"><span class="you">You</span>Maintain<span class="tm">™</span></h1>
+        <p class="tagline">Type <strong>what</strong> needs maintaining and <strong>how often</strong> — we find you <strong>the person</strong> to do it. Home, pool, truck, shop equipment, all of it.</p>
+        <div class="hero-steps">
+          <span><span class="step-num">1</span> Say what it is</span>
+          <span><span class="step-num">2</span> Pick the interval</span>
+          <span><span class="step-num">3</span> Get matched with a pro</span>
+        </div>
+        <div class="hero-links">
+          <a href="#digest">Due this week ↓</a>
+          <a href="#seasonal">Seasonal checklists ↓</a>
+          <a href="#family">Dahle App Family™ — all apps ↓</a>
+        </div>
+        <div class="due-strip" id="dueStrip" role="status"></div>
+      </header>
+
+      <!-- Due this week digest -->
+      <section class="card digest" id="digest">
+        <div class="digest-head">
+          <h2>Due this week</h2>
+          <button class="btn btn-ghost btn-small" id="copyDigestBtn" type="button">Copy my week</button>
+          <span class="copied-msg" id="digestCopiedMsg" style="display:none">Copied ✓</span>
+        </div>
+        <p class="sub">Every task due in the next 7 days, across all your properties — one glance.</p>
+        <div id="digestList"></div>
+        <p class="plan-empty" id="digestEmpty">Nothing due in the next 7 days — you're ahead of it.</p>
+      </section>
+
+      <div class="grid">
+        <!-- Builder -->
+        <div class="card sticky">
+          <h2>What needs maintaining?</h2>
+          <p class="sub">Add it once. It goes on your plan with its own schedule, and we line up who does it.</p>
+
+          <label class="field-label" for="whatInput">The job</label>
+          <input class="big-input" type="text" id="whatInput" placeholder="e.g. Pool cleaning, AC filter, truck oil change…" autocomplete="off" />
+          <div class="chips" id="quickChips"></div>
+
+          <label class="field-label" for="catSelect">Category</label>
+          <select id="catSelect"></select>
+
+          <label class="field-label">How often?</label>
+          <div class="pills" id="intervalPills"></div>
+          <div class="custom-interval" id="customInterval">
+            <span>Every</span>
+            <input type="number" id="customNum" min="1" max="365" value="2" />
+            <select id="customUnit">
+              <option value="days">days</option>
+              <option value="weeks" selected>weeks</option>
+              <option value="months">months</option>
+            </select>
+          </div>
+
+          <div class="row2">
+            <div>
+              <label class="field-label" for="startDate">First service</label>
+              <input type="date" id="startDate" />
+            </div>
+            <div>
+              <label class="field-label" for="radiusSelect">Find pros within</label>
+              <select id="radiusSelect">
+                <option value="5">5 miles</option>
+                <option value="10">10 miles</option>
+                <option value="25" selected>25 miles</option>
+                <option value="50">50 miles</option>
+                <option value="100">100 miles</option>
+                <option value="9999">Any distance</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="field-label" for="whereInput">Where is it?</label>
+          <input type="text" id="whereInput" placeholder="City or ZIP — e.g. Houston, TX" autocomplete="off" />
+
+          <button class="btn btn-accent" id="addBtn" type="button">Add to my plan &amp; find my person</button>
+        </div>
+
+        <!-- Plan -->
+        <div class="card">
+          <h2>Your maintenance plan</h2>
+          <p class="sub">Tap a job to see its pros. When the work's done, log it — the next due date rolls forward on its own.</p>
+          <div id="planList"></div>
+          <p class="plan-empty" id="planEmpty">Nothing on the plan yet — add your first job on the left. Pool, HVAC, lawn, the truck, the shop… if it needs maintaining, it goes here.</p>
+          <div class="plan-tools" id="planTools" style="display:none">
+            <button class="btn btn-ghost btn-small" id="copyPlanBtn" type="button">Copy my plan</button>
+            <span class="copied-msg" id="planCopiedMsg" style="display:none">Copied ✓</span>
+          </div>
+          <div class="history-block">
+            <h3>Service history</h3>
+            <div id="historyList"></div>
+            <p class="history-empty" id="historyEmpty">Nothing logged yet — when a job gets done, tap “Done — log it” on the job and it lands here.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seasonal checklists -->
+      <section class="seasonal" id="seasonal">
+        <h2>Seasonal checklists</h2>
+        <p class="sub">Houston seasons hit hard. Pick a property, tap once, and the whole checklist lands on that property's plan on a yearly rhythm.</p>
+        <label class="field-label" for="seasonalProperty">Add checklists to this property</label>
+        <input type="text" id="seasonalProperty" placeholder="e.g. Home, Rental on 5th St, The shop…" list="propertyList" autocomplete="off" style="max-width:420px" />
+        <datalist id="propertyList"></datalist>
+        <div class="season-grid" id="seasonGrid" style="margin-top:16px"></div>
+        <p class="season-msg" id="seasonMsg" role="status"></p>
+      </section>
+
+      <!-- Matches -->
+      <section class="matches" id="matchesSection" style="display:none">
+        <div class="matches-head">
+          <h2>Your matches</h2>
+          <span class="demo-note">Dahle Mechanics™ is a live Houston listing. Other pros are sample listings showing how matching works.</span>
+        </div>
+        <p class="match-for" id="matchFor"></p>
+        <div class="pro-grid" id="proGrid"></div>
+
+        <div class="request-panel" id="requestPanel">
+          <h3 id="reqTitle">Request this pro</h3>
+          <p>Your request is written up and ready. Copy it and send it however you like — or call / text if it's Dahle Mechanics™.</p>
+          <textarea id="reqText" readonly></textarea>
+          <div class="req-actions">
+            <button class="btn btn-dark btn-small" id="copyBtn" type="button">Copy request</button>
+            <a class="btn btn-accent btn-small" id="smsBtn" href="#" style="margin-top:0; width:auto;">Text Dahle Mechanics™</a>
+            <a class="btn btn-ghost btn-small" id="callBtn" href="tel:+13465465070">Call 346-546-5070</a>
+            <span class="copied-msg" id="copiedMsg" style="display:none">Copied ✓</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dahle App Family -->
+      <section class="family" id="family">
+        <h2>Dahle App Family™</h2>
+        <p class="sub">Every other app in the family — tap one to open it.</p>
+        <a class="hub-card" href="../dahle-promo-hub/">
+          <span>See all apps in one place — Dahle Promo Hub<small>The full family, one page.</small></span>
+          <span class="hub-arrow">→</span>
+        </a>
+        <div id="familyGroups"></div>
+      </section>
+
+      <footer>
+        <span><strong>YouMaintain™</strong> — say what, say how often, we find the person. · <a href="#family">Dahle App Family™</a></span>
+        <span>Houston in-person service by <a href="tel:+13465465070">Dahle Mechanics™ · 346-546-5070</a> · 24/7</span>
+        <span><a href="privacy.html">Privacy</a> · <a href="https://tinyurl.com/dahle-mechanics">Dahle Mechanics™ website</a> · <a href="https://www.amazon.com/?tag=dahlemechanic-20">Tools &amp; gear I use (Amazon — affiliate link, I may earn a commission)</a></span>
+      </footer>
+    </div>
+
+    <div class="owner-overlay" id="ownerOverlay" role="dialog" aria-modal="true" aria-label="Owner stats">
+      <div class="owner-panel">
+        <div class="owner-head">
+          <h3>Owner stats — this device</h3>
+          <button class="btn btn-ghost btn-small" type="button" id="ownerClose">Close</button>
+        </div>
+        <div id="ownerBody"></div>
+        <p class="owner-note">On-device edition: these counts live only in this browser's local storage — visits, time and installs on THIS device. The original fullstack edition counted every visitor on a server; a static app can't see other people's devices.</p>
+        <p class="owner-note">Installs = people who installed this web app (PWA). Store download counts will come from Microsoft Partner Center once the app is listed there.</p>
+        <p><button class="btn btn-ghost btn-small owner-reset" type="button" id="ownerReset">Reset stats</button></p>
+      </div>
+    </div>
+
+    <script>
+      // ---------------- Data ----------------
+      var CATEGORIES = [
+        "Home & Handyman",
+        "Pool",
+        "HVAC",
+        "Lawn & Yard",
+        "Plumbing",
+        "Electrical",
+        "Mechanic — Gas",
+        "Truck & Diesel",
+        "Hydraulic & Heavy Equipment",
+        "Appliances",
+        "Cleaning & Organizing",
+        "Other"
+      ];
+
+      var QUICK_PICKS = [
+        { what: "Pool cleaning", cat: "Pool", interval: "weekly" },
+        { what: "AC filter change", cat: "HVAC", interval: "quarterly" },
+        { what: "Lawn mowing", cat: "Lawn & Yard", interval: "biweekly" },
+        { what: "Truck oil & PM service", cat: "Truck & Diesel", interval: "quarterly" },
+        { what: "Car oil change", cat: "Mechanic — Gas", interval: "quarterly" },
+        { what: "Water heater flush", cat: "Plumbing", interval: "yearly" },
+        { what: "Hydraulic cylinder check", cat: "Hydraulic & Heavy Equipment", interval: "semiannual" },
+        { what: "House cleaning", cat: "Cleaning & Organizing", interval: "biweekly" },
+        { what: "Dryer vent cleaning", cat: "Appliances", interval: "yearly" },
+        { what: "Sheetrock & paint touch-ups", cat: "Home & Handyman", interval: "semiannual" }
+      ];
+
+      // Dahle Mechanics™ is Jack's real business (Houston, 24/7). The rest are
+      // sample listings that demonstrate matching, labeled as such in the UI.
+      var PROS = [
+        {
+          name: "Dahle Mechanics™",
+          real: true,
+          cats: ["Mechanic — Gas", "Truck & Diesel", "Hydraulic & Heavy Equipment", "Pool", "Home & Handyman", "Electrical"],
+          area: "Houston, TX — mobile, comes to you",
+          miles: 8,
+          rating: 5.0,
+          jobs: 0,
+          jobsLabel: "24/7 — gas, diesel & hydraulic",
+          response: "Call or text anytime",
+          blurb: "Mobile mechanic and handyman: DOT brake work, hydraulic cylinder rebuilds, lift gates, trailer work, truck PM service, pool care, sheetrock and paint. Price is per job and confirmed before work starts."
+        },
+        {
+          name: "ClearWater Pool Co.",
+          real: false,
+          cats: ["Pool"],
+          area: "Houston, TX",
+          miles: 6, rating: 4.9, jobs: 412, jobsLabel: "412 jobs done",
+          response: "Responds within the hour",
+          blurb: "Weekly and twice-a-month pool routes: water test, skim, brush, vacuum, baskets, chemicals, filter and equipment check with a visit report."
+        },
+        {
+          name: "Bayou Air & Heat",
+          real: false,
+          cats: ["HVAC"],
+          area: "Houston, TX",
+          miles: 11, rating: 4.8, jobs: 268, jobsLabel: "268 jobs done",
+          response: "Responds same day",
+          blurb: "Filter plans, tune-ups, and full system checks on a schedule you pick — they track the dates so you don't have to."
+        },
+        {
+          name: "GreenLine Lawn Care",
+          real: false,
+          cats: ["Lawn & Yard"],
+          area: "Houston, TX",
+          miles: 4, rating: 4.7, jobs: 530, jobsLabel: "530 jobs done",
+          response: "Responds within the hour",
+          blurb: "Mowing, edging, pond mowing and yard cleanups on weekly or every-two-weeks routes."
+        },
+        {
+          name: "FlowRight Plumbing",
+          real: false,
+          cats: ["Plumbing"],
+          area: "Houston, TX",
+          miles: 14, rating: 4.8, jobs: 197, jobsLabel: "197 jobs done",
+          response: "Responds same day",
+          blurb: "Water heater flushes, leak checks, and fixture upkeep on a yearly or twice-a-year plan."
+        },
+        {
+          name: "Volt & Co. Electric",
+          real: false,
+          cats: ["Electrical"],
+          area: "Houston, TX",
+          miles: 17, rating: 4.9, jobs: 154, jobsLabel: "154 jobs done",
+          response: "Responds within a few hours",
+          blurb: "Panel checks, dedicated circuits, lighting and safety inspections on your interval."
+        },
+        {
+          name: "Fix-It Felix Handyman",
+          real: false,
+          cats: ["Home & Handyman", "Appliances"],
+          area: "Houston, TX",
+          miles: 9, rating: 4.6, jobs: 340, jobsLabel: "340 jobs done",
+          response: "Responds same day",
+          blurb: "One call for the whole list: drywall, doors, fixtures, appliance upkeep and punch-list days."
+        },
+        {
+          name: "Torque Mobile Auto",
+          real: false,
+          cats: ["Mechanic — Gas"],
+          area: "Houston, TX",
+          miles: 12, rating: 4.7, jobs: 289, jobsLabel: "289 jobs done",
+          response: "Responds within the hour",
+          blurb: "Mobile oil, brakes, batteries and scheduled upkeep at your home or office."
+        },
+        {
+          name: "Big Rig Diesel Services",
+          real: false,
+          cats: ["Truck & Diesel", "Hydraulic & Heavy Equipment"],
+          area: "Houston, TX",
+          miles: 21, rating: 4.8, jobs: 176, jobsLabel: "176 jobs done",
+          response: "Responds same day",
+          blurb: "Fleet PM service, DOT inspections and heavy-equipment hydraulic work on contract intervals."
+        },
+        {
+          name: "Sparkle Route Cleaning",
+          real: false,
+          cats: ["Cleaning & Organizing"],
+          area: "Houston, TX",
+          miles: 7, rating: 4.9, jobs: 620, jobsLabel: "620 jobs done",
+          response: "Responds within the hour",
+          blurb: "Recurring home cleaning and organizing — weekly, every two weeks, or monthly routes."
+        },
+        {
+          name: "HomeServe Appliance Care",
+          real: false,
+          cats: ["Appliances"],
+          area: "Houston, TX",
+          miles: 26, rating: 4.5, jobs: 98, jobsLabel: "98 jobs done",
+          response: "Responds within a day",
+          blurb: "Dryer vents, coils, filters and gasket checks — the small upkeep that keeps appliances alive."
+        },
+        {
+          name: "AllTrade Maintenance Group",
+          real: false,
+          cats: CATEGORIES.slice(),
+          area: "Nationwide dispatch",
+          miles: 45, rating: 4.4, jobs: 890, jobsLabel: "890 jobs done",
+          response: "Responds within a day",
+          blurb: "General maintenance dispatch — if it needs doing on a schedule, they route it to a local tech."
+        }
+      ];
+
+      var INTERVALS = [
+        { id: "once", label: "One-time", text: "One-time" },
+        { id: "weekly", label: "Weekly", text: "Every week" },
+        { id: "biweekly", label: "Every 2 weeks", text: "Every 2 weeks" },
+        { id: "monthly", label: "Monthly", text: "Every month" },
+        { id: "quarterly", label: "Every 3 months", text: "Every 3 months" },
+        { id: "semiannual", label: "Every 6 months", text: "Every 6 months" },
+        { id: "yearly", label: "Yearly", text: "Every year" },
+        { id: "custom", label: "Custom…", text: "Custom" }
+      ];
+
+      // ---------------- State ----------------
+      var STORAGE_KEY = "youmaintain-plan-v1";
+      var plan = [];
+      var historyLog = [];
+      var selectedItemId = null;
+      var nextId = 1;
+      var chosenInterval = "monthly";
+
+      function saveState() {
+        try {
+          var data = {
+            version: 1,
+            nextId: nextId,
+            selectedItemId: selectedItemId,
+            plan: plan.map(function (item) {
+              return {
+                id: item.id,
+                what: item.what,
+                category: item.category,
+                intervalId: item.intervalId,
+                customNum: item.customNum,
+                customUnit: item.customUnit,
+                startDate: item.startDate ? item.startDate.toISOString() : null,
+                where: item.where,
+                radius: item.radius,
+                lastDone: item.lastDone ? item.lastDone.toISOString() : null
+              };
+            }),
+            historyLog: historyLog.map(function (h) {
+              return {
+                what: h.what,
+                category: h.category,
+                date: h.date ? h.date.toISOString() : null
+              };
+            })
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) { /* storage unavailable — keep running in-memory */ }
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var data = JSON.parse(raw);
+          if (!data || !Array.isArray(data.plan) || !Array.isArray(data.historyLog)) {
+            plan = [];
+            historyLog = [];
+            selectedItemId = null;
+            nextId = 1;
+            return;
+          }
+          plan = data.plan.map(function (item) {
+            var start = item.startDate ? new Date(item.startDate) : new Date();
+            if (isNaN(start.getTime())) start = new Date();
+            var last = item.lastDone ? new Date(item.lastDone) : null;
+            if (last && isNaN(last.getTime())) last = null;
+            return {
+              id: item.id,
+              what: item.what || "",
+              category: item.category || "Other",
+              intervalId: item.intervalId || "monthly",
+              customNum: item.customNum || 1,
+              customUnit: item.customUnit || "weeks",
+              startDate: start,
+              where: item.where || "",
+              radius: typeof item.radius === "number" ? item.radius : 25,
+              lastDone: last
+            };
+          });
+          historyLog = data.historyLog.map(function (h) {
+            var d = h.date ? new Date(h.date) : new Date();
+            if (isNaN(d.getTime())) d = new Date();
+            return { what: h.what || "", category: h.category || "", date: d };
+          }).filter(function (h) { return h.what; });
+          if (typeof data.nextId === "number" && data.nextId > 0) {
+            nextId = data.nextId;
+          } else {
+            var maxId = 0;
+            plan.forEach(function (p) { if (p.id > maxId) maxId = p.id; });
+            nextId = maxId + 1;
+          }
+          // Ensure nextId stays ahead of any restored id
+          plan.forEach(function (p) { if (p.id >= nextId) nextId = p.id + 1; });
+          selectedItemId = (typeof data.selectedItemId === "number" || typeof data.selectedItemId === "string") ? data.selectedItemId : null;
+          var exists = false;
+          plan.forEach(function (p) { if (p.id === selectedItemId) exists = true; });
+          if (!exists) selectedItemId = plan.length ? plan[0].id : null;
+        } catch (e) {
+          plan = [];
+          historyLog = [];
+          selectedItemId = null;
+          nextId = 1;
+        }
+      }
+
+      // ---------------- Helpers ----------------
+      function $(id) { return document.getElementById(id); }
+
+      function intervalText(item) {
+        if (item.intervalId === "custom") {
+          return "Every " + item.customNum + " " + item.customUnit;
+        }
+        for (var i = 0; i < INTERVALS.length; i++) {
+          if (INTERVALS[i].id === item.intervalId) return INTERVALS[i].text;
+        }
+        return item.intervalId;
+      }
+
+      function addInterval(date, item) {
+        var d = new Date(date.getTime());
+        switch (item.intervalId) {
+          case "weekly": d.setDate(d.getDate() + 7); break;
+          case "biweekly": d.setDate(d.getDate() + 14); break;
+          case "monthly": d.setMonth(d.getMonth() + 1); break;
+          case "quarterly": d.setMonth(d.getMonth() + 3); break;
+          case "semiannual": d.setMonth(d.getMonth() + 6); break;
+          case "yearly": d.setFullYear(d.getFullYear() + 1); break;
+          case "custom":
+            if (item.customUnit === "days") d.setDate(d.getDate() + item.customNum);
+            else if (item.customUnit === "weeks") d.setDate(d.getDate() + item.customNum * 7);
+            else d.setMonth(d.getMonth() + item.customNum);
+            break;
+        }
+        return d;
+      }
+
+      function nextDue(item) {
+        if (item.intervalId === "once") return new Date(item.startDate.getTime());
+        var d = new Date(item.startDate.getTime());
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        var guard = 0;
+        while (d < today && guard < 600) { d = addInterval(d, item); guard++; }
+        return d;
+      }
+
+      function fmtDate(d) {
+        return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+      }
+
+      function dueInfo(item) {
+        var due = nextDue(item);
+        due.setHours(0, 0, 0, 0);
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        var diff = Math.round((due - today) / 86400000);
+        var label;
+        if (item.intervalId === "once" && diff < 0) label = "Overdue · " + fmtDate(due);
+        else if (item.intervalId === "once") label = "Scheduled " + fmtDate(due);
+        else if (diff <= 0) label = "Due today · " + fmtDate(due);
+        else if (diff === 1) label = "Due tomorrow";
+        else if (diff <= 14) label = "Due in " + diff + " days";
+        else label = "Next: " + fmtDate(due);
+        return { label: label, soon: diff <= 7, overdue: diff < 0 };
+      }
+
+      function stars(r) {
+        var full = Math.round(r);
+        var s = "";
+        for (var i = 0; i < 5; i++) s += i < full ? "★" : "☆";
+        return s;
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function fallbackCopyText(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) { /* clipboard unavailable */ }
+        document.body.removeChild(ta);
+      }
+
+      // ---------------- Build form controls ----------------
+      var catSelect = $("catSelect");
+      CATEGORIES.forEach(function (c) {
+        var o = document.createElement("option");
+        o.value = c; o.textContent = c;
+        catSelect.appendChild(o);
+      });
+
+      var chipsBox = $("quickChips");
+      QUICK_PICKS.forEach(function (q) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.textContent = q.what;
+        b.addEventListener("click", function () {
+          $("whatInput").value = q.what;
+          catSelect.value = q.cat;
+          setIntervalChoice(q.interval);
+          var all = chipsBox.querySelectorAll(".chip");
+          for (var i = 0; i < all.length; i++) all[i].classList.remove("on");
+          b.classList.add("on");
+          $("whatInput").focus();
+        });
+        chipsBox.appendChild(b);
+      });
+
+      var pillsBox = $("intervalPills");
+      INTERVALS.forEach(function (iv) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "pill" + (iv.id === chosenInterval ? " on" : "");
+        b.textContent = iv.label;
+        b.setAttribute("data-interval", iv.id);
+        b.addEventListener("click", function () { setIntervalChoice(iv.id); });
+        pillsBox.appendChild(b);
+      });
+
+      function setIntervalChoice(id) {
+        chosenInterval = id;
+        var pills = pillsBox.querySelectorAll(".pill");
+        for (var i = 0; i < pills.length; i++) {
+          pills[i].classList.toggle("on", pills[i].getAttribute("data-interval") === id);
+        }
+        $("customInterval").classList.toggle("show", id === "custom");
+      }
+
+      // Default start date = today
+      (function () {
+        var t = new Date();
+        var iso = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+        $("startDate").value = iso;
+      })();
+
+      // ---------------- Plan ----------------
+      function renderPlan() {
+        var list = $("planList");
+        list.innerHTML = "";
+        $("planEmpty").style.display = plan.length ? "none" : "block";
+        $("planTools").style.display = plan.length ? "flex" : "none";
+        plan.forEach(function (item) {
+          var due = dueInfo(item);
+          var dueCls = due.overdue ? " overdue" : (due.soon ? " soon" : "");
+          var div = document.createElement("div");
+          div.className = "plan-item" + (item.id === selectedItemId ? " selected" : "");
+          div.innerHTML =
+            '<div class="top"><div>' +
+              '<div class="what">' + esc(item.what) + "</div>" +
+              '<div class="meta">' + esc(item.category) + " · " + esc(intervalText(item)) +
+                (item.where ? " · " + esc(item.where) : "") + "</div>" +
+              (item.lastDone ? '<div class="meta">Last done: ' + esc(fmtDate(item.lastDone)) + "</div>" : "") +
+            "</div>" +
+            '<span class="due' + dueCls + '">' + esc(due.label) + "</span></div>" +
+            '<div class="plan-actions">' +
+              '<button class="btn btn-dark btn-small" type="button" data-act="find">Find my person</button>' +
+              '<button class="btn btn-ghost btn-small" type="button" data-act="done">✓ Done — log it</button>' +
+              '<button class="remove-btn" type="button" data-act="remove">Remove</button>' +
+            "</div>";
+          div.querySelector('[data-act="find"]').addEventListener("click", function (e) {
+            e.stopPropagation();
+            selectItem(item.id, true);
+          });
+          div.querySelector('[data-act="done"]').addEventListener("click", function (e) {
+            e.stopPropagation();
+            completeItem(item.id);
+          });
+          div.querySelector('[data-act="remove"]').addEventListener("click", function (e) {
+            e.stopPropagation();
+            removeItem(item.id);
+          });
+          div.addEventListener("click", function () { selectItem(item.id, false); });
+          list.appendChild(div);
+        });
+        renderDueStrip();
+        renderDigest();
+        renderPropertyList();
+        renderHistory();
+      }
+
+      function renderDueStrip() {
+        var strip = $("dueStrip");
+        var dueNow = 0, dueWeek = 0;
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        plan.forEach(function (item) {
+          var due = nextDue(item);
+          due.setHours(0, 0, 0, 0);
+          var diff = Math.round((due - today) / 86400000);
+          if (diff <= 0) dueNow++;
+          else if (diff <= 7) dueWeek++;
+        });
+        if (!plan.length || (dueNow === 0 && dueWeek === 0)) {
+          strip.classList.remove("show");
+          strip.innerHTML = "";
+          return;
+        }
+        var parts = [];
+        if (dueNow) parts.push("<strong>" + dueNow + (dueNow === 1 ? " job is" : " jobs are") + " due now</strong>");
+        if (dueWeek) parts.push(dueWeek + " more due this week");
+        strip.innerHTML = "Due check: " + parts.join(" · ") + " — your plan is right below; tap a job to line up your pro.";
+        strip.classList.add("show");
+      }
+
+      function renderHistory() {
+        var list = $("historyList");
+        list.innerHTML = "";
+        $("historyEmpty").style.display = historyLog.length ? "none" : "block";
+        historyLog.forEach(function (h) {
+          var div = document.createElement("div");
+          div.className = "history-item";
+          div.innerHTML =
+            '<span class="h-what">✓ ' + esc(h.what) + "</span>" +
+            '<span class="h-date">' + esc(h.category) + " · " + esc(fmtDate(h.date)) + "</span>";
+          list.appendChild(div);
+        });
+      }
+
+      function completeItem(id) {
+        var item = null;
+        for (var i = 0; i < plan.length; i++) if (plan[i].id === id) item = plan[i];
+        if (!item) return;
+        var today = new Date(); today.setHours(12, 0, 0, 0);
+        historyLog.unshift({ what: item.what, category: item.category, date: new Date(today.getTime()) });
+        if (item.intervalId === "once") {
+          saveState();
+          removeItem(id);
+          return;
+        }
+        item.lastDone = new Date(today.getTime());
+        item.startDate = addInterval(nextDue(item), item);
+        saveState();
+        renderPlan();
+        renderMatches();
+      }
+
+      function removeItem(id) {
+        plan = plan.filter(function (p) { return p.id !== id; });
+        if (selectedItemId === id) {
+          selectedItemId = plan.length ? plan[0].id : null;
+        }
+        saveState();
+        renderPlan();
+        renderMatches();
+      }
+
+      function selectItem(id, scroll) {
+        selectedItemId = id;
+        saveState();
+        renderPlan();
+        renderMatches();
+        if (scroll) {
+          $("matchesSection").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      $("addBtn").addEventListener("click", function () {
+        var what = $("whatInput").value.trim();
+        if (!what) {
+          $("whatInput").focus();
+          $("whatInput").placeholder = "Type what needs maintaining first…";
+          return;
+        }
+        var dateVal = $("startDate").value;
+        var start = dateVal ? new Date(dateVal + "T12:00:00") : new Date();
+        var item = {
+          id: nextId++,
+          what: what,
+          category: catSelect.value,
+          intervalId: chosenInterval,
+          customNum: Math.max(1, parseInt($("customNum").value, 10) || 1),
+          customUnit: $("customUnit").value,
+          startDate: start,
+          where: $("whereInput").value.trim(),
+          radius: parseInt($("radiusSelect").value, 10),
+          lastDone: null
+        };
+        plan.push(item);
+        selectedItemId = item.id;
+        saveState();
+        renderPlan();
+        renderMatches();
+        $("matchesSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      // ---------------- Matching ----------------
+      function matchPros(item) {
+        var exact = [], general = [];
+        PROS.forEach(function (p) {
+          if (p.miles > item.radius) return;
+          if (p.cats.indexOf(item.category) !== -1) exact.push(p);
+          else if (p.cats.length >= CATEGORIES.length - 1) general.push(p); // all-trade dispatch
+        });
+        function byRank(a, b) {
+          if (a.real !== b.real) return a.real ? -1 : 1;
+          if (b.rating !== a.rating) return b.rating - a.rating;
+          return a.miles - b.miles;
+        }
+        exact.sort(byRank);
+        general.sort(byRank);
+        return { exact: exact, general: general };
+      }
+
+      function proCard(p, item) {
+        var div = document.createElement("div");
+        div.className = "pro" + (p.real ? " featured" : "");
+        div.innerHTML =
+          '<div class="p-top"><div>' +
+            '<div class="p-name">' + esc(p.name) + "</div>" +
+            '<div class="p-area">' + esc(p.area) + " · " + p.miles + " mi away</div>" +
+          "</div>" +
+          (p.real
+            ? '<span class="badge badge-real">Live listing</span>'
+            : '<span class="badge badge-demo">Sample pro</span>') +
+          "</div>" +
+          '<div><span class="stars">' + stars(p.rating) + "</span> <b>" + p.rating.toFixed(1) + "</b> · " + esc(p.jobsLabel) + "</div>" +
+          '<div class="p-stats"><span>⏱ <b>' + esc(p.response) + "</b></span><span>Price: <b>quoted per job</b></span></div>" +
+          "<div>" + esc(p.blurb) + "</div>" +
+          '<div class="p-cats">' + p.cats.slice(0, 5).map(function (c) { return "<span>" + esc(c) + "</span>"; }).join("") + "</div>" +
+          '<div class="p-actions">' +
+            '<button class="btn btn-accent btn-small" type="button" style="margin-top:0; width:auto;">Request this pro</button>' +
+            (p.real ? '<a class="btn btn-ghost btn-small" href="tel:+13465465070">Call / text 346-546-5070</a>' : "") +
+          "</div>";
+        div.querySelector("button").addEventListener("click", function () {
+          openRequest(p, item);
+        });
+        return div;
+      }
+
+      function renderMatches() {
+        var section = $("matchesSection");
+        var item = null;
+        for (var i = 0; i < plan.length; i++) if (plan[i].id === selectedItemId) item = plan[i];
+        if (!item) { section.style.display = "none"; return; }
+        section.style.display = "block";
+        $("requestPanel").classList.remove("show");
+
+        $("matchFor").innerHTML =
+          "Matching pros for <strong>" + esc(item.what) + "</strong> — " +
+          esc(intervalText(item).toLowerCase()) +
+          (item.where ? " in <strong>" + esc(item.where) + "</strong>" : "") +
+          ", within " + (item.radius >= 9999 ? "any distance" : item.radius + " miles") + ".";
+
+        var grid = $("proGrid");
+        grid.innerHTML = "";
+        var m = matchPros(item);
+        m.exact.forEach(function (p) { grid.appendChild(proCard(p, item)); });
+        if (!m.exact.length && m.general.length) {
+          var note = document.createElement("p");
+          note.className = "no-match";
+          note.textContent = "No category specialist matched inside that radius — here are all-trade pros who can quote it:";
+          grid.appendChild(note);
+          m.general.forEach(function (p) { grid.appendChild(proCard(p, item)); });
+        }
+        if (!m.exact.length && !m.general.length) {
+          var none = document.createElement("p");
+          none.className = "no-match";
+          none.textContent = "No pros inside that radius yet. Try widening the search distance — or call Dahle Mechanics™ at 346-546-5070 for Houston-area work.";
+          grid.appendChild(none);
+        }
+      }
+
+      // ---------------- Due this week digest ----------------
+      function weekItems() {
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        var out = [];
+        plan.forEach(function (item) {
+          var due = nextDue(item);
+          due.setHours(0, 0, 0, 0);
+          var diff = Math.round((due - today) / 86400000);
+          if (diff <= 7) out.push({ item: item, due: due, diff: diff });
+        });
+        out.sort(function (a, b) { return a.diff - b.diff; });
+        return out;
+      }
+
+      function renderDigest() {
+        var list = $("digestList");
+        if (!list) return;
+        list.innerHTML = "";
+        var rows = weekItems();
+        $("digestEmpty").style.display = rows.length ? "none" : "block";
+        rows.forEach(function (r) {
+          var info = dueInfo(r.item);
+          var dueCls = info.overdue ? " overdue" : (info.soon ? " soon" : "");
+          var div = document.createElement("div");
+          div.className = "digest-row";
+          div.innerHTML =
+            "<div>" +
+              '<div class="d-what">' + esc(r.item.what) + "</div>" +
+              '<div class="d-meta">' + esc(r.item.where ? r.item.where : "No property set") + " · " + esc(r.item.category) + " · " + esc(intervalText(r.item)) + "</div>" +
+            "</div>" +
+            '<span class="due' + dueCls + '">' + esc(info.label) + "</span>";
+          list.appendChild(div);
+        });
+      }
+
+      function digestText() {
+        var rows = weekItems();
+        var lines = ["Due this week — my YouMaintain™ plan:"];
+        if (!rows.length) lines.push("• Nothing due in the next 7 days.");
+        rows.forEach(function (r) {
+          lines.push("• " + r.item.what + " — " + dueInfo(r.item).label +
+            (r.item.where ? " · " + r.item.where : "") + " (" + r.item.category + ")");
+        });
+        lines.push("", "Houston in-person service: Dahle Mechanics™ · 346-546-5070 · 24/7");
+        return lines.join("\n");
+      }
+
+      $("copyDigestBtn").addEventListener("click", function () {
+        var text = digestText();
+        function done() { $("digestCopiedMsg").style.display = "inline"; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallbackCopyText(text); done(); });
+        } else {
+          fallbackCopyText(text); done();
+        }
+      });
+
+      // ---------------- Seasonal checklists ----------------
+      var SEASONAL = [
+        {
+          id: "winter",
+          name: "Pre-Winter Prep",
+          when: "Before the first freeze",
+          tasks: [
+            { what: "Insulate exposed pipes", cat: "Plumbing" },
+            { what: "Heater & furnace service", cat: "HVAC" },
+            { what: "Seal window & door drafts", cat: "Home & Handyman" },
+            { what: "Clean gutters & check the roof", cat: "Home & Handyman" },
+            { what: "Test smoke & CO detectors", cat: "Home & Handyman" }
+          ]
+        },
+        {
+          id: "summer",
+          name: "Pre-Summer Houston Heat",
+          when: "Before the heat sets in",
+          tasks: [
+            { what: "AC tune-up & fresh filter", cat: "HVAC" },
+            { what: "Clean AC condensate drain line", cat: "HVAC" },
+            { what: "Check attic insulation & ventilation", cat: "Home & Handyman" },
+            { what: "Ceiling fans — clean & set to summer direction", cat: "Electrical" },
+            { what: "Flush the water heater", cat: "Plumbing" }
+          ]
+        },
+        {
+          id: "hurricane",
+          name: "Hurricane-Season Prep",
+          when: "Season runs June 1 – Nov 30",
+          tasks: [
+            { what: "Trim trees & limbs near the roof", cat: "Lawn & Yard" },
+            { what: "Clear gutters, drains & yard debris", cat: "Lawn & Yard" },
+            { what: "Check roof flashing & loose shingles", cat: "Home & Handyman" },
+            { what: "Test the generator & stock fuel safely", cat: "Other" },
+            { what: "Photograph rooms & roof for records", cat: "Other" }
+          ]
+        }
+      ];
+
+      function renderSeasonal() {
+        var grid = $("seasonGrid");
+        grid.innerHTML = "";
+        SEASONAL.forEach(function (s) {
+          var card = document.createElement("div");
+          card.className = "card season-card";
+          var lis = s.tasks.map(function (t) { return "<li>" + esc(t.what) + "</li>"; }).join("");
+          card.innerHTML =
+            "<h3>" + esc(s.name) + "</h3>" +
+            '<p class="s-when">' + esc(s.when) + " · repeats yearly</p>" +
+            "<ul>" + lis + "</ul>";
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-dark btn-small";
+          btn.textContent = "Add all " + s.tasks.length + " to my plan";
+          btn.addEventListener("click", function () { addSeasonal(s); });
+          card.appendChild(btn);
+          grid.appendChild(card);
+        });
+      }
+
+      function renderPropertyList() {
+        var dl = $("propertyList");
+        if (!dl) return;
+        var seen = {};
+        dl.innerHTML = "";
+        plan.forEach(function (item) {
+          var w = (item.where || "").trim();
+          if (w && !seen[w.toLowerCase()]) {
+            seen[w.toLowerCase()] = true;
+            var o = document.createElement("option");
+            o.value = w;
+            dl.appendChild(o);
+          }
+        });
+      }
+
+      function addSeasonal(s) {
+        var property = $("seasonalProperty").value.trim() || "Home";
+        var today = new Date(); today.setHours(12, 0, 0, 0);
+        s.tasks.forEach(function (t) {
+          plan.push({
+            id: nextId++,
+            what: t.what,
+            category: t.cat,
+            intervalId: "yearly",
+            customNum: 1,
+            customUnit: "weeks",
+            startDate: new Date(today.getTime()),
+            where: property,
+            radius: 25,
+            lastDone: null
+          });
+        });
+        saveState();
+        renderPlan();
+        renderMatches();
+        $("seasonMsg").textContent = "✓ Added " + s.tasks.length + " " + s.name + " tasks to " + property + " — they're on the plan below.";
+      }
+
+      // ---------------- Dahle App Family ----------------
+      var FAMILY = [
+        { group: "Business Tools", apps: [
+          ["Before & After Photo Maker™", "before-after-trade-photo-maker"],
+          ["BidBoard™", "bidboard"],
+          ["Booked Solid™", "booked-solid-booking-reminders"],
+          ["Contractor Job Board — Houston", "contractor-job-board-houston"],
+          ["CrewChat™", "crewchat"],
+          ["Dahle Job Cam™", "dahle-job-cam"],
+          ["DahleDash™", "dahledash"],
+          ["Easy Trader™", "easy-trader-app"],
+          ["Instant Quote™", "instant-quote-contractor-quotes-invoices"],
+          ["Lead Generator™", "lead-generator"],
+          ["NearYou™", "nearyou-2"],
+          ["PartsHunt™", "partshunt"],
+          ["PoolPro Manager™", "poolpro-manager"],
+          ["Price Book Pro™", "price-book-pro-what-should-i-charge"],
+          ["QuoteCam™", "quotecam"],
+          ["Review Rocket™", "review-rocket-automatic-review-requests"],
+          ["Shirt Order™", "shirt-order"]
+        ]},
+        { group: "Games", apps: [
+          ["A.E. Life Simulator™", "a-e-artificial-emotions-life-simulator-2"],
+          ["BoltPop™", "boltpop"],
+          ["CrateStack™", "cratestack"],
+          ["Creeper Kart™", "creeper-kart-tool-edition"],
+          ["Dahle Arcade™", "dahle-arcade-all-my-games"],
+          ["Dahle Valley™", "dahle-valley"],
+          ["Dragon Ball Z vs Sonic", "dragon-ball-z-vs-sonic-clash-of-speed-power"],
+          ["DynoRun™", "dynorun"],
+          ["Engine Removal™", "engine-removal-step-by-step-mechanic-game"],
+          ["Five Nights at the Shop™", "five-nights-at-the-shop"],
+          ["GearMatch™", "gearmatch"],
+          ["God of Torque™", "god-of-torque"],
+          ["Grand Tool Auto: Houston™", "grand-tool-auto-houston"],
+          ["HighwayHaul™", "highwayhaul"],
+          ["Legend of the Master Wrench™", "legend-of-the-master-wrench"],
+          ["Mall Tycoon™", "mall-tycoon"],
+          ["Puff Puff Pass™", "puff-puff-pass-the-rotation-game"],
+          ["Red Wrench Redemption™", "red-wrench-redemption"],
+          ["Robot Lab™", "robot-lab-build-race-bridge"],
+          ["The Sims — Today's Era", "the-sims-today-s-era"],
+          ["The Torque Ring™", "the-torque-ring"],
+          ["The Wrencher™", "the-wrencher"],
+          ["Tool Chest Domination™", "tool-chest-domination"],
+          ["Tool Kombat™", "tool-kombat"],
+          ["Tool Snap™", "tool-snap-tool-hunter-camera-game"],
+          ["Tool Warriors™", "tool-warriors-dynasty-of-the-shop"],
+          ["ToolBox Tycoon™", "toolbox-tycoon"],
+          ["Toolcraft™", "toolcraft"],
+          ["ToolCraft Evolve™", "toolcraft-evolve-starcraft-tool-edition"],
+          ["Toolémon™", "toolemon-tool-edition"],
+          ["Tooltris™", "tooltris"],
+          ["TorqueMerge™", "torquemerge"],
+          ["TowSnake™", "towsnake"]
+        ]},
+        { group: "Kids & Learning", apps: [
+          ["Kids Learning Adventure™", "kids-learning-adventure"],
+          ["Kids Tool Learning™", "kids-tool-learning-app"],
+          ["Reading Adventure Game™", "reading-adventure-game"],
+          ["Scary Maze (Kids)™", "scary-maze-tool-edition-kids"],
+          ["Tool Kids Arcade™", "tool-kids-arcade-top-5-tool-editions"],
+          ["ToolMaster Academy™", "toolmaster-academy"],
+          ["WrenchWord Daily™", "wrenchword-daily"]
+        ]},
+        { group: "Video & Social", apps: [
+          ["BlooperTube™", "bloopertube"],
+          ["DahleTube™", "dahletube"],
+          ["Neighborhood Video Marketplace™", "neighborhood-video-marketplace-houston"],
+          ["ShopGram™", "shopgram"],
+          ["TorqueTunes™", "torquetunes"],
+          ["WrenchReels™", "wrenchreels"]
+        ]},
+        { group: "Everyday Tools", apps: [
+          ["FindMyThing™", "family-locator-stickers"],
+          ["Free Money Finder™", "free-money-finder"],
+          ["Three Apps in One™", "three-apps-in-one"]
+        ]}
+      ];
+
+      function renderFamily() {
+        var box = $("familyGroups");
+        if (!box) return;
+        box.innerHTML = "";
+        FAMILY.forEach(function (g) {
+          var wrap = document.createElement("div");
+          wrap.className = "fam-group";
+          var h = document.createElement("h3");
+          h.textContent = g.group;
+          wrap.appendChild(h);
+          var grid = document.createElement("div");
+          grid.className = "fam-grid";
+          g.apps.forEach(function (a) {
+            var link = document.createElement("a");
+            link.className = "fam-card";
+            link.href = "../" + a[1] + "/";
+            link.innerHTML = "<span>" + esc(a[0]) + '</span><span class="fam-arrow">→</span>';
+            grid.appendChild(link);
+          });
+          wrap.appendChild(grid);
+          box.appendChild(wrap);
+        });
+      }
+
+      // ---------------- Request ----------------
+      var currentReq = { pro: null, item: null };
+
+      function openRequest(p, item) {
+        currentReq = { pro: p, item: item };
+        var due = nextDue(item);
+        var msg =
+          "Hi " + p.name + " — I found you on YouMaintain.\n\n" +
+          "I need: " + item.what + " (" + item.category + ")\n" +
+          "How often: " + intervalText(item) + "\n" +
+          "First service: " + fmtDate(item.startDate) + "\n" +
+          "Next due after that: " + (item.intervalId === "once" ? "—" : fmtDate(due)) + "\n" +
+          (item.where ? "Location: " + item.where + "\n" : "") +
+          "\nCan you take this on? Please send me your per-job price.";
+        $("reqTitle").textContent = "Request " + p.name;
+        $("reqText").value = msg;
+        var sms = $("smsBtn"), call = $("callBtn");
+        if (p.real) {
+          sms.style.display = "";
+          call.style.display = "";
+          sms.href = "sms:+13465465070?&body=" + encodeURIComponent(msg);
+        } else {
+          sms.style.display = "none";
+          call.style.display = "none";
+        }
+        $("copiedMsg").style.display = "none";
+        $("requestPanel").classList.add("show");
+        $("requestPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      $("copyPlanBtn").addEventListener("click", function () {
+        var lines = ["My YouMaintain plan:"];
+        plan.forEach(function (item) {
+          lines.push("• " + item.what + " — " + intervalText(item) + " (" + dueInfo(item).label + ")" +
+            (item.where ? " · " + item.where : ""));
+        });
+        if (historyLog.length) {
+          lines.push("", "Recently done:");
+          historyLog.slice(0, 5).forEach(function (h) {
+            lines.push("• " + h.what + " — " + fmtDate(h.date));
+          });
+        }
+        lines.push("", "Houston in-person service: Dahle Mechanics™ · 346-546-5070 · 24/7");
+        var text = lines.join("\n");
+        function done() { $("planCopiedMsg").style.display = "inline"; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallbackCopyText(text); done(); });
+        } else {
+          fallbackCopyText(text); done();
+        }
+      });
+
+      $("copyBtn").addEventListener("click", function () {
+        var ta = $("reqText");
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        function done() { $("copiedMsg").style.display = "inline"; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ta.value).then(done, function () {
+            document.execCommand("copy"); done();
+          });
+        } else {
+          document.execCommand("copy"); done();
+        }
+      });
+
+
+      // ---------------- Owner stats (on-device audience tracker) ----------------
+      // Static-port replacement for the fullstack edition's server tracker:
+      // same counters (visits, session time, installs, 30-day table), kept
+      // in localStorage on this device only.
+      var OWNER_KEY = "youmaintain-owner-v1";
+      var owner = { days: {}, installCounted: false };
+      try {
+        var oraw = localStorage.getItem(OWNER_KEY);
+        if (oraw) { var od = JSON.parse(oraw); if (od && od.days) owner = od; }
+      } catch (e) { /* fresh counters */ }
+      function ownerDayKey(offset) {
+        var d = new Date(); d.setDate(d.getDate() - (offset || 0));
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+      function ownerDay(k) {
+        if (!owner.days[k]) owner.days[k] = { visits: 0, seconds: 0, installs: 0 };
+        return owner.days[k];
+      }
+      function ownerSave() { try { localStorage.setItem(OWNER_KEY, JSON.stringify(owner)); } catch (e) {} }
+      ownerDay(ownerDayKey(0)).visits++;
+      ownerSave();
+      setInterval(function () {
+        if (document.visibilityState === "visible") { ownerDay(ownerDayKey(0)).seconds += 15; ownerSave(); }
+      }, 15000);
+      function ownerCountInstall() {
+        if (owner.installCounted) return;
+        owner.installCounted = true;
+        ownerDay(ownerDayKey(0)).installs++;
+        ownerSave();
+      }
+      window.addEventListener("appinstalled", ownerCountInstall);
+      function ownerPeriod(offsets) {
+        var v = 0, sec = 0, inst = 0;
+        offsets.forEach(function (o) {
+          var d = owner.days[ownerDayKey(o)];
+          if (d) { v += d.visits; sec += d.seconds; inst += d.installs; }
+        });
+        return { visits: v, seconds: sec, installs: inst, avg: v ? Math.round(sec / v) : 0 };
+      }
+      function ownerFmtTime(sec) {
+        if (sec < 60) return sec + "s";
+        if (sec < 3600) return Math.round(sec / 60) + "m";
+        return (sec / 3600).toFixed(1) + "h";
+      }
+      function ownerPeriodHtml(label, per) {
+        return '<div class="owner-period"><h4>' + label + '</h4><div class="owner-grid">' +
+          '<div class="owner-cell"><b>' + per.visits + '</b><span>Visits</span></div>' +
+          '<div class="owner-cell"><b>' + ownerFmtTime(per.seconds) + '</b><span>Total time</span></div>' +
+          '<div class="owner-cell"><b>' + ownerFmtTime(per.avg) + '</b><span>Avg visit</span></div>' +
+          '<div class="owner-cell"><b>' + per.installs + '</b><span>Installs</span></div></div></div>';
+      }
+      function renderOwner() {
+        var all = { visits: 0, seconds: 0, installs: 0 };
+        Object.keys(owner.days).forEach(function (k) {
+          var d = owner.days[k]; all.visits += d.visits; all.seconds += d.seconds; all.installs += d.installs;
+        });
+        all.avg = all.visits ? Math.round(all.seconds / all.visits) : 0;
+        var rows = "";
+        for (var i = 29; i >= 0; i--) {
+          var k = ownerDayKey(i), d = owner.days[k] || { visits: 0, seconds: 0, installs: 0 };
+          rows += '<div class="owner-daily-row"><span>' + k + '</span><span>' + d.visits + ' visits · ' + d.installs + ' installs · ' + ownerFmtTime(d.seconds) + '</span></div>';
+        }
+        $("ownerBody").innerHTML =
+          ownerPeriodHtml("Today", ownerPeriod([0])) +
+          ownerPeriodHtml("Yesterday", ownerPeriod([1])) +
+          ownerPeriodHtml("Last 7 days", ownerPeriod([0, 1, 2, 3, 4, 5, 6])) +
+          ownerPeriodHtml("All time (this device)", all) +
+          '<div class="owner-daily">' + rows + "</div>";
+      }
+      function openOwner() { renderOwner(); $("ownerOverlay").classList.add("show"); }
+      function closeOwner() { $("ownerOverlay").classList.remove("show"); }
+      $("ownerClose").addEventListener("click", closeOwner);
+      $("ownerOverlay").addEventListener("click", function (e) { if (e.target === $("ownerOverlay")) closeOwner(); });
+      var ownerResetArmed = false;
+      $("ownerReset").addEventListener("click", function () {
+        if (!ownerResetArmed) {
+          ownerResetArmed = true;
+          this.textContent = "Tap again to confirm reset";
+          this.classList.add("armed");
+          return;
+        }
+        owner = { days: {}, installCounted: false };
+        ownerDay(ownerDayKey(0)).visits = 1;
+        ownerSave();
+        ownerResetArmed = false;
+        this.textContent = "Reset stats";
+        this.classList.remove("armed");
+        renderOwner();
+      });
+      if (window.location.hash === "#owner-stats") openOwner();
+      window.addEventListener("hashchange", function () { if (window.location.hash === "#owner-stats") openOwner(); });
+      (function () {
+        var taps = [];
+        var brand = document.querySelector(".brand");
+        if (!brand) return;
+        brand.addEventListener("click", function () {
+          var now = Date.now();
+          taps = taps.filter(function (t) { return now - t < 900; });
+          taps.push(now);
+          if (taps.length >= 3) { taps = []; openOwner(); }
+        });
+      })();
+
+      loadState();
+      renderPlan();
+      renderSeasonal();
+      renderFamily();
+      if (plan.length) renderMatches();
+    </script>
+  </body>
+</html>
