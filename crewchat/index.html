@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CrewChat™ — Crew Messaging &amp; Dispatch for Dahle Mechanics™</title>
+<meta name="description" content="CrewChat™ is a WhatsApp-style crew messaging and dispatch board for Dahle Mechanics™, Houston TX: chat threads per crew member, a group dispatch channel, job dispatch cards with Accept / On my way / Done, a jobs board, and a crew roster. This edition runs entirely on your device.">
+<meta name="theme-color" content="#0b3b39">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{
+  --bg:#f4f1ea;--surface:#fffdf8;--surface-alt:#ece7db;--chat-bg:#e9e4d8;
+  --bubble-me:#0b3b39;--bubble-me-text:#f4f1ea;--bubble-crew:#fffdf8;
+  --text:#10201e;--dim:#6e837e;--border:#ddd5c4;--accent:#0b3b39;--on-accent:#f4f1ea;
+  --amber:#f5a623;--amber-ink:#4a3200;--green:#2fa84f;--radius:14px;
+  --font-display:"Archivo",system-ui,"Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font-family:inherit}
+.font-display{font-family:var(--font-display)}
+#app{max-width:1100px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1;padding-bottom:92px}
+.hidden{display:none!important}
+
+/* header strip */
+.today{background:var(--accent);color:var(--on-accent);padding:14px 16px 16px}
+.today h1{margin:0;font-size:19px;line-height:1.2;cursor:pointer}
+.today .sub{font-size:14px;opacity:.8;margin-top:2px}
+.today .row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.streak{display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.22);border-radius:999px;padding:4px 10px;font-weight:700;font-size:14px;white-space:nowrap}
+.streak .flame{color:var(--amber)}
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;text-align:center}
+.stat{background:rgba(0,0,0,.22);border-radius:12px;padding:8px 4px}
+.stat b{display:block;font-size:21px;line-height:1;font-family:var(--font-display)}
+.stat span{display:block;margin-top:4px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;opacity:.8}
+
+/* generic */
+section.pad{padding:16px 16px 0}
+h2.sect{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px;font-family:var(--font-display)}
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:0 1px 2px rgba(16,32,30,.08);padding:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;font-family:var(--font-display);font-weight:700;font-size:14px;padding:8px 12px;width:100%}
+.btn-amber{background:var(--amber);color:var(--amber-ink)}
+.btn-accent{background:var(--accent);color:var(--on-accent)}
+.btn:disabled{opacity:.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label.fl{display:block;margin-bottom:8px}
+label.fl span{display:block;font-size:12px;font-weight:600;color:var(--dim);margin-bottom:4px}
+.inp{width:100%;border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:10px 12px;font-size:15px;color:var(--text)}
+.err{color:#c81e1e;font-size:14px;margin:6px 0}
+.mut{color:var(--dim);font-size:14px}
+
+/* awaiting cards */
+.await-card{display:block;width:100%;text-align:left;border:2px solid var(--amber);background:var(--surface);border-radius:var(--radius);padding:12px;box-shadow:0 1px 2px rgba(16,32,30,.08);margin-bottom:8px}
+.await-card .t{font-family:var(--font-display);font-size:16px;font-weight:700}
+.countdot{display:inline-flex;height:20px;width:20px;align-items:center;justify-content:center;border-radius:999px;background:var(--amber);color:var(--amber-ink);font-size:11px;font-weight:700;vertical-align:2px}
+
+/* thread list */
+.thread-btn{display:flex;width:100%;align-items:center;gap:12px;padding:10px 8px;text-align:left;border-radius:16px}
+.thread-btn:hover{background:var(--surface)}
+.avatar{flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:999px;color:#fff;font-weight:700;font-family:var(--font-display)}
+.avatar.grp{background:var(--accent);color:var(--on-accent);font-size:20px}
+.thread-main{flex:1;min-width:0;border-bottom:1px solid var(--border);padding-bottom:10px}
+.thread-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.thread-name{font-family:var(--font-display);font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread-time{font-size:12px;color:var(--dim);flex-shrink:0}
+.thread-time.unread{color:var(--green);font-weight:700}
+.thread-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:2px}
+.thread-last{font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread-last.unread{color:var(--text);font-weight:600}
+.badge{flex-shrink:0;display:flex;height:20px;min-width:20px;align-items:center;justify-content:center;border-radius:999px;background:var(--green);color:#fff;font-size:11px;font-weight:700;padding:0 5px}
+
+/* job card */
+.jobcard{width:100%;max-width:340px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(16,32,30,.1);text-align:left}
+.jobcard .jc-head{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--accent);padding:8px 12px}
+.jobcard .jc-head span{color:var(--on-accent);font-family:var(--font-display);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.jobcard .jc-body{padding:10px 12px;font-size:14px}
+.jobcard .jc-body .wt{font-family:var(--font-display);font-size:16px;font-weight:700;line-height:1.3;margin:0 0 6px}
+.jobcard .jc-body p{margin:3px 0;color:var(--dim)}
+.jobcard .jc-actions{display:flex;gap:8px;padding:0 12px 12px}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill-dispatched{background:var(--amber);color:var(--amber-ink)}
+.pill-accepted{background:#dcebf7;color:#17456b}
+.pill-on_my_way{background:#e3d9f7;color:#3d2a6b}
+.pill-done{background:#d9f2e0;color:#14532d}
+.jc-next{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:8px;background:var(--amber);color:var(--amber-ink);font-family:var(--font-display);font-size:14px;font-weight:700;padding:6px 12px}
+.jc-share{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-family:var(--font-display);font-size:14px;font-weight:700;padding:6px 12px}
+
+/* thread view */
+.threadview{display:flex;flex-direction:column;height:100dvh;max-width:820px;margin:0 auto;width:100%}
+.tv-head{display:flex;align-items:center;gap:8px;background:var(--surface);border-bottom:1px solid var(--border);padding:8px}
+.iconbtn{display:flex;height:40px;width:40px;align-items:center;justify-content:center;border-radius:999px;font-size:19px;flex-shrink:0}
+.tv-title{flex:1;min-width:0}
+.tv-title .n{font-family:var(--font-display);font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-title .s{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.dot{display:inline-block;height:8px;width:8px;border-radius:999px;flex-shrink:0}
+.messages{flex:1;overflow-y:auto;background:var(--chat-bg);padding:12px;display:flex;flex-direction:column;gap:8px}
+.pinnedbar{position:sticky;top:0;z-index:5;background:var(--surface);border:1px solid var(--amber);border-radius:12px;padding:10px;box-shadow:0 1px 3px rgba(16,32,30,.12)}
+.pinnedbar h3{margin:0 0 6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-family:var(--font-display)}
+.pinned-item{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;background:var(--surface-alt);border-radius:8px;padding:6px 10px;font-size:14px;margin-top:6px}
+.pinned-item button{color:var(--dim);font-size:13px;flex-shrink:0}
+.msgrow{display:flex}
+.msgrow.me{justify-content:flex-end}
+.msgrow.crew{justify-content:flex-start}
+.bubble{max-width:80%;border-radius:16px;padding:8px 12px;box-shadow:0 1px 2px rgba(16,32,30,.1);font-size:15px;line-height:1.35}
+.bubble.me{background:var(--bubble-me);color:var(--bubble-me-text);border-bottom-right-radius:4px}
+.bubble.crew{background:var(--bubble-crew);color:var(--text);border-bottom-left-radius:4px}
+.bubble .author{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:2px}
+.bubble .meta{margin-top:2px;text-align:right;font-size:11px;opacity:.7}
+.bubble .pinbtn{display:block;margin-top:4px;font-size:11px;font-weight:600;opacity:.85;text-decoration:underline;text-underline-offset:2px;color:inherit}
+.sysrow{display:flex;align-items:center;justify-content:center;gap:4px}
+.sysbubble{max-width:85%;background:var(--surface-alt);color:var(--dim);border-radius:999px;padding:4px 12px;font-size:12px;text-align:center}
+.sysrow .pinbtn{height:28px;width:28px;border-radius:999px;background:var(--surface);color:var(--dim);box-shadow:0 1px 2px rgba(16,32,30,.15);font-size:12px;flex-shrink:0}
+.composer{border-top:1px solid var(--border);background:var(--surface);padding:8px 12px}
+.composer .row{display:flex;align-items:flex-end;gap:8px}
+.plusbtn{display:flex;height:44px;width:44px;flex-shrink:0;align-items:center;justify-content:center;border-radius:999px;background:var(--surface-alt);color:var(--accent);font-size:24px}
+.sendbtn{display:flex;height:44px;width:44px;flex-shrink:0;align-items:center;justify-content:center;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:17px}
+.composer textarea{flex:1;resize:none;border:1px solid var(--border);border-radius:16px;padding:10px 12px;font-size:15px;max-height:112px;min-height:44px;color:var(--text);background:var(--surface)}
+.composer .hint{text-align:center;font-size:11px;color:var(--dim);padding-top:4px;margin:0}
+.dispatchform{border-top:1px solid var(--border);background:var(--surface-alt);padding:12px}
+.dispatchform h3{margin:0;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-family:var(--font-display)}
+.flexrow{display:flex;gap:8px}
+.flexrow>*{flex:1}
+
+/* roster */
+.crewcard{background:var(--surface);border-radius:var(--radius);box-shadow:0 1px 2px rgba(16,32,30,.08);padding:12px;margin-bottom:12px}
+.crewcard .top{display:flex;align-items:center;gap:12px}
+.starterbadge{border-radius:999px;background:var(--surface-alt);padding:2px 8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--dim)}
+.availseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface-alt);border-radius:12px;padding:4px;margin-top:12px}
+.availseg button{min-height:36px;border-radius:8px;font-size:13px;font-weight:600;color:var(--dim)}
+.availseg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(16,32,30,.15)}
+
+/* family */
+.famgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:800px){.famgrid{grid-template-columns:repeat(3,1fr)}}
+.famcard{display:flex;align-items:center;min-height:48px;border-radius:12px;background:var(--surface);padding:10px 12px;font-family:var(--font-display);font-size:14px;font-weight:700;box-shadow:0 1px 2px rgba(16,32,30,.08)}
+.adslot{border:1px dashed var(--border);border-radius:var(--radius);background:var(--surface);padding:12px}
+.adslot .lab{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);margin:0}
+
+/* bottom nav */
+nav.bottom{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--border);z-index:40}
+nav.bottom .inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.bottom button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;font-family:var(--font-display);font-size:12px;font-weight:700;color:var(--dim)}
+nav.bottom button.on{color:var(--accent)}
+nav.bottom .ic{font-size:21px;position:relative}
+navbadge{position:absolute;right:-10px;top:-6px;display:flex;height:18px;min-width:18px;align-items:center;justify-content:center;border-radius:999px;background:var(--amber);color:var(--amber-ink);font-size:10px;font-weight:700;padding:0 4px}
+
+/* sheets / dialogs */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:520px;max-height:90dvh;overflow-y:auto;background:var(--surface);border-radius:16px 16px 0 0;padding:16px}
+@media(min-width:700px){.overlay{align-items:center}.sheet{border-radius:16px}}
+.sheet h2{margin:0;font-family:var(--font-display);font-size:18px;font-weight:700}
+.sheet pre{white-space:pre-wrap;background:var(--surface-alt);border-radius:12px;padding:12px;font-family:inherit;font-size:14px;line-height:1.5}
+.stat-row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--surface-alt);border-radius:12px;padding:6px 12px;margin-top:6px;font-size:14px}
+.stat-row b{font-family:var(--font-display);font-size:16px}
+.resetbtn{margin-top:12px;min-height:36px;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;border:1px solid var(--border)}
+.resetbtn.confirm{background:#c81e1e;color:#fff;border-color:#c81e1e}
+h1.page{font-family:var(--font-display);font-size:24px;font-weight:700;margin:0}
+.openchat{display:block;margin-top:4px;padding:4px;font-size:14px;font-weight:600;color:var(--accent);text-align:left}
+</style></head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* CrewChat™ — static on-device port. All state lives in localStorage. */
+var LS_KEY = "crewchat-port-v1";
+var STATS_KEY = "crewchat-owner-stats-v1";
+
+var REPLY_SCRIPTS = {
+  micheal: [
+    "Copy that. I'm finishing a PM service off I-10, then I'm clear.",
+    "10-4. Send me the address and I'll roll that way.",
+    "Got it. I'll bring the brake tools and the laptop for the DOT inspection.",
+    "On it — I'll text when I'm at the gate."
+  ],
+  mallory: [
+    "Got it, Jack. I can swing by after the Humble job wraps.",
+    "Copy. I'll bring the texture gun and extra mud.",
+    "Sounds good — send me the measurements when you have them.",
+    "Will do. I'll confirm once I'm on site."
+  ],
+  alex: [
+    "Copy! I'm at the yard, ready when you are.",
+    "Got it — shadowing Micheal today, but I can run parts.",
+    "On it. I'll stage the truck and check the fluids."
+  ],
+  sam: [
+    "Copy that. Trailer's hooked up, say the word.",
+    "10-4. I can grab that axle job this afternoon.",
+    "Got it — I'll send photos when the bushings are out."
+  ],
+  juan: [
+    "Copy. I'm at the Griggs Rd job — send me anything else you need done here.",
+    "Got it, Jack. I'll bring the tile saw and extra thinset.",
+    "10-4. I'll send photos when the grout is done.",
+    "On it — I'll check in when I wrap up here."
+  ],
+  roman: [
+    "Copy that. My crew of two can start as soon as you give the word.",
+    "Got it — I'll bring the drywall lift and the stilts.",
+    "Sounds good. Send me the measurements and I'll count the sheets.",
+    "Will do — I'll confirm once we're on site."
+  ],
+  group: [
+    "Copy from the yard — whole crew's got eyes on it.",
+    "Received. First available tech will claim it.",
+    "10-4, dispatch. Logged on the board."
+  ]
+};
+
+var STATUS_META = {
+  dispatched: { label: "Awaiting accept", next: "accepted", nextLabel: "Accept" },
+  accepted: { label: "Accepted", next: "on_my_way", nextLabel: "On my way" },
+  on_my_way: { label: "On the way", next: "done", nextLabel: "Mark done" },
+  done: { label: "Done", next: null, nextLabel: null }
+};
+var AVAILABILITY_META = {
+  available: { label: "Available", dot: "#2fa84f" },
+  on_job: { label: "On a job", dot: "#f5a623" },
+  off: { label: "Off today", dot: "#9aa5a1" }
+};
+var WINDOW_PRESETS = ["ASAP — now","Today · Next 2 hours","Today · 1–3 PM","Today · 3–5 PM","Tomorrow · 7–9 AM","Tomorrow · 9–11 AM"];
+var ADD_CREW_PALETTE = ["#0B3B39","#7A4A12","#33546D","#4A5D23","#5B2A4A","#6B3410"];
+
+var FAMILY_GROUPS = [
+  { title: "Business Tools", apps: ["Before & After Photo Maker™","BidBoard™","Booked Solid™","Contractor Job Board — Houston","Dahle Job Cam™","DahleDash™","Instant Quote™","Lead Generator™","PartsHunt™","PoolPro Manager™","Price Book Pro™","QuoteCam™","Review Rocket™","Shirt Order™"] },
+  { title: "Games", apps: ["A.E. Life Simulator™","BoltPop™","CrateStack™","Creeper Kart™","Dahle Arcade™","Dahle Valley™","Dragon Ball Z vs Sonic","DynoRun™","Engine Removal™","Five Nights at the Shop™","GearMatch™","God of Torque™","Grand Tool Auto: Houston™","HighwayHaul™","Legend of the Master Wrench™","Mall Tycoon™","Puff Puff Pass™","Red Wrench Redemption™","The Sims — Today's Era","The Torque Ring™","The Wrencher™","Tool Chest Domination™","Tool Kombat™","Tool Snap™","Tool Warriors™","ToolBox Tycoon™","Toolcraft™","ToolCraft Evolve™","Toolémon™","Tooltris™","TorqueMerge™","TowSnake™"] },
+  { title: "Kids & Learning", apps: ["Kids Learning Adventure™","Kids Tool Learning™","Reading Adventure Game™","Robot Lab™","Scary Maze (Kids)™","Tool Kids Arcade™","ToolMaster Academy™","WrenchWord Daily™"] },
+  { title: "Video & Social", apps: ["BlooperTube™","DahleTube™","Neighborhood Video Marketplace™","ShopGram™","TorqueTunes™","WrenchReels™"] },
+  { title: "Everyday Tools", apps: ["Easy Trader™","FindMyThing™","Free Money Finder™","YouMaintain™","NearYou™","Three Apps in One™"] }
+];
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function initials(name){return name.split(" ").map(function(p){return p[0]||"";}).slice(0,2).join("").toUpperCase();}
+function fmtTime(ts){
+  var d=new Date(ts), now=new Date();
+  if(d.toDateString()===now.toDateString()) return d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+  return d.toLocaleDateString([], {month:"short",day:"numeric"});
+}
+function chicagoDay(offsetDays){
+  var s=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(Date.now()-(offsetDays||0)*86400000));
+  return s;
+}
+function chicagoDayOf(ts){
+  return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(ts));
+}
+
+/* ---------- seed (mirrors the space's server seed, v3) ---------- */
+function seedState(){
+  var now=Date.now();
+  var mins=function(m){return now-m*60000;};
+  var crew=[
+    {id:1,name:"Micheal Green",trade:"Diesel Tech — Semi & DOT Brakes",availability:"on_job",starter:false,color:"#0B3B39"},
+    {id:2,name:"Mallory Robles",trade:"Sheetrock & Finish-Out",availability:"available",starter:false,color:"#7A4A12"},
+    {id:3,name:"Juan",trade:"Tile & Finish-Out",availability:"on_job",starter:false,color:"#8A3324"},
+    {id:4,name:"Roman Miranda",trade:"Drywall",availability:"available",starter:false,color:"#5B2A4A"},
+    {id:5,name:"Jack Dahle",trade:"Owner — Lead Tech, Gas · Diesel · Hydraulic",availability:"available",starter:false,color:"#0F3057"},
+    {id:6,name:"Alex Pena",trade:"Apprentice Mechanic",availability:"available",starter:true,color:"#33546D"},
+    {id:7,name:"Sam Whitaker",trade:"Trailer & Axle Tech",availability:"available",starter:true,color:"#4A5D23"}
+  ];
+  var threads=[
+    {id:1,crewId:1,title:"Micheal Green",kind:"crew"},
+    {id:2,crewId:2,title:"Mallory Robles",kind:"crew"},
+    {id:3,crewId:3,title:"Juan",kind:"crew"},
+    {id:4,crewId:4,title:"Roman Miranda",kind:"crew"},
+    {id:5,crewId:5,title:"Jack Dahle",kind:"crew"},
+    {id:6,crewId:6,title:"Alex Pena",kind:"crew"},
+    {id:7,crewId:7,title:"Sam Whitaker",kind:"crew"},
+    {id:8,crewId:null,title:"All Crew — Dispatch",kind:"group"}
+  ];
+  var jobs=[
+    {id:1,threadId:1,crewId:1,workType:"DOT brake job — semi tractor",address:"5110 Griggs Rd, Houston, TX",windowLabel:"Today · Next 2 hours",status:"dispatched",createdAt:mins(12),completedAt:null},
+    {id:2,threadId:2,crewId:2,workType:"Sheetrock patch & retexture — 2×2 ceiling",address:"League City, TX (address on file)",windowLabel:"Today · 1–3 PM",status:"accepted",createdAt:mins(95),completedAt:null},
+    {id:3,threadId:7,crewId:7,workType:"Lift-gate diagnosis — box truck",address:"Baytown, TX (address on file)",windowLabel:"Today · 8–10 AM",status:"done",createdAt:mins(240),completedAt:mins(150)},
+    {id:4,threadId:3,crewId:3,workType:"Tile & finish-out — suite build-out",address:"5110 Griggs Rd, Houston, TX",windowLabel:"Today · 9–11 AM",status:"accepted",createdAt:mins(200),completedAt:null}
+  ];
+  var messages=[
+    {id:1,threadId:1,sender:"crew",authorName:"Micheal Green",body:"Morning. Truck's fueled and the brake chamber from yesterday is holding pressure.",jobId:null,pinned:false,read:true,createdAt:mins(180)},
+    {id:2,threadId:1,sender:"me",authorName:null,body:"Good deal. Got a DOT brake job coming in hot — stand by for the card.",jobId:null,pinned:false,read:true,createdAt:mins(175)},
+    {id:3,threadId:1,sender:"me",authorName:null,body:"New dispatch — customer is waiting on site.",jobId:1,pinned:false,read:true,createdAt:mins(12)},
+    {id:4,threadId:1,sender:"crew",authorName:"Micheal Green",body:"Just saw it come in — checking my board now.",jobId:null,pinned:false,read:false,createdAt:mins(11)},
+    {id:5,threadId:2,sender:"me",authorName:null,body:"Dispatch — ceiling patch and retexture, customer sent photos.",jobId:2,pinned:false,read:true,createdAt:mins(95)},
+    {id:6,threadId:2,sender:"crew",authorName:"Mallory Robles",body:"Got the photos. I can match that texture — accepting now.",jobId:null,pinned:false,read:true,createdAt:mins(90)},
+    {id:7,threadId:3,sender:"me",authorName:null,body:"Dispatch — tile and finish-out work at the Griggs Rd suite.",jobId:4,pinned:false,read:true,createdAt:mins(200)},
+    {id:8,threadId:3,sender:"crew",authorName:"Juan",body:"Copy — I'm on site at Griggs Rd, tile layout is started.",jobId:null,pinned:false,read:true,createdAt:mins(185)},
+    {id:9,threadId:4,sender:"crew",authorName:"Roman Miranda",body:"Morning — Roman Miranda, drywall. Me and my second hand are ready when you've got a job for us.",jobId:null,pinned:false,read:false,createdAt:mins(65)},
+    {id:10,threadId:5,sender:"system",authorName:null,body:"Your own dispatch line — keep notes, reminders, and numbers here.",jobId:null,pinned:false,read:true,createdAt:mins(320)},
+    {id:11,threadId:6,sender:"crew",authorName:"Alex Pena",body:"Morning Jack — I'm at the yard. Parts run or shadow today?",jobId:null,pinned:false,read:false,createdAt:mins(48)},
+    {id:12,threadId:7,sender:"me",authorName:null,body:"Dispatch — lift-gate won't cycle, box truck is loaded.",jobId:3,pinned:false,read:true,createdAt:mins(240)},
+    {id:13,threadId:7,sender:"crew",authorName:"Sam Whitaker",body:"Done — it was a corroded ground strap. Gate cycles clean now.",jobId:null,pinned:false,read:true,createdAt:mins(150)},
+    {id:14,threadId:8,sender:"system",authorName:null,body:"Dahle Mechanics™ — Houston, 24/7. Call or text 346-546-5070.",jobId:null,pinned:true,read:true,createdAt:mins(300)},
+    {id:15,threadId:8,sender:"me",authorName:null,body:"Crew — busy day. Watch your threads for dispatch cards and hit Accept fast.",jobId:null,pinned:false,read:true,createdAt:mins(299)},
+    {id:16,threadId:8,sender:"crew",authorName:"Micheal Green",body:"Copy from the yard — whole crew's got eyes on it.",jobId:null,pinned:false,read:true,createdAt:mins(298)}
+  ];
+  return { crew:crew, threads:threads, jobs:jobs, messages:messages,
+    nextCrewId:8, nextThreadId:9, nextJobId:5, nextMessageId:17,
+    streak:1, lastActive:chicagoDay(0) };
+}
+
+function loadState(){
+  try{
+    var raw=localStorage.getItem(LS_KEY);
+    if(raw){ var s=JSON.parse(raw); if(s && s.crew && s.threads) { touchStreak(s); return s; } }
+  }catch(e){}
+  var fresh=seedState();
+  saveState(fresh);
+  return fresh;
+}
+function saveState(s){ try{ localStorage.setItem(LS_KEY, JSON.stringify(s)); }catch(e){} }
+function touchStreak(s){
+  var today=chicagoDay(0), yesterday=chicagoDay(1);
+  if(s.lastActive!==today){
+    s.streak = (s.lastActive===yesterday) ? (s.streak||0)+1 : 1;
+    s.lastActive=today;
+    saveState(s);
+  }
+  if(!s.streak || s.streak<1){ s.streak=1; s.lastActive=today; saveState(s); }
+}
+
+/* ---------- owner stats (on-device only) ---------- */
+function loadStats(){
+  var d={visits:0,taps:0,totalSeconds:0,sessionsByDay:{},lastVisit:null};
+  try{ var raw=localStorage.getItem(STATS_KEY); if(raw){ var p=JSON.parse(raw); if(p) d=Object.assign(d,p); } }catch(e){}
+  return d;
+}
+function saveStats(s){ try{ localStorage.setItem(STATS_KEY, JSON.stringify(s)); }catch(e){} }
+var stats=loadStats();
+stats.visits+=1;
+stats.lastVisit=new Date().toISOString();
+var todayKey=chicagoDay(0);
+stats.sessionsByDay[todayKey]=(stats.sessionsByDay[todayKey]||0)+1;
+saveStats(stats);
+var lastPointerDown=0;
+document.addEventListener("pointerdown",function(e){
+  if(e.target && e.target.closest && e.target.closest("[data-owner-panel]")) return;
+  lastPointerDown=Date.now(); stats.taps+=1; saveStats(stats);
+},true);
+document.addEventListener("click",function(e){
+  if(e.target && e.target.closest && e.target.closest("[data-owner-panel]")) return;
+  if(Date.now()-lastPointerDown<700) return;
+  stats.taps+=1; saveStats(stats);
+},true);
+setInterval(function(){
+  if(document.visibilityState==="visible"){ stats.totalSeconds+=1; saveStats(stats); }
+},1000);
+function fmtDuration(sec){
+  var s=Math.max(0,Math.floor(sec||0)), h=Math.floor(s/3600), m=Math.floor((s%3600)/60), r=s%60;
+  if(h>0) return h+"h "+m+"m "+r+"s";
+  if(m>0) return m+"m "+r+"s";
+  return r+"s";
+}
+
+/* ---------- app state ---------- */
+var S=loadState();
+var ui={ tab:"chats", openThreadId:null, showDispatch:false, showJobThread:false, showAddCrew:false,
+  shareJobId:null, ownerOpen:(location.hash==="#owner-stats"), jtError:null, rosterError:null, threadError:null,
+  dWork:"", dAddress:"", dWindow:WINDOW_PRESETS[1], dCrewId:null,
+  jtWork:"", jtAddress:"", jtNote:"", acName:"", acTrade:"" };
+var titleTaps=[];
+
+function crewById(id){ return S.crew.find(function(c){return c.id===id;})||null; }
+function threadById(id){ return S.threads.find(function(t){return t.id===id;})||null; }
+function jobById(id){ return S.jobs.find(function(j){return j.id===id;})||null; }
+function threadMessages(tid){ return S.messages.filter(function(m){return m.threadId===tid;}).sort(function(a,b){return a.createdAt-b.createdAt || a.id-b.id;}); }
+function summary(){
+  var today=chicagoDay(0);
+  var todayJobs=S.jobs.filter(function(j){return chicagoDayOf(j.createdAt)===today;});
+  return {
+    todayTotal: todayJobs.length,
+    todayDone: todayJobs.filter(function(j){return j.status==="done";}).length,
+    active: S.jobs.filter(function(j){return j.status==="accepted"||j.status==="on_my_way";}).length,
+    awaiting: S.jobs.filter(function(j){return j.status==="dispatched";}).length,
+    streak: S.streak||1
+  };
+}
+function threadSummaries(){
+  var list=S.threads.map(function(t){
+    var msgs=threadMessages(t.id);
+    var last=msgs.length?msgs[msgs.length-1]:null;
+    var unread=msgs.filter(function(m){return m.sender==="crew" && !m.read;}).length;
+    var awaitingJob=null;
+    S.jobs.forEach(function(j){ if(j.threadId===t.id && j.status==="dispatched" && awaitingJob===null) awaitingJob=j.id; });
+    var lastBody=null;
+    if(last){
+      if(last.jobId!=null){ var j=jobById(last.jobId); lastBody="Dispatch: "+(j?j.workType:"job card"); }
+      else lastBody=last.body;
+    }
+    return { thread:t, lastBody:lastBody, lastAt:last?last.createdAt:null, unread:unread, awaitingJobId:awaitingJob };
+  });
+  list.sort(function(a,b){
+    function rank(x){ return x.awaitingJobId!=null?0:(x.unread>0?1:2); }
+    var ra=rank(a), rb=rank(b);
+    if(ra!==rb) return ra-rb;
+    return (b.lastAt||0)-(a.lastAt||0);
+  });
+  return list;
+}
+function addMessage(threadId, sender, authorName, body, jobId, pinned, read){
+  var m={id:S.nextMessageId++, threadId:threadId, sender:sender, authorName:authorName||null,
+    body:body, jobId:(jobId==null?null:jobId), pinned:!!pinned, read:read!==false, createdAt:Date.now()};
+  S.messages.push(m);
+  return m;
+}
+function scriptKeyFor(thread, member){
+  if(thread.kind==="group"||thread.kind==="job") return "group";
+  var n=(member?member.name:"").toLowerCase();
+  if(n.indexOf("micheal")>=0) return "micheal";
+  if(n.indexOf("mallory")>=0) return "mallory";
+  if(n.indexOf("roman")>=0) return "roman";
+  if(n.indexOf("juan")>=0) return "juan";
+  if(n.indexOf("alex")>=0) return "alex";
+  if(n.indexOf("sam")>=0) return "sam";
+  return "group";
+}
+function sendMessage(threadId, body){
+  var thread=threadById(threadId); if(!thread) return;
+  addMessage(threadId,"me",null,body,null,false,true);
+  var member=thread.crewId!=null?crewById(thread.crewId):null;
+  if(!(member && member.name==="Jack Dahle")){
+    var script=REPLY_SCRIPTS[scriptKeyFor(thread,member)]||REPLY_SCRIPTS.group;
+    var replyCount=threadMessages(threadId).filter(function(m){return m.sender==="crew";}).length;
+    var author=(thread.kind==="group"||thread.kind==="job")?"Micheal Green":(member?member.name:"Crew");
+    addMessage(threadId,"crew",author,script[replyCount%script.length],null,false,true);
+  }
+  saveState(S);
+}
+function setJobStatus(job, status){
+  job.status=status;
+  if(status==="done" && !job.completedAt) job.completedAt=Date.now();
+  var conf={
+    accepted:"Accepted — "+job.workType+". I'll be there in the window.",
+    on_my_way:"On my way to "+job.address+" now.",
+    done:"Done — "+job.workType+" is wrapped up. Customer's rolling."
+  };
+  var member=crewById(job.crewId);
+  addMessage(job.threadId,"crew",member?member.name:"Crew",conf[status]||"Status updated.",null,false,true);
+  saveState(S);
+}
+function dispatchJob(threadId, crewId, workType, address, windowLabel){
+  var job={id:S.nextJobId++, threadId:threadId, crewId:crewId, workType:workType, address:address,
+    windowLabel:windowLabel, status:"dispatched", createdAt:Date.now(), completedAt:null};
+  S.jobs.push(job);
+  addMessage(threadId,"me",null,"New dispatch — "+workType,job.id,false,true);
+  saveState(S);
+  return job;
+}
+function summaryText(job){
+  var doneLine=job.completedAt?("\nCompleted: "+new Date(job.completedAt).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})):"";
+  return "Dahle Mechanics™ — job complete\n"+job.workType+"\n"+job.address+"\nWindow: "+job.windowLabel+"\nTech: "+(crewById(job.crewId)?crewById(job.crewId).name:"Crew")+doneLine+"\n\nHouston · 24/7 · Call or text 346-546-5070";
+}
+
+/* ---------- render pieces ---------- */
+function avatarHtml(name,color,size,extra){
+  return '<div class="avatar" aria-hidden="true" style="width:'+size+'px;height:'+size+'px;background:'+esc(color)+';font-size:'+Math.round(size*0.36)+'px" '+(extra||"")+' >'+esc(initials(name))+'</div>';
+}
+function pillHtml(status){
+  return '<span class="pill pill-'+status+'">'+(status==="done"?"✓✓":"◷")+" "+esc(STATUS_META[status].label)+'</span>';
+}
+function jobCardHtml(job){
+  var meta=STATUS_META[job.status];
+  var member=crewById(job.crewId);
+  var h='<div class="jobcard"><div class="jc-head"><span>🔧 Job dispatch</span>'+pillHtml(job.status)+'</div><div class="jc-body">'
+    +'<p class="wt">'+esc(job.workType)+'</p>'
+    +'<p>📍 '+esc(job.address)+'</p>'
+    +'<p>◷ '+esc(job.windowLabel)+'</p>'
+    +'<p>🚚 '+esc(member?member.name:"Crew")+'</p></div><div class="jc-actions">';
+  if(meta.next){
+    h+='<button type="button" class="jc-next" data-action="job-status" data-job="'+job.id+'" data-status="'+meta.next+'">'+(job.status==="accepted"?"➤ ":"✓ ")+esc(meta.nextLabel)+'</button>';
+  }
+  if(job.status==="done"){
+    h+='<button type="button" class="jc-share" data-action="share-job" data-job="'+job.id+'">↗ Share job summary</button>';
+  }
+  return h+'</div></div>';
+}
+function familyGridHtml(){
+  var h="";
+  FAMILY_GROUPS.forEach(function(g){
+    h+='<section class="pad" aria-label="'+esc(g.title)+'"><h2 class="sect" style="color:var(--dim)">'+esc(g.title)+' · '+g.apps.length+'</h2><div class="famgrid">';
+    g.apps.forEach(function(a){ h+='<div class="famcard">'+esc(a)+'</div>'; });
+    h+='</div></section>';
+  });
+  return h;
+}
+function familyExtrasHtml(){
+  return '<div style="padding:16px 16px 0"><div class="adslot"><p class="lab">AD · Dahle App Family™</p>'
+    +'<p style="margin:6px 0 2px"><span class="font-display" style="font-weight:700;font-size:16px">One hub, every Dahle app</span></p>'
+    +'<p class="mut" style="margin:0">Tools, games, and everyday apps from the Dahle App Family™ — all in the Promo Hub.</p></div>'
+    +'<div class="card" style="margin-top:12px"><a href="https://www.amazon.com/?tag=dahlemechanic-20" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none">'
+    +'<span class="font-display" style="font-weight:700;font-size:16px">Shop tools &amp; gear on Amazon 🛒</span>'
+    +'<span class="mut" style="display:block;margin-top:2px">Sockets, brake gear, and shop supplies — the same stuff the crew runs.</span></a>'
+    +'<p style="font-size:12px;color:var(--dim);margin:8px 0 0">As an Amazon Associate, Dahle Mechanics™ earns a commission from qualifying purchases made through this link, at no extra cost to you.</p></div></div>';
+}
+
+/* ---------- views ---------- */
+function chatListHtml(){
+  var sum=summary();
+  var h='<section class="today" aria-label="Today at Dahle Mechanics™"><div class="row"><div>'
+    +'<h1 class="font-display" id="today-title">Today at Dahle Mechanics™</h1>'
+    +'<div class="sub">Houston · Open 24/7 · 346-546-5070</div></div>'
+    +'<div class="streak" aria-label="'+sum.streak+' day response streak"><span class="flame">🔥</span> '+sum.streak+' day'+(sum.streak===1?"":"s")+'</div></div>'
+    +'<div class="statgrid">'
+    +'<div class="stat"><b>'+sum.todayTotal+'</b><span>Jobs today</span></div>'
+    +'<div class="stat"><b>'+sum.awaiting+'</b><span>Awaiting</span></div>'
+    +'<div class="stat"><b>'+sum.active+'</b><span>Rolling</span></div>'
+    +'<div class="stat"><b>'+sum.todayDone+'</b><span>Done</span></div>'
+    +'</div></section>';
+
+  h+='<section class="pad" aria-label="Quick actions"><div class="grid2">'
+    +'<button type="button" class="btn btn-amber" data-action="toggle-jobthread">💼 New job thread</button>'
+    +'<button type="button" class="btn btn-accent" data-action="goto-family">▦ Dahle App Family™</button></div>';
+  if(ui.showJobThread){
+    h+='<div class="card" style="margin-top:8px"><h2 class="font-display" style="margin:0 0 4px;font-size:14px">Start a job thread</h2>'
+      +'<p class="mut" style="margin:0 0 10px">Named for the job address, with the whole crew pre-added and the address pinned to the top.</p>'
+      +'<label class="fl"><span>Work type</span><input class="inp" id="jt-work" placeholder="e.g. DOT brake job — semi tractor" value="'+esc(ui.jtWork)+'"></label>'
+      +'<label class="fl"><span>Job address</span><input class="inp" id="jt-address" placeholder="5110 Griggs Rd, Houston, TX" value="'+esc(ui.jtAddress)+'"></label>'
+      +'<label class="fl"><span>Pinned note (optional)</span><input class="inp" id="jt-note" placeholder="Gate code, safety note, customer name…" value="'+esc(ui.jtNote)+'"></label>'
+      +(ui.jtError?'<p class="err">'+esc(ui.jtError)+'</p>':"")
+      +'<button type="button" class="btn btn-accent" data-action="create-jobthread">Start job thread</button></div>';
+  }
+  h+='<div class="card" style="margin-top:8px"><span class="font-display" style="font-weight:700;font-size:14px">See all apps in one place — Dahle Promo Hub</span>'
+    +'<span class="mut" style="display:block;margin-top:2px">Every Dahle app, one hub. Browse the full family below or on the Apps tab.</span></div></section>';
+
+  var awaiting=S.jobs.filter(function(j){return j.status==="dispatched";});
+  if(awaiting.length){
+    h+='<section class="pad" aria-label="Dispatch requests waiting for a response"><h2 class="sect"><span class="countdot">'+awaiting.length+'</span> Needs a response</h2>';
+    awaiting.forEach(function(job){
+      var member=crewById(job.crewId);
+      h+='<button type="button" class="await-card" data-action="open-job" data-job="'+job.id+'"><span style="display:flex;justify-content:space-between;gap:8px"><span class="t">'+esc(job.workType)+'</span>'+pillHtml(job.status)+'</span>'
+        +'<span class="mut" style="display:block;margin-top:4px">'+esc(job.address)+'</span>'
+        +'<span class="mut" style="display:block;margin-top:2px">'+esc(job.windowLabel)+' · for '+esc(member?member.name:"Crew")+' — tap to open the chat</span></button>';
+    });
+    h+='</section>';
+  }
+
+  h+='<section style="padding:12px 8px 0" aria-label="Chats">';
+  var sums=threadSummaries();
+  sums.forEach(function(x){
+    var t=x.thread;
+    var av;
+    if(t.kind==="group"||t.kind==="job"){
+      av='<div class="avatar grp" aria-hidden="true">'+(t.kind==="job"?"💼":"👥")+'</div>';
+    } else {
+      var m=crewById(t.crewId);
+      av=avatarHtml(t.title, m?m.color:"#0B3B39", 48);
+    }
+    h+='<button type="button" class="thread-btn" data-action="open-thread" data-thread="'+t.id+'">'+av
+      +'<span class="thread-main"><span class="thread-top"><span class="thread-name">'+esc(t.title)+'</span>'
+      +(x.lastAt?'<span class="thread-time'+(x.unread>0?" unread":"")+'">'+fmtTime(x.lastAt)+'</span>':"")
+      +'</span><span class="thread-sub"><span class="thread-last'+(x.unread>0?" unread":"")+'">'
+      +esc(x.awaitingJobId!=null?"New dispatch waiting — tap to respond":(x.lastBody||"No messages yet"))
+      +'</span>'+(x.unread>0?'<span class="badge" aria-label="'+x.unread+' unread">'+x.unread+'</span>':"")
+      +'</span></span></button>';
+  });
+  if(!sums.length) h+='<p class="mut" style="text-align:center;padding:32px 8px">No chats yet — add a crew member from the Crew tab.</p>';
+  h+='</section>';
+
+  h+='<section class="pad" aria-label="Dahle App Family™"><h2 class="font-display" style="font-size:16px;margin:0">DAHLE APP FAMILY™</h2>'
+    +'<p class="mut" style="margin:2px 0 0">All of Jack\'s apps in the family.</p></section>'
+    + familyGridHtml() + familyExtrasHtml();
+  return h;
+}
+
+function jobsBoardHtml(){
+  var groups=[
+    {title:"Awaiting accept", jobs:S.jobs.filter(function(j){return j.status==="dispatched";})},
+    {title:"Rolling now", jobs:S.jobs.filter(function(j){return j.status==="accepted"||j.status==="on_my_way";})},
+    {title:"Completed", jobs:S.jobs.filter(function(j){return j.status==="done";})}
+  ];
+  var h='<div style="padding:16px"><h1 class="page">Jobs board</h1><p class="mut" style="margin:2px 0 0">Every dispatched job and where it stands. Tap a job to open its chat.</p></div>';
+  groups.forEach(function(g){
+    h+='<section class="pad" aria-label="'+esc(g.title)+'"><h2 class="sect" style="color:var(--dim)">'+esc(g.title)+' · '+g.jobs.length+'</h2>';
+    if(!g.jobs.length){
+      h+='<p class="card mut" style="margin:0">Nothing here right now.</p>';
+    } else {
+      h+='<div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">';
+      g.jobs.forEach(function(job){
+        var member=crewById(job.crewId);
+        h+='<div style="width:100%;max-width:340px">'+jobCardHtml(job)
+          +'<button type="button" class="openchat" data-action="open-job" data-job="'+job.id+'">Open chat with '+esc(member?member.name:"Crew")+' →</button></div>';
+      });
+      h+='</div>';
+    }
+    h+='</section>';
+  });
+  return h;
+}
+
+function rosterHtml(){
+  var h='<div style="padding:16px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div>'
+    +'<h1 class="page">Crew roster</h1><p class="mut" style="margin:2px 0 0">'+S.crew.length+' on the crew · tap a status to change it</p></div>'
+    +'<button type="button" class="btn btn-accent" style="width:auto;min-height:40px" data-action="toggle-addcrew">＋ Add crew</button></div>';
+  if(ui.showAddCrew){
+    h+='<div class="card" style="margin-top:12px;background:var(--surface-alt)">'
+      +'<label class="fl"><span>Name</span><input class="inp" id="ac-name" placeholder="Full name" value="'+esc(ui.acName)+'"></label>'
+      +'<label class="fl"><span>Trade</span><input class="inp" id="ac-trade" placeholder="e.g. Hydraulic tech" value="'+esc(ui.acTrade)+'"></label>'
+      +'<button type="button" class="btn btn-amber" data-action="add-crew">Add to roster</button></div>';
+  }
+  if(ui.rosterError) h+='<p class="err">'+esc(ui.rosterError)+'</p>';
+  h+='</div><div style="padding:0 16px">';
+  S.crew.forEach(function(c){
+    var meta=AVAILABILITY_META[c.availability];
+    var active=S.jobs.filter(function(j){return j.crewId===c.id && j.status!=="done";}).length;
+    h+='<article class="crewcard"><div class="top">'+avatarHtml(c.name,c.color,48)
+      +'<div style="flex:1;min-width:0"><p class="font-display" style="margin:0;font-size:16px;font-weight:700">'+esc(c.name)
+      +(c.starter?' <span class="starterbadge">Starter crew</span>':"")
+      +'</p><p class="mut" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c.trade)+'</p>'
+      +'<p style="margin:2px 0 0;font-size:12px;color:var(--dim)"><span class="dot" style="background:'+meta.dot+'"></span> '+meta.label+' · '+(active===0?"no open jobs":active+" open job"+(active===1?"":"s"))+'</p></div></div>'
+      +'<div class="availseg" role="group" aria-label="Set availability for '+esc(c.name)+'">';
+    Object.keys(AVAILABILITY_META).forEach(function(a){
+      h+='<button type="button" class="'+(c.availability===a?"on":"")+'" aria-pressed="'+(c.availability===a)+'" data-action="set-avail" data-crew="'+c.id+'" data-avail="'+a+'">'+AVAILABILITY_META[a].label+'</button>';
+    });
+    h+='</div></article>';
+  });
+  h+='</div>';
+  return h;
+}
+
+function familyHubHtml(){
+  var h='<div style="padding:16px 16px 0"><h1 class="page">DAHLE APP FAMILY™</h1>'
+    +'<p class="mut" style="margin:2px 0 0">Every other Dahle app in the family.</p>'
+    +'<div class="card" style="margin-top:12px;background:var(--accent);color:var(--on-accent)"><span class="font-display" style="font-weight:700;font-size:16px">See all apps in one place — Dahle Promo Hub</span>'
+    +'<span style="display:block;font-size:14px;opacity:.85;margin-top:2px">The full family hub with every app in one spot.</span></div></div>'
+    + familyGridHtml() + familyExtrasHtml()
+    +'<p style="text-align:center;font-size:12px;color:var(--dim);padding:24px 0 0;margin:0">Dahle Mechanics™ · Houston · 24/7 · 346-546-5070</p>';
+  return h;
+}
+
+function threadViewHtml(thread){
+  var member=thread.crewId!=null?crewById(thread.crewId):null;
+  var avail=member?AVAILABILITY_META[member.availability]:null;
+  var msgs=threadMessages(thread.id);
+  var pinned=msgs.filter(function(m){return m.pinned;});
+  var jobsById={}; S.jobs.forEach(function(j){ jobsById[j.id]=j; });
+
+  var headAvatar;
+  if(thread.kind==="group"||thread.kind==="job"){
+    headAvatar='<div class="avatar grp" style="width:44px;height:44px" aria-hidden="true">'+(thread.kind==="job"?"💼":"👥")+'</div>';
+  } else {
+    headAvatar=avatarHtml(thread.title, member?member.color:"#0B3B39", 44);
+  }
+  var subtitle;
+  if(thread.kind==="group") subtitle="Everyone on the crew";
+  else if(thread.kind==="job") subtitle="Job thread · whole crew on this job";
+  else subtitle=(member?member.trade:"")+(avail?" · "+avail.label:"");
+
+  var h='<div class="threadview"><header class="tv-head">'
+    +'<button type="button" class="iconbtn" data-action="back" aria-label="Back to chats">←</button>'
+    + headAvatar
+    +'<div class="tv-title"><div class="n">'+esc(thread.title)+'</div><div class="s">'
+    +(avail?'<span class="dot" style="background:'+avail.dot+'"></span>':"")+esc(subtitle)+'</div></div>'
+    +'<a class="iconbtn" href="tel:+13465465070" aria-label="Call Dahle Mechanics at 346-546-5070" style="color:var(--accent);text-decoration:none">📞</a></header>';
+
+  h+='<div class="messages" id="messages">';
+  if(pinned.length){
+    h+='<div class="pinnedbar" aria-label="Pinned messages"><h3>📌 Pinned — today\'s address &amp; safety notes</h3>';
+    pinned.forEach(function(pm){
+      h+='<div class="pinned-item"><span>'+esc(pm.body)+'</span><button type="button" data-action="toggle-pin" data-msg="'+pm.id+'" aria-label="Unpin message">📌✕</button></div>';
+    });
+    h+='</div>';
+  }
+  msgs.forEach(function(m){
+    if(m.jobId!=null && jobsById[m.jobId]){
+      h+='<div class="msgrow '+(m.sender==="me"?"me":"crew")+'">'+jobCardHtml(jobsById[m.jobId])+'</div>';
+      return;
+    }
+    if(m.sender==="system"){
+      h+='<div class="sysrow"><span class="sysbubble">'+esc(m.body)+'</span>'
+        +'<button type="button" class="pinbtn" data-action="toggle-pin" data-msg="'+m.id+'" aria-label="'+(m.pinned?"Unpin":"Pin")+' message">📌</button></div>';
+      return;
+    }
+    var mine=m.sender==="me";
+    h+='<div class="msgrow '+(mine?"me":"crew")+'"><div class="bubble '+(mine?"me":"crew")+'">'
+      +(!mine && m.authorName && (thread.kind==="group"||thread.kind==="job") ? '<div class="author">'+esc(m.authorName)+'</div>' : "")
+      +'<div style="white-space:pre-wrap">'+esc(m.body)+'</div>'
+      +'<div class="meta">'+(m.pinned?"📌 ":"")+fmtTime(m.createdAt)+(mine?" ✓✓":"")+'</div>'
+      +'<button type="button" class="pinbtn" data-action="toggle-pin" data-msg="'+m.id+'">'+(m.pinned?"📌✕ Unpin":"📌 Pin to top")+'</button>'
+      +'</div></div>';
+  });
+  h+='</div>';
+
+  if(ui.showDispatch){
+    var assignHtml="";
+    if(thread.crewId==null){
+      assignHtml='<label class="fl"><span>Assign to</span><select class="inp" id="d-crew">'
+        + S.crew.map(function(c){ return '<option value="'+c.id+'"'+(ui.dCrewId===c.id?" selected":"")+'>'+esc(c.name)+'</option>'; }).join("")
+        +'</select></label>';
+    }
+    h+='<div class="dispatchform"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3>New dispatch</h3>'
+      +'<button type="button" class="iconbtn" style="height:32px;width:32px" data-action="toggle-dispatch" aria-label="Close dispatch form">✕</button></div>'
+      +'<label class="fl"><span>Work type</span><input class="inp" id="d-work" placeholder="e.g. Hydraulic cylinder rebuild" value="'+esc(ui.dWork)+'"></label>'
+      +'<label class="fl"><span>Job address</span><input class="inp" id="d-address" placeholder="Street address, Houston, TX" value="'+esc(ui.dAddress)+'"></label>'
+      +'<div class="flexrow"><label class="fl"><span>Time window</span><select class="inp" id="d-window">'
+      + WINDOW_PRESETS.map(function(w){ return '<option value="'+esc(w)+'"'+(ui.dWindow===w?" selected":"")+'>'+esc(w)+'</option>'; }).join("")
+      +'</select></label>'+assignHtml+'</div>'
+      +(ui.threadError?'<p class="err">'+esc(ui.threadError)+'</p>':"")
+      +'<button type="button" class="btn btn-amber" data-action="send-dispatch">🚚 Send dispatch card</button></div>';
+  }
+
+  h+='<div class="composer">'
+    +(ui.threadError && !ui.showDispatch ? '<p class="err">'+esc(ui.threadError)+'</p>' : "")
+    +'<div class="row"><button type="button" class="plusbtn" data-action="toggle-dispatch" aria-label="New job dispatch">＋</button>'
+    +'<textarea id="composer" rows="1" placeholder="Message…" aria-label="Message '+esc(thread.title)+'"></textarea>'
+    +'<button type="button" class="sendbtn" data-action="send-msg" aria-label="Send message">➤</button></div>'
+    +'<p class="hint">Tap + to send a job dispatch card into this chat.</p></div></div>';
+  return h;
+}
+
+function shareSheetHtml(job){
+  var text=summaryText(job);
+  return '<div class="overlay" data-action-overlay="1"><div class="sheet" role="dialog" aria-label="Completed job summary">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center"><h2>Job complete</h2>'
+    +'<button type="button" class="iconbtn" data-action="close-share" aria-label="Close summary" style="background:var(--surface-alt)">✕</button></div>'
+    +'<pre>'+esc(text)+'</pre>'
+    +'<p class="err hidden" id="share-fail">Copy didn\'t work — long-press the summary text to copy it by hand.</p>'
+    +'<button type="button" class="btn btn-accent" data-action="do-share" data-job="'+job.id+'" id="share-btn">↗ Share summary</button>'
+    +'</div></div>';
+}
+
+function ownerPanelHtml(){
+  var s=stats;
+  var avg=s.visits>0?Math.round(s.totalSeconds/s.visits):0;
+  function row(l,v){ return '<div class="stat-row"><span style="color:var(--dim)">'+l+'</span><b>'+v+'</b></div>'; }
+  return '<div class="overlay"><div class="sheet" data-owner-panel="1" role="dialog" aria-modal="true" aria-label="Owner stats">'
+    +'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h2>CrewChat — on-device stats</h2>'
+    +'<p class="mut" style="margin:2px 0 0">Counted only on this device, in local storage. Nothing leaves the phone.</p></div>'
+    +'<button type="button" class="iconbtn" data-action="close-owner" aria-label="Close owner stats" style="background:var(--surface-alt)">✕</button></div>'
+    +'<h3 class="font-display" style="font-size:14px;text-transform:uppercase;letter-spacing:.04em;margin:14px 0 0">This device · all time</h3>'
+    + row("App opens (visits)", String(s.visits))
+    + row("Sessions today", String(s.sessionsByDay[chicagoDay(0)]||0))
+    + row("Taps / clicks", String(s.taps))
+    + row("Total usage time", fmtDuration(s.totalSeconds))
+    + row("Avg session", fmtDuration(avg))
+    + row("Last visit", s.lastVisit?new Date(s.lastVisit).toLocaleString():"—")
+    +'<p class="mut" style="margin-top:14px">Store download counts will come from Microsoft Partner Center once the app is listed there.</p>'
+    +'<button type="button" class="resetbtn" id="reset-stats" data-action="reset-stats">Reset on-device stats</button>'
+    +'</div></div>';
+}
+
+function bottomNavHtml(){
+  var totalUnread=threadSummaries().reduce(function(n,x){return n+x.unread;},0);
+  var sum=summary();
+  var items=[
+    {key:"chats",label:"Chats",icon:"💬",badge:totalUnread},
+    {key:"jobs",label:"Jobs",icon:"📋",badge:sum.active},
+    {key:"crew",label:"Crew",icon:"👥",badge:0},
+    {key:"family",label:"Apps",icon:"▦",badge:0}
+  ];
+  var h='<nav class="bottom" aria-label="CrewChat sections"><div class="inner">';
+  items.forEach(function(it){
+    h+='<button type="button" class="'+(ui.tab===it.key?"on":"")+'" data-action="tab" data-tab="'+it.key+'" '+(ui.tab===it.key?'aria-current="page"':"")+'><span class="ic">'+it.icon+(it.badge>0?'<span class="navbadge">'+it.badge+'</span>':"")+'</span>'+it.label+'</button>';
+  });
+  return h+'</div></nav>';
+}
+
+function render(){
+  var app=document.getElementById("app");
+  var thread=ui.openThreadId!=null?threadById(ui.openThreadId):null;
+  var h="";
+  if(thread){
+    h=threadViewHtml(thread);
+  } else {
+    var body="";
+    if(ui.tab==="chats") body=chatListHtml();
+    else if(ui.tab==="jobs") body=jobsBoardHtml();
+    else if(ui.tab==="crew") body=rosterHtml();
+    else body=familyHubHtml();
+    h='<main>'+body+'</main>'+bottomNavHtml();
+  }
+  if(ui.shareJobId!=null){ var sj=jobById(ui.shareJobId); if(sj) h+=shareSheetHtml(sj); }
+  if(ui.ownerOpen) h+=ownerPanelHtml();
+  app.innerHTML=h;
+  if(thread){
+    var el=document.getElementById("messages");
+    if(el) el.scrollTop=el.scrollHeight;
+    var ta=document.getElementById("composer");
+    if(ta){
+      ta.addEventListener("keydown",function(e){
+        if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); doSend(); }
+      });
+    }
+  }
+  var tt=document.getElementById("today-title");
+  if(tt) tt.addEventListener("click",function(){
+    var now=Date.now();
+    titleTaps=titleTaps.filter(function(t){return now-t<1200;});
+    titleTaps.push(now);
+    if(titleTaps.length>=3){ titleTaps=[]; ui.ownerOpen=true; render(); }
+  });
+}
+
+function val(id){ var el=document.getElementById(id); return el?el.value:""; }
+function doSend(){
+  var ta=document.getElementById("composer");
+  var body=ta?ta.value.trim():"";
+  if(!body){ ui.threadError="Type a message first."; render(); return; }
+  ui.threadError=null;
+  sendMessage(ui.openThreadId, body);
+  render();
+}
+
+document.addEventListener("click",function(e){
+  var t=e.target.closest ? e.target.closest("[data-action]") : null;
+  if(!t) return;
+  var a=t.getAttribute("data-action");
+  if(a==="tab"){ ui.tab=t.getAttribute("data-tab"); ui.openThreadId=null; render(); }
+  else if(a==="goto-family"){ ui.tab="family"; render(); }
+  else if(a==="open-thread"){ openThread(parseInt(t.getAttribute("data-thread"),10)); }
+  else if(a==="open-job"){ var j=jobById(parseInt(t.getAttribute("data-job"),10)); if(j){ ui.tab="chats"; openThread(j.threadId); } }
+  else if(a==="back"){ ui.openThreadId=null; ui.showDispatch=false; ui.threadError=null; render(); }
+  else if(a==="toggle-jobthread"){
+    if(ui.showJobThread){ ui.jtWork=val("jt-work"); ui.jtAddress=val("jt-address"); ui.jtNote=val("jt-note"); }
+    ui.showJobThread=!ui.showJobThread; ui.jtError=null; render();
+  }
+  else if(a==="create-jobthread"){
+    ui.jtWork=val("jt-work"); ui.jtAddress=val("jt-address"); ui.jtNote=val("jt-note");
+    if(!ui.jtWork.trim()){ ui.jtError="Add the work type for this job."; render(); return; }
+    if(!ui.jtAddress.trim()){ ui.jtError="Add the job address — the thread is named for it."; render(); return; }
+    var th={id:S.nextThreadId++, crewId:null, title:ui.jtAddress.trim(), kind:"job"};
+    S.threads.push(th);
+    var crewNames=S.crew.map(function(c){return c.name;}).join(", ");
+    addMessage(th.id,"system",null,"Job thread for "+ui.jtWork.trim()+" — "+ui.jtAddress.trim()+". Crew on this job: "+crewNames+".",null,false,true);
+    addMessage(th.id,"system",null, ui.jtNote.trim()?("📌 "+ui.jtNote.trim()):("📌 Job address: "+ui.jtAddress.trim()+" — "+ui.jtWork.trim()+". Safety note pinned for today."), null, true, true);
+    saveState(S);
+    ui.showJobThread=false; ui.jtWork=""; ui.jtAddress=""; ui.jtNote=""; ui.jtError=null;
+    openThread(th.id);
+  }
+  else if(a==="toggle-dispatch"){
+    if(ui.showDispatch){ ui.dWork=val("d-work"); ui.dAddress=val("d-address"); var w=document.getElementById("d-window"); if(w) ui.dWindow=w.value; }
+    ui.showDispatch=!ui.showDispatch; ui.threadError=null; render();
+  }
+  else if(a==="send-dispatch"){
+    ui.dWork=val("d-work"); ui.dAddress=val("d-address");
+    var wEl=document.getElementById("d-window"); if(wEl) ui.dWindow=wEl.value;
+    var thread=threadById(ui.openThreadId);
+    var crewId=thread?thread.crewId:null;
+    if(crewId==null){ var cEl=document.getElementById("d-crew"); crewId=cEl?parseInt(cEl.value,10):(S.crew[0]?S.crew[0].id:null); }
+    if(!ui.dWork.trim()){ ui.threadError="Add the work type — what does the customer need?"; render(); return; }
+    if(!ui.dAddress.trim()){ ui.threadError="Add the job address."; render(); return; }
+    if(crewId==null){ ui.threadError="Pick a crew member to assign."; render(); return; }
+    dispatchJob(ui.openThreadId, crewId, ui.dWork.trim(), ui.dAddress.trim(), ui.dWindow);
+    ui.showDispatch=false; ui.dWork=""; ui.dAddress=""; ui.threadError=null;
+    render();
+  }
+  else if(a==="send-msg"){ doSend(); }
+  else if(a==="job-status"){
+    var job=jobById(parseInt(t.getAttribute("data-job"),10));
+    if(job){ setJobStatus(job, t.getAttribute("data-status")); render(); }
+  }
+  else if(a==="toggle-pin"){
+    var m=S.messages.find(function(x){return x.id===parseInt(t.getAttribute("data-msg"),10);});
+    if(m){ m.pinned=!m.pinned; saveState(S); render(); }
+  }
+  else if(a==="share-job"){ ui.shareJobId=parseInt(t.getAttribute("data-job"),10); render(); }
+  else if(a==="close-share"){ ui.shareJobId=null; render(); }
+  else if(a==="do-share"){
+    var job2=jobById(parseInt(t.getAttribute("data-job"),10));
+    if(job2) doShare(job2);
+  }
+  else if(a==="set-avail"){
+    var c=crewById(parseInt(t.getAttribute("data-crew"),10));
+    if(c){ c.availability=t.getAttribute("data-avail"); saveState(S); render(); }
+  }
+  else if(a==="toggle-addcrew"){
+    if(ui.showAddCrew){ ui.acName=val("ac-name"); ui.acTrade=val("ac-trade"); }
+    ui.showAddCrew=!ui.showAddCrew; ui.rosterError=null; render();
+  }
+  else if(a==="add-crew"){
+    ui.acName=val("ac-name"); ui.acTrade=val("ac-trade");
+    if(!ui.acName.trim()){ ui.rosterError="Add the crew member's name."; render(); return; }
+    if(!ui.acTrade.trim()){ ui.rosterError="Add their trade — diesel, trailer, sheetrock…"; render(); return; }
+    var member={id:S.nextCrewId++, name:ui.acName.trim(), trade:ui.acTrade.trim(), availability:"available", starter:false,
+      color:ADD_CREW_PALETTE[(S.crew.length)%ADD_CREW_PALETTE.length]};
+    S.crew.push(member);
+    var th2={id:S.nextThreadId++, crewId:member.id, title:member.name, kind:"crew"};
+    S.threads.push(th2);
+    addMessage(th2.id,"system",null,member.name+" joined the crew — "+member.trade+".",null,false,true);
+    saveState(S);
+    ui.showAddCrew=false; ui.acName=""; ui.acTrade=""; ui.rosterError=null;
+    render();
+  }
+  else if(a==="close-owner"){ ui.ownerOpen=false; if(location.hash==="#owner-stats") history.replaceState(null,"",location.pathname+location.search); render(); }
+  else if(a==="reset-stats"){
+    if(t.getAttribute("data-confirm")==="1"){
+      stats={visits:0,taps:0,totalSeconds:0,sessionsByDay:{},lastVisit:null};
+      saveStats(stats); ui.ownerOpen=false; render();
+    } else {
+      t.setAttribute("data-confirm","1"); t.classList.add("confirm"); t.textContent="Tap again to confirm reset";
+    }
+  }
+});
+
+function openThread(id){
+  S.messages.forEach(function(m){ if(m.threadId===id && m.sender==="crew") m.read=true; });
+  saveState(S);
+  ui.openThreadId=id; ui.showDispatch=false; ui.threadError=null;
+  render();
+}
+
+function doShare(job){
+  var text=summaryText(job);
+  var btn=document.getElementById("share-btn");
+  if(navigator.share){
+    navigator.share({title:"Dahle Mechanics™ — job complete", text:text}).then(function(){ ui.shareJobId=null; render(); }).catch(function(){});
+    return;
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      if(btn) btn.textContent="✓ Copied to clipboard";
+    }).catch(function(){
+      var f=document.getElementById("share-fail"); if(f) f.classList.remove("hidden");
+    });
+  } else {
+    var f2=document.getElementById("share-fail"); if(f2) f2.classList.remove("hidden");
+  }
+}
+
+window.addEventListener("hashchange",function(){ if(location.hash==="#owner-stats"){ ui.ownerOpen=true; render(); } });
+render();
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
+</script>
+</body></html>
