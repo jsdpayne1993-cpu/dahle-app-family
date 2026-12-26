@@ -1,0 +1,1295 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Dahle Valley™ — Cozy Repair Shop Life</title>
+<meta name="description" content="Dahle Valley™ is a cozy farming and repair-shop life sim from Dahle Contracting (Dahle Mechanics™), Houston, Texas: run Grandpa Dahle's repair shop, work a 24-plot farm, fish, mine, raise animals, befriend 12 townsfolk and celebrate 8 festivals across 28-day seasons. Runs entirely on your device — no account, no server.">
+<meta name="theme-color" content="#2e7d46">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{
+  --bg:#dcead2; --bg2:#cfe3c2; --panel:#f7fbf2; --panel2:#eef6e6; --ink:#22331f; --muted:#5a6d55;
+  --line:#b9d1a8; --accent:#2e7d46; --accent2:#e07a2c; --accent3:#c94f3d; --gold:#e9a817; --sky:#aee1f5;
+  --shadow:0 10px 30px rgba(34,51,31,.14); --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#141f16; --bg2:#1a2a1e; --panel:#223324; --panel2:#1c2b1f; --ink:#e8f2e2; --muted:#a8bfa3; --line:#3a523c; --accent:#5ec97f; --accent2:#f09a4d; --sky:#243b4d; --shadow:0 10px 30px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{min-height:40px;font-family:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 28px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;margin:0}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:8px 14px;font-weight:800;font-size:14px}
+button:active{transform:scale(.98)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.orange{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.hud{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;box-shadow:var(--shadow)}
+.hud b{font-size:15px}.hud .pill{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800;white-space:nowrap}
+.bar{width:110px;height:10px;background:var(--line);border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#7bc96f,#2e7d46);transition:width .3s}
+.scene{margin-top:12px;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);position:relative;background:var(--sky)}
+canvas#valley{display:block;width:100%;height:auto}
+.sceneCap{position:absolute;left:12px;bottom:10px;background:rgba(20,30,18,.72);color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;max-width:86%}
+.sceneCap b{font-size:14px}
+.grid{display:grid;grid-template-columns:1.55fr .95fr;gap:12px;margin-top:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.card h2{font-size:22px}
+.card h3{margin:14px 0 6px;font-size:15px}
+.small{font-size:13px;color:var(--muted);line-height:1.5}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{flex:1;min-width:100px}
+.tabs button.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.job{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:12px;margin-bottom:10px}
+.jobTop{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.jobTop b{font-size:15px}
+.pay{font-weight:900;color:var(--accent);white-space:nowrap}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.tag{font-size:11px;font-weight:800;background:var(--panel);border:1px solid var(--line);padding:2px 8px;border-radius:99px}
+.npc{display:flex;gap:12px;border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:12px;margin-bottom:10px;align-items:flex-start}
+.avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px;flex:none;border:2px solid var(--line)}
+.hearts{color:#e2543e;letter-spacing:1px;font-size:13px}
+.shopItem{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:12px;margin-bottom:10px;align-items:center}
+.inv{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
+@media(max-width:520px){.inv{grid-template-columns:repeat(3,1fr)}}
+.inv div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:13px;font-weight:800}
+.inv span{display:block;font-size:20px}
+#log{background:#1d2b1e;color:#d9f0d2;border-radius:14px;padding:12px;font-size:13px;line-height:1.6;min-height:120px;max-height:220px;overflow:auto;white-space:pre-wrap}
+#dialogue{background:var(--panel2);border:1px solid var(--line);border-left:5px solid var(--accent2);border-radius:12px;padding:12px;font-size:14px;line-height:1.55;margin-top:10px;min-height:64px}
+.goalBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.goalBtns button{flex:1;min-width:130px}
+.goals li{margin:6px 0;font-size:14px}
+.goals .done{color:var(--accent);text-decoration:line-through}
+.modal{position:fixed;inset:0;background:rgba(10,18,10,.6);display:none;place-items:center;z-index:50;padding:16px}
+.modal.open{display:grid}
+.modalBox{background:var(--panel);border-radius:20px;padding:22px;max-width:480px;width:100%;box-shadow:var(--shadow);text-align:center}
+.modalBox h2{font-size:30px}
+footer{margin-top:14px;font-size:12px;color:var(--muted);text-align:center;line-height:1.6}
+select{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--panel);color:var(--ink);font-weight:700}
+.hub{margin-top:14px;background:var(--ink);color:#eef6e6;border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.hub h2{color:#fff;font-size:24px}
+.hubNav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hubNav a{flex:1;min-width:150px;text-align:center;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-weight:900;font-size:14px;border-radius:12px;padding:12px 8px;border:1px solid rgba(255,255,255,.25)}
+.hubNav a:active{transform:scale(.98)}
+.gameSec{margin-top:14px}
+.gameSec canvas.gameCv{display:block;width:100%;height:auto;background:#111;border-radius:14px;border:1px solid var(--line)}
+.ctlRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ctlRow button{flex:1;min-width:64px;min-height:48px;font-size:16px}
+.statRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.statRow .pill{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+.farmGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+@media(max-width:520px){.farmGrid{grid-template-columns:repeat(4,1fr)}}
+.plot{min-height:52px;font-size:20px;border-radius:10px;padding:4px;line-height:1.15}
+.plot small{display:block;font-size:10px;font-weight:800}
+.plot.ready{background:#ffe9a8;border-color:var(--gold)}
+.seedBtn.on{outline:3px solid var(--accent)}
+.calItem{font-size:13px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.festCard{border:2px solid var(--gold);background:linear-gradient(180deg,#fff8e1,var(--panel2));border-radius:14px;padding:12px;margin-bottom:10px;color:var(--ink)}
+.famHub{display:block;margin-top:10px;background:var(--accent);color:#fff;text-decoration:none;font-weight:900;font-size:16px;border-radius:14px;padding:14px;text-align:center}
+.famHub:active{transform:scale(.99)}
+.famGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:6px}
+@media(max-width:520px){.famGrid{grid-template-columns:repeat(2,1fr)}}
+.famLink{display:block;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--ink);font-weight:800;font-size:14px;line-height:1.3}
+.famLink:active{transform:scale(.98)}
+footer a{color:var(--accent);font-weight:800}
+@media(max-width:520px){.sceneCap{font-size:12px;padding:6px 10px;max-width:78%}.sceneCap b{font-size:13px}}
+
+</style></head><body>
+<div class="wrap" id="top-valley">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
+    <div>
+      <div style="font-size:12px;font-weight:900;letter-spacing:.14em;color:var(--accent)">DAHLE VALLEY™ REPAIR CO.</div>
+      <h1 style="font-size:clamp(34px,6vw,52px);line-height:1">Dahle Valley™</h1>
+      <p class="small" style="margin:4px 0 0;max-width:560px">You inherited Grandpa Dahle's farm AND his repair shop in a valley town that fixes everything — tractors, toasters, and the occasional broken heart. Work the job board, plant and harvest a 24-plot farm, fish the river, work the mine, raise animals, befriend all 12 townsfolk, and celebrate 8 festivals across 28-day seasons, year after year.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="postcardBtn">📣 Valley postcard</button>
+      <button id="familyJumpBtn">👨‍👩‍👧 Dahle App Family™</button>
+      <button id="soundBtn" aria-label="Toggle sound">🔊 Sound on</button>
+      <button id="resetBtn" aria-label="Start fresh — wipe saved progress">↺ Start fresh</button>
+    </div>
+  </div>
+
+  <div class="hud" style="margin-top:12px">
+    <span class="pill" id="hudDate">🌸 Spring · Day 1</span>
+    <span class="pill" id="hudClock">🕕 6:00 AM</span>
+    <span class="pill" id="hudWeather">☀️ Sunny</span>
+    <span class="pill">💰 <b id="hudMoney">$120</b></span>
+    <span class="pill">⭐ <span id="hudRep">New Shop</span> (<span id="hudRepN">0</span>)</span>
+    <span class="pill">⚡ <span class="bar"><i id="energyFill" style="width:100%"></i></span> <b id="hudEnergy">100</b></span>
+    <span class="pill">❤️ Friends: <b id="hudFriends">0</b> hearts</span>
+    <span class="pill" id="hudYear">📅 Year 1</span>
+    <span class="pill" id="hudSkills">⭐ Skills: —</span>
+    <span class="pill" id="hudShip">📦 Shipped $0</span>
+  </div>
+
+  <div class="scene">
+    <canvas id="valley" width="960" height="360" aria-label="Illustration of Dahle Valley: your repair shop, cottages, hills and townsfolk"></canvas>
+    <div class="sceneCap"><b id="sceneTitle">Morning in the valley</b><br><span id="sceneText">The shop bell rings. Another day, another thing to fix.</span></div>
+  </div>
+
+  <div class="card" id="weatherCard" style="margin-top:12px">
+    <h2 style="font-size:20px">🌦️ Valley weather</h2>
+    <div id="weatherBody" style="margin-top:6px"></div>
+    <p class="small" style="margin-top:8px">The forecast is set by the valley almanac — same sky for everyone on the same day. Weather is real here: it changes how your crops grow tonight.</p>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="tabs" role="tablist">
+        <button class="on" data-tab="jobs">🔧 Job Board <span id="jobCount"></span></button>
+        <button data-tab="farm">🌱 Farm</button>
+        <button data-tab="town">💬 Townfolk (12)</button>
+        <button data-tab="shop">🏪 Upgrades</button>
+        <button data-tab="valley">🏘️ Valley Life</button>
+        <button data-tab="salvage">♻️ Salvage</button>
+      </div>
+
+      <div id="tab-jobs">
+        <h2>Today's repair jobs</h2>
+        <p class="small">Each job costs time, energy, and parts. Finish jobs to earn cash and reputation — happy customers tell their neighbors. Jobs refresh when you sleep.</p>
+        <div id="jobList" style="margin-top:10px"></div>
+      </div>
+
+      <div id="tab-town" style="display:none">
+        <h2>Townfolk</h2>
+        <p class="small">Talk once a day with each neighbor, and gift them a part they love to grow your friendship. At 5+ hearts they start sending you bonus jobs and gifts back.</p>
+        <div id="npcList" style="margin-top:10px"></div>
+      </div>
+
+      <div id="tab-shop" style="display:none">
+        <h2>Shop upgrades</h2>
+        <p class="small">Invest your earnings back into the shop. Upgrades are permanent.</p>
+        <div id="shopList" style="margin-top:10px"></div>
+      </div>
+
+      <div id="tab-salvage" style="display:none">
+        <h2>Salvage yard &amp; valley</h2>
+        <p class="small">Spend time picking the old salvage yard, the riverbank, and farm lanes for usable parts. Rainy days wash up extra scrap. Costs 10 energy and 1 hour.</p>
+        <div class="dualBtns">
+          <button class="primary" id="salvageBtn">♻️ Scavenge for parts (10⚡)</button>
+          <button id="buyPartsBtn">🛒 Buy part bundle — $25</button>
+        </div>
+        <h3>Your parts bin</h3>
+        <div class="inv" id="invBox"></div>
+        <h3>Rest</h3>
+        <p class="small">A quick nap restores 25 energy for 2 hours. Sleeping ends the day properly — that's when the town resets, seasons turn, and festivals happen.</p>
+        <div class="dualBtns">
+          <button id="napBtn">😴 Nap (+25⚡, 2 hrs)</button>
+          <button class="orange" id="sleepBtn">🌙 Sleep — end the day</button>
+        </div>
+      </div>
+
+      <div id="tab-farm" style="display:none">
+        <h2>🌱 Dahle Farm — 24 plots</h2>
+        <p class="small">The valley way: buy seeds in season, tap an empty plot to plant, tap a thirsty crop to water it (only watered crops grow overnight), and tap a golden crop to harvest. The Sprinkler System waters everything for you, and the Greenhouse lets you plant any crop in any season — even Winter.</p>
+        <h3>Seed shop — <span id="seedSeason"></span></h3>
+        <div id="seedShop" class="dualBtns" style="margin-top:6px"></div>
+        <p class="small">Selected seed: <b id="selSeedName">none — tap a seed above</b> · Pouch: <span id="seedPouch">empty</span></p>
+        <h3>The fields</h3>
+        <div class="farmGrid" id="farmGrid"></div>
+        <h3>Crop bin, fish box, pantry &amp; ore sack</h3>
+        <div class="inv" id="cropInvBox"></div>
+        <div class="dualBtns"><button class="primary" id="shipBtn">📦 Ship everything — sell crops, fish, eggs, milk &amp; ore</button></div>
+        <p class="small">Shipping is how farmers get rich: produce sells overnight at full price, and every Farming level adds +5% to crop prices.</p>
+      </div>
+
+      <div id="tab-valley" style="display:none">
+        <h2>🏘️ Valley life</h2>
+        <div id="festBox"></div>
+        <div class="festCard" style="border-color:var(--line)">
+          <b style="font-size:16px">🎁 Pete's Daily Crate</b>
+          <div style="font-size:14px;line-height:1.5;margin:6px 0">Pete drops a supply crate at the shop every morning — free parts and a little cash, on the house. Open it every day to build your crate streak; skip a day and the streak resets.</div>
+          <div id="crateBox"></div>
+        </div>
+        <h3>🎣 River fishing &amp; ⛏️ the old mine</h3>
+        <p class="small">Fish change with the season — Sturgeon only bite in Winter, Pufferfish only in Summer. The mine gives up Copper, Iron, and rare Gold. Both cost time and energy, like everything worth doing.</p>
+        <div class="dualBtns">
+          <button class="primary" id="fishBtn">🎣 Go fishing (10⚡, 1 hr)</button>
+          <button id="mineBtn">⛏️ Work the mine (15⚡, 2 hrs)</button>
+        </div>
+        <h3>🐔 Animals</h3>
+        <div id="animalBox"></div>
+        <div class="dualBtns">
+          <button id="buyChickenBtn">🐔 Buy chicken — $250</button>
+          <button id="buyCowBtn">🐄 Buy cow — $800</button>
+        </div>
+        <h3>🏛️ Community Center bundles</h3>
+        <p class="small">The valley's Community Center sat locked for years. Complete its bundles — just like the old days — to restore it, bundle by bundle, for cash and reputation.</p>
+        <div id="bundleBox"></div>
+      </div>
+
+      <div id="dialogue">👋 <b>Welcome home.</b> Grandpa left you a shop, a farm, and a whole valley. Start anywhere: fix Hank's tractor on the <b>Job Board</b>, plant your first parsnips in the <b>Farm</b> tab, or go meet the 12 townsfolk. Festivals and birthdays are on the calendar →</div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h2 style="font-size:20px">Valley goals</h2>
+        <ul class="goals" id="goalList" style="padding-left:20px;margin:8px 0"></ul>
+        <p class="small" id="goalHint"></p>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h2 style="font-size:20px">📅 Valley calendar</h2>
+        <div id="calList"></div>
+        <p class="small">Birthdays matter: a loved gift on someone's birthday is worth <b>+5 hearts</b>. Festivals happen on their day — attend from the Valley Life tab.</p>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h2 style="font-size:20px">Shop ledger</h2>
+        <div id="log" aria-live="polite"></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h2 style="font-size:20px">How a day works</h2>
+        <p class="small">🕕 You wake at 6 AM. Every job, chat, and scavenge moves the clock.<br>🌙 At 10 PM the valley sleeps — use the Sleep button before you collapse.<br>🗓️ A season lasts 28 days, then the year turns after Winter. Crops, fish, jobs, and the valley's colors all change with the season.<br>🎉 8 festivals a year, 12 birthdays, 5 skills to level (Repair, Farming, Fishing, Foraging, Social).<br>⭐ Reputation unlocks better-paying jobs: 25 → Trusted, 60 → Beloved, 120 → Valley Legend.<br>🎁 A free supply crate lands at the shop every morning (Valley Life tab) — open it daily to grow your crate streak.</p>
+      </div>
+    </aside>
+  </div>
+
+  <section class="card" id="contracts" style="margin-top:12px">
+    <h2>📜 Season contracts</h2>
+    <p class="small">Townsfolk post delivery contracts on the board — fill one from your crop bin, fish box, or pantry before its deadline and it pays a <b>+50% bonus</b> over the shipping price, plus a flat $40. Finish one and a fresh contract posts in its place; let one expire and the board reposts it. A steady reason to keep planting, fishing, and coming back.</p>
+    <div id="contractList" style="margin-top:10px"></div>
+    <p class="small" id="contractStats"></p>
+  </section>
+
+  <section class="card" id="app-family" style="margin-top:12px">
+    <div style="font-size:12px;font-weight:900;letter-spacing:.14em;color:var(--accent)">ONE FAMILY · EVERY APP IN THE DAHLE SET</div>
+    <h2>👨‍👩‍👧 Dahle App Family™</h2>
+    <p class="small">Dahle Valley™ is one of the family. Every other Dahle app is one tap away — each card opens that app in its own space.</p>
+    <a class="famHub" href="../index.html">🌐 See all apps in one place — Dahle Promo Hub</a>
+    <div id="familyGroups"></div>
+  </section>
+
+  <section class="card" style="margin-top:12px">
+    <div style="font-size:12px;font-weight:900;letter-spacing:.14em;color:var(--accent)">AD · Dahle App Family™</div>
+    <h2 style="margin-top:4px">🛠️ More from the Dahle family</h2>
+    <p class="small">Dahle Valley™ is one of 70+ apps in the Dahle App Family™ — games, business tools, and everyday helpers, all from Dahle Mechanics™ in Houston.</p>
+    <a class="famHub" href="../index.html">🌐 Browse the whole family — Dahle Promo Hub</a>
+    <p class="small" style="margin-top:10px">Stocking up the real workbench? <a href="https://www.amazon.com/?tag=dahlemechanic-20" target="_blank" rel="noopener sponsored" style="color:var(--accent);font-weight:800">Shop tools &amp; shop supplies on Amazon</a>.</p>
+    <p class="small">As an Amazon Associate, Dahle Mechanics™ earns a commission from qualifying purchases made through that Amazon link — at no extra cost to you.</p>
+  </section>
+
+  <div class="hub" id="arcade">
+    <div style="font-size:12px;font-weight:900;letter-spacing:.14em;color:#9fe870">THE FULL SET — ALL 5 GAMES</div>
+    <h2>🎮 Dahle Arcade</h2>
+    <p style="margin:6px 0 0;font-size:14px;line-height:1.55;color:#cfe3c2">Dahle Valley™ is game #5 up top. The other four tool-edition remakes live right here on this page — tap one to jump down and play it.</p>
+    <nav class="hubNav">
+      <a href="#game-gta">🚐 #1 Grand Tool Auto</a>
+      <a href="#game-zelda">🗡️ #2 Master Wrench</a>
+      <a href="#game-fnaf">👁️ #3 Five Nights at the Shop</a>
+      <a href="#game-tetris">🧩 #4 Tooltris</a>
+      <a href="#top-valley">🌻 #5 Dahle Valley™ ↑</a>
+    </nav>
+  </div>
+
+  <!-- ============ GAME 1: GRAND TOOL AUTO ============ -->
+  <section class="card gameSec" id="game-gta">
+    <div style="font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--accent3)">GAME #1 · OPEN-WORLD DRIVING</div>
+    <h2>🚐 Grand Tool Auto: Houston</h2>
+    <p class="small">Cruise Houston in the Dahle Mechanics™ service truck. Drive to the glowing customer (📍), pick up the job, then deliver to the green drop-off. Each completed call pays cash. Clip traffic cones and your Wanted ⭐ rises — at 3 stars the run ends. You have 120 seconds per shift.</p>
+    <div class="statRow"><span class="pill">💰 Cash: <b id="gtaCash">$0</b></span><span class="pill">📋 Jobs done: <b id="gtaJobs">0</b></span><span class="pill">⭐ Wanted: <b id="gtaWanted">—</b></span><span class="pill">⏱️ <b id="gtaTime">120</b>s</span><span class="pill" id="gtaMsg">Press Start Shift</span></div>
+    <canvas class="gameCv" id="gtaCv" width="720" height="440"></canvas>
+    <div class="ctlRow">
+      <button data-gta="up">⬆️</button><button data-gta="left">⬅️</button><button data-gta="down">⬇️</button><button data-gta="right">➡️</button>
+      <button class="primary" id="gtaStart">▶️ Start Shift</button>
+    </div>
+    <p class="small">Keyboard: WASD or arrow keys drive while a shift is running.</p>
+  </section>
+
+  <!-- ============ GAME 2: LEGEND OF THE MASTER WRENCH ============ -->
+  <section class="card gameSec" id="game-zelda">
+    <div style="font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--accent)">GAME #2 · ACTION ADVENTURE</div>
+    <h2>🗡️ Legend of the Master Wrench</h2>
+    <p class="small">The Rust King scattered the 3 Golden Gears across the junkyard dungeon and rust-bots guard every corner. Explore, swing the Master Wrench (Space / SWING) to scrap bots, grab the gears, then claim the Master Wrench from the pedestal to win. You have 5 hearts — potions (🧪) heal 2.</p>
+    <div class="statRow"><span class="pill">❤️ <b id="zelHearts">♥♥♥♥♥</b></span><span class="pill">⚙️ Gears: <b id="zelGears">0/3</b></span><span class="pill">🤖 Bots scrapped: <b id="zelKills">0</b></span><span class="pill" id="zelMsg">Press Embark</span></div>
+    <canvas class="gameCv" id="zelCv" width="720" height="440"></canvas>
+    <div class="ctlRow">
+      <button data-zel="up">⬆️</button><button data-zel="left">⬅️</button><button data-zel="down">⬇️</button><button data-zel="right">➡️</button>
+      <button class="orange" data-zel="swing">🔧 SWING</button>
+      <button class="primary" id="zelStart">▶️ Embark</button>
+    </div>
+    <p class="small">Keyboard: WASD / arrows move, Space swings the wrench.</p>
+  </section>
+
+  <!-- ============ GAME 3: FIVE NIGHTS AT THE SHOP ============ -->
+  <section class="card gameSec" id="game-fnaf">
+    <div style="font-size:12px;font-weight:900;letter-spacing:.12em;color:#7a4fa3">GAME #3 · SURVIVAL HORROR</div>
+    <h2>👁️ Five Nights at the Shop</h2>
+    <p class="small">You're the night tech. The shop's equipment — Rusty the Compressor and Torque the Lift — wanders after midnight. Flip through cameras to track them. If one reaches your office door, slam it shut until it leaves. Doors and cameras drain power. Survive from 12 AM to 6 AM (90 real seconds). Run out of power and the doors fly open…</p>
+    <div class="statRow"><span class="pill">🕛 <b id="fnafClock">12 AM</b></span><span class="pill">🔋 Power: <b id="fnafPower">100%</b></span><span class="pill">🚪 Door: <b id="fnafDoor">OPEN</b></span><span class="pill" id="fnafMsg">Press Start Night</span></div>
+    <div id="fnafCam" style="background:#101418;color:#9fe870;border-radius:14px;padding:16px;font-family:ui-monospace,monospace;font-size:14px;line-height:1.7;min-height:150px;white-space:pre-wrap">📷 CAMERAS OFFLINE — start the night.</div>
+    <div class="ctlRow">
+      <button data-cam="0">📷 Bay 1</button><button data-cam="1">📷 Parts Room</button><button data-cam="2">📷 Hallway</button><button data-cam="3">📷 Your Door</button>
+    </div>
+    <div class="ctlRow">
+      <button class="orange" id="fnafDoorBtn">🚪 Toggle Door</button>
+      <button id="fnafLightBtn">🔦 Door Light</button>
+      <button class="primary" id="fnafStart">▶️ Start Night</button>
+    </div>
+  </section>
+
+  <!-- ============ GAME 4: TOOLTRIS ============ -->
+  <section class="card gameSec" id="game-tetris">
+    <div style="font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--accent2)">GAME #4 · PUZZLE</div>
+    <h2>🧩 Tooltris</h2>
+    <p class="small">Falling tool pieces — wrenches, hammers, and bolts in block form. Rotate and slot them into the toolbox. Complete a full row to clear it. Score 100 per line; the fall speeds up every 5 lines. Game over when the stack tops out.</p>
+    <div class="statRow"><span class="pill">🏆 Score: <b id="tetScore">0</b></span><span class="pill">📏 Lines: <b id="tetLines">0</b></span><span class="pill">⚡ Level: <b id="tetLevel">1</b></span><span class="pill" id="tetMsg">Press Start</span></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <canvas class="gameCv" id="tetCv" width="300" height="600" style="width:min(300px,80vw);flex:none"></canvas>
+      <div style="flex:1;min-width:200px">
+        <div class="ctlRow" style="flex-direction:column">
+          <button data-tet="left">⬅️ Move left</button>
+          <button data-tet="rot">🔄 Rotate</button>
+          <button data-tet="right">➡️ Move right</button>
+          <button data-tet="down">⬇️ Soft drop</button>
+          <button data-tet="drop">⏬ Hard drop</button>
+          <button class="primary" id="tetStart">▶️ Start / Restart</button>
+        </div>
+        <p class="small">Keyboard: ← → move, ↑ rotate, ↓ soft drop, Space hard drop.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>Dahle Valley™ — a cozy repair-shop life sim from Dahle Mechanics™. Fix things, know people, stay a while.<br>Progress saves automatically in this browser — close the tab and pick up right where you left off. Use <b>Start fresh</b> above to wipe your save and begin a new valley.<br><a href="#app-family">👨‍👩‍👧 Dahle App Family™ — every other Dahle app</a> · <a href="../index.html">🌐 Dahle App Family Hub</a> · <a href="privacy.html">Privacy</a> · <a href="tel:+13465465070">Call/text 346-546-5070</a> · <a href="https://tinyurl.com/dahle-mechanics">Dahle Mechanics™ website</a></footer>
+</div>
+
+<div class="modal" id="winModal" role="dialog" aria-modal="true">
+  <div class="modalBox">
+    <div style="font-size:52px">🏆🔧</div>
+    <h2>Valley Legend!</h2>
+    <p class="small" id="winText" style="font-size:15px"></p>
+    <button class="primary" id="keepPlaying" style="width:100%;margin-top:10px">Keep living in the valley →</button>
+  </div>
+</div>
+
+
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+<script>
+"use strict";
+/* ============ AUDIO ============ */
+var AC=null, soundOn=true;
+function beep(f,d,type,v){ if(!soundOn) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); var o=AC.createOscillator(),g=AC.createGain(); o.type=type||"sine"; o.frequency.value=f; g.gain.value=v||.06; o.connect(g); g.connect(AC.destination); o.start(); g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.12)); o.stop(AC.currentTime+(d||.12)); }catch(e){} }
+function jingle(){ [523,659,784,1046].forEach(function(f,i){ setTimeout(function(){beep(f,.18,"triangle",.07)},i*110); }); }
+document.getElementById("soundBtn").addEventListener("click",function(){ soundOn=!soundOn; this.textContent=soundOn?"🔊 Sound on":"🔇 Sound off"; if(soundOn) beep(660,.1); try{ saveGame(); }catch(e){} });
+(function(){
+  var resetBtn=document.getElementById("resetBtn"); if(!resetBtn) return;
+  var armed=false, armTimer=null;
+  resetBtn.addEventListener("click",function(){
+    if(!armed){
+      armed=true; resetBtn.textContent="⚠️ Tap again to wipe save";
+      armTimer=setTimeout(function(){ armed=false; resetBtn.textContent="↺ Start fresh"; },4000);
+      try{ say("↺ <b>Start fresh?</b> Tap <b>Start fresh</b> again within 4 seconds to wipe your saved valley and begin again. This cannot be undone."); }catch(e){}
+      return;
+    }
+    clearTimeout(armTimer);
+    try{ localStorage.removeItem("dahle-valley-save-v1"); }catch(e){}
+    location.reload();
+  });
+})();
+document.getElementById("postcardBtn").addEventListener("click",function(){
+  var hearts=NPCS.reduce(function(a,n){return a+n.hearts;},0);
+  var txt="🌻 My Dahle Valley™ postcard — Day "+S.day+" of Year "+S.year+" ("+season().name+"). I'm a "+repTitle()+" with "+S.rep+" reputation: "+S.jobsDone+" repairs done, $"+(S.totalEarned+S.totalShipped)+" earned, "+S.harvested+" crops harvested, "+S.fishCaught+" fish caught, "+hearts+" friendship hearts, and a "+S.crateStreak+"-day crate streak. Grandpa's shop is in good hands. 🔧 — Dahle Valley™ by Dahle Mechanics™"+" 📊 Share my farm stats: 🌱 "+((S.plantedTotal||0)/24).toFixed(1)+" acres planted all-time · 🏆 best harvest $"+(S.bestShip||0)+" in one shipping run · 🔥 "+S.crateStreak+"-day streak · 📜 "+(S.contractsDone||0)+" season contracts delivered.";
+  function done(ok){ say((ok?"📣 <b>Postcard copied!</b> Paste it anywhere to show off your valley:":"📣 <b>Your valley postcard:</b>")+"<br><span class=\"small\">"+txt+"</span>"); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){done(true);},function(){done(false);}); }
+  else{ var ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); var ok=false; try{ ok=document.execCommand("copy"); }catch(e){} document.body.removeChild(ta); done(ok); }
+  beep(784,.1,"triangle",.05);
+});
+
+/* ============ DATA ============ */
+var SEASONS=[
+ {name:"Spring",icon:"🌸",sky:["#aee1f5","#dff3e0"],hill:"#8fce7e",tree:"#5da85c",jobs:["Lawn Mower","Garden Tiller","Bicycle","Sprinkler Pump","Fence Gate Hinge","Greenhouse Heater","Seed Drill","Beehive Smoker"]},
+ {name:"Summer",icon:"☀️",sky:["#8fd4f7","#eaf7d8"],hill:"#7cc46e",tree:"#3f9e4d",jobs:["Ice Cream Freezer","Ceiling Fan","Boat Motor","Pool Pump","AC Window Unit","Irrigation Timer","Jet Ski","Lawn Sprinkler Rig"]},
+ {name:"Fall",icon:"🍂",sky:["#f2c48d","#f7e3c2"],hill:"#c99a5b",tree:"#d9822b",jobs:["Leaf Blower","Harvest Tractor","Wood Stove","Hay Baler","Pickup Truck","Cider Press","Grain Auger","Hunting Cabin Heater"]},
+ {name:"Winter",icon:"❄️",sky:["#c3d9ec","#eef4f8"],hill:"#e8eef2",tree:"#7a9a8a",jobs:["Snow Blower","Furnace","Space Heater","Chainsaw","Generator","Ice Auger","Plow Truck","Greenhouse Heater"]}
+];
+var PARTS=["Bolt","Gear","Belt","Wire","Spring"];
+var PART_ICON={Bolt:"🔩",Gear:"⚙️",Belt:"⭕",Wire:"🧵",Spring:"🌀"};
+var FIRST=["Hank","Maya","Rosa","Tom","Ivy","Sam","June","Eli","Pearl","Otis","Nora","Gus"];
+var ITEMS_EXTRA=["Toaster","Sewing Machine","Radio","Washing Machine","Coffee Grinder","Wheelbarrow","Lawn Chair","Desk Lamp","Record Player","Water Heater"];
+var NPCS=[
+ {name:"Maya Chen",role:"Bakery owner",emoji:"👩‍🍳",color:"#f6c177",like:"Spring",bday:{season:"Spring",day:7},bio:"Runs the Crumb & Craft bakery. Her oven is older than the town hall.",lines:["Fresh sourdough at dawn — that's the valley alarm clock.","If you fix my mixer again, there will be cinnamon rolls. Forever.","Grandpa Dahle fixed my first oven for a loaf and a smile."]},
+ {name:"Hank Miller",role:"Farmer",emoji:"👨‍🌾",color:"#a8d08d",like:"Gear",bday:{season:"Summer",day:14},bio:"Third-generation farmer. Trusts a wrench more than the weather forecast.",lines:["Tractor's older than me and twice as stubborn.","Rain's coming Thursday. Knees said so.","You Dahles have kept this farm running for forty years."]},
+ {name:"Rosa Alvarez",role:"Schoolteacher",emoji:"👩‍🏫",color:"#f2a7bb",like:"Wire",bday:{season:"Fall",day:9},bio:"Teaches every kid in the valley — and half the adults, unofficially.",lines:["The school projector died mid-movie again. The kids staged a protest.","Knowledge is just repairs for the mind, no?","Your grandpa taught me to solder. Patient man."]},
+ {name:"Tom Becker",role:"Fisherman",emoji:"🎣",color:"#8fc1e9",like:"Belt",bday:{season:"Winter",day:18},bio:"Knows every bend of the river and every fish by first name.",lines:["River gave me a tackle box from 1974 today. Still good.","Big ones bite at dusk. Repairs bite at dawn.","Motor coughed at the far bend. Long paddle home."]},
+ {name:"Ivy Park",role:"Artist",emoji:"👩‍🎨",color:"#c4a7e7",like:"Bolt",bday:{season:"Spring",day:21},bio:"Paints the valley in every season. Sells canvases at the Saturday market.",lines:["I'm painting your shop next. The light at 4 PM is perfect.","Every rusted bolt out here has a composition in it.","Creativity is just fixing a blank canvas."]},
+ {name:"Sam Okafor",role:"Mail carrier",emoji:"📬",color:"#f4d35e",like:"Spring",bday:{season:"Summer",day:3},bio:"Delivers mail, news, and unsolicited life advice to every porch.",lines:["Your parts order came in. Also, June's cat had kittens. Six!","I walk twelve miles a day. These boots are a repair job waiting.","Nothing moves in this valley without somebody fixing it first."]},
+ {name:"Clara Jensen",role:"Carpenter",emoji:"👷‍♀️",color:"#e8b06a",like:"Gear",bday:{season:"Fall",day:22},bio:"Built half the porches in town, including yours. Restoring the Community Center is her dream.",lines:["That Community Center could shine again — with the right bundles of goods.","Measure twice, cut once, apologize never.","Your grandpa and I framed the shop's roof in one weekend. One."]},
+ {name:"Dr. Ellis Ward",role:"Clinic doctor",emoji:"🧑‍⚕️",color:"#bfe3d8",like:"Wire",bday:{season:"Winter",day:12},bio:"Runs the valley clinic. Prescribes rest, soup, and occasionally a tightened bolt.",lines:["The clinic's autoclave rattles again. Medicine meets mechanics.","Take two naps and call me in the morning. Doctor's orders.","A healthy town is just a well-maintained one."]},
+ {name:"Pete Navarro",role:"General store owner",emoji:"🧑‍💼",color:"#ffd9a0",like:"Bolt",bday:{season:"Summer",day:20},bio:"Stocks Pete's General Store — seeds in spring, snow shovels in winter, gossip year-round.",lines:["New seed shipment's in. Planting season waits for no one.","I extend credit to exactly one family in this valley. Yours.","If I don't stock it, the valley doesn't need it. Probably."]},
+ {name:"Gus Hartley",role:"Retired miner",emoji:"👴",color:"#cfd4d8",like:"Spring",bday:{season:"Winter",day:5},bio:"Worked the old mine for 40 years. Still pans the river on Sundays.",lines:["There's gold in that mine yet, if your back can take it.","The mountain provides. The mountain also collapses. Careful.","Your grandpa owed me a chess game. You're his substitute now."]},
+ {name:"Lila Brooks",role:"Florist",emoji:"👩‍🦰",color:"#f7c6d9",like:"Belt",bday:{season:"Spring",day:16},bio:"Grows the flowers for every wedding, festival, and apology in the valley.",lines:["The Flower Dance needs fresh blooms — and a brave dance partner.","Every crop you grow tells me what the soil is feeling.","Bees are just tiny farmers with better PR."]},
+ {name:"Devon Cole",role:"Blacksmith",emoji:"👨‍🏭",color:"#d9a05b",like:"Gear",bday:{season:"Fall",day:4},bio:"Forges tools the old way at the valley smithy. Respects anyone who maintains their gear.",lines:["A dull blade is a choice. So is a sharp one.","Bring me ore from the mine and I'll tell you its story.","Grandpa Dahle's anvil work? Still the best I've seen."]},
+];
+var UPGRADES=[
+ {id:"bench",name:"Sturdy Workbench",cost:300,icon:"🪵",desc:"+25% pay on every job.",owned:false},
+ {id:"power",name:"Power Tool Set",cost:600,icon:"🔌",desc:"Jobs cost 3 less energy.",owned:false},
+ {id:"sign",name:"Painted Shop Sign",cost:400,icon:"🪧",desc:"+1 extra job on the board each day.",owned:false},
+ {id:"coffee",name:"Coffee Station",cost:250,icon:"☕",desc:"+25 max energy every day.",owned:false},
+ {id:"helper",name:"Hire a Helper Tech",cost:800,icon:"🧑‍🔧",desc:"Your helper auto-finishes the smallest job each morning.",owned:false},
+ {id:"sprinkler",name:"Sprinkler System",cost:700,icon:"💧",desc:"Every farm plot is watered automatically, every morning.",owned:false},
+ {id:"coop",name:"Chicken Coop",cost:600,icon:"🐔",desc:"Unlocks chickens. Each lays an egg every morning ($25 shipped).",owned:false},
+ {id:"barn",name:"Dairy Barn",cost:1200,icon:"🐄",desc:"Unlocks cows. Each gives milk every morning ($60 shipped).",owned:false},
+ {id:"greenhouse",name:"Greenhouse",cost:2000,icon:"🌿",desc:"Plant ANY crop in ANY season — Winter farming unlocked.",owned:false},
+ {id:"expand",name:"Shop Expansion",cost:1500,icon:"🏠",desc:"Reputation gains doubled. The valley notices.",owned:false}
+];
+var EVENTS=[
+ {t:"🌧️ Overnight rain washed fresh scrap down to the salvage yard — scavenging is extra good today.",fn:function(){S.rainBonus=true;}},
+ {t:"🎪 Saturday Market! Shoppers are in a spending mood — job pay is up 20% today.",fn:function(){S.marketDay=true;}},
+ {t:"🐈 A shop cat moved into the workbench drawer. Morale: excellent. She supervises.",fn:function(){S.cat=true;}},
+ {t:"📻 The valley radio gave your shop a shout-out. Reputation +5.",fn:function(){addRep(5);}},
+ {t:"🌻 A neighbor left tomatoes on your porch. Energy snack! +15 energy today.",fn:function(){S.energy=Math.min(maxEnergy(),S.energy+15);}},
+ {t:"🔧 Quiet day in the valley. Good day to catch up with people.",fn:function(){}}
+];
+
+/* ============ STATE ============ */
+var S={ day:1, seasonIdx:0, hour:6, money:120, energy:100, rep:0, totalEarned:0, jobsDone:0, year:1,
+  inv:{Bolt:3,Gear:2,Belt:2,Wire:3,Spring:2}, jobs:[], talked:{}, gifted:{},
+  weather:"☀️ Sunny", rainBonus:false, marketDay:false, cat:false, won:false, log:[],
+  plots:[], seedInv:{}, cropInv:{}, fishInv:{}, oreInv:{Copper:0,Iron:0,Gold:0}, goods:{Egg:0,Milk:0},
+  xp:{Farming:0,Repair:0,Fishing:0,Foraging:0,Social:0}, chickens:0, cows:0, bundles:{}, festDone:{},
+  selSeed:null, totalShipped:0, fishCaught:0, harvested:0, crateDay:0, lastCrateDay:0, crateStreak:0,
+  contracts:[], contractSeq:0, contractsDone:0, contractEarned:0, bestShip:0, plantedTotal:0 };
+for(var _pi=0;_pi<24;_pi++) S.plots.push({crop:null,age:0,watered:false});
+NPCS.forEach(function(n){ n.hearts=0; n.lineIdx=0; });
+
+/* ============ PERSISTENCE (localStorage) ============ */
+var SAVE_KEY="dahle-valley-save-v1";
+function saveGame(){
+  try{
+    var data={v:1,savedAt:Date.now(),S:S,
+      npcHearts:NPCS.map(function(n){return n.hearts;}),
+      npcLineIdx:NPCS.map(function(n){return n.lineIdx||0;}),
+      upgrades:UPGRADES.map(function(u){return !!u.owned;}),
+      jobSeq:(typeof jobSeq==="number"?jobSeq:0),
+      soundOn:soundOn};
+    localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+  }catch(e){}
+}
+function loadGame(){
+  try{
+    var raw=localStorage.getItem(SAVE_KEY);
+    if(!raw) return false;
+    var data=JSON.parse(raw);
+    if(!data||!data.S||typeof data.S!=="object") return false;
+    for(var k in data.S){ if(Object.prototype.hasOwnProperty.call(data.S,k)) S[k]=data.S[k]; }
+    if(!Array.isArray(S.plots)||S.plots.length!==24){
+      var oldPlots=Array.isArray(S.plots)?S.plots:[];
+      S.plots=[]; for(var pi=0;pi<24;pi++) S.plots.push(oldPlots[pi]||{crop:null,age:0,watered:false});
+    }
+    if(!S.inv||typeof S.inv!=="object") S.inv={Bolt:3,Gear:2,Belt:2,Wire:3,Spring:2};
+    if(!S.log||!Array.isArray(S.log)) S.log=[];
+    if(!S.jobs||!Array.isArray(S.jobs)) S.jobs=[];
+    if(Array.isArray(data.npcHearts)) data.npcHearts.forEach(function(h,i){ if(NPCS[i]) NPCS[i].hearts=Math.max(0,Math.min(10,+h||0)); });
+    if(Array.isArray(data.npcLineIdx)) data.npcLineIdx.forEach(function(v,i){ if(NPCS[i]) NPCS[i].lineIdx=+v||0; });
+    if(Array.isArray(data.upgrades)) data.upgrades.forEach(function(o,i){ if(UPGRADES[i]) UPGRADES[i].owned=!!o; });
+    if(typeof data.jobSeq==="number"&&isFinite(data.jobSeq)) jobSeq=data.jobSeq;
+    if(typeof data.soundOn==="boolean"){ soundOn=data.soundOn; var sb=document.getElementById("soundBtn"); if(sb) sb.textContent=soundOn?"🔊 Sound on":"🔇 Sound off"; }
+    return true;
+  }catch(e){ try{ localStorage.removeItem(SAVE_KEY); }catch(_){} return false; }
+}
+function season(){ return SEASONS[S.seasonIdx]; }
+function maxEnergy(){ return 100 + (upgrade("coffee")?25:0); }
+function upgrade(id){ for(var i=0;i<UPGRADES.length;i++) if(UPGRADES[i].id===id) return UPGRADES[i].owned; return false; }
+function repTitle(){ return S.rep>=120?"Valley Legend":S.rep>=60?"Beloved Shop":S.rep>=25?"Trusted Hands":"New Shop"; }
+function fmtHour(h){ var hh=((h+11)%12)+1, ap=h>=12&&h<24?"PM":"AM"; return hh+":00 "+ap; }
+function say(html){ document.getElementById("dialogue").innerHTML=html; }
+function log(msg){ S.log.unshift("Day "+S.day+" · "+msg); if(S.log.length>40)S.log.pop(); document.getElementById("log").textContent=S.log.join("\n"); }
+function addRep(n){ S.rep+= n*(upgrade("expand")?2:1); }
+
+/* ============ JOBS ============ */
+var jobSeq=0;
+function makeJob(){
+  var pool=season().jobs.concat(ITEMS_EXTRA), item=pool[Math.floor(Math.random()*pool.length)];
+  var cust=FIRST[Math.floor(Math.random()*FIRST.length)];
+  var diff=1+Math.floor(Math.random()*3); if(S.rep>=60&&Math.random()<.4)diff=3;
+  var need1=PARTS[Math.floor(Math.random()*PARTS.length)], need2=PARTS[Math.floor(Math.random()*PARTS.length)];
+  var needs={}; needs[need1]=1; if(diff>=2){ needs[need2]=(needs[need2]||0)+1; }
+  if(diff===3){ var n3=PARTS[Math.floor(Math.random()*PARTS.length)]; needs[n3]=(needs[n3]||0)+1; }
+  var pay=Math.round((22+diff*18+Math.random()*20)*(upgrade("bench")?1.25:1)*(S.marketDay?1.2:1));
+  return {id:++jobSeq,item:item,cust:cust,diff:diff,needs:needs,pay:pay,hours:diff,energy:8+diff*4-(upgrade("power")?3:0),done:false};
+}
+function genJobs(){
+  S.jobs=[]; var n=3+(upgrade("sign")?1:0)+(Math.random()<.5?1:0);
+  for(var i=0;i<n;i++) S.jobs.push(makeJob());
+  // a friend with 5+ hearts sends a bonus job
+  var friend=NPCS.filter(function(x){return x.hearts>=5;})[0];
+  if(friend){ var j=makeJob(); j.cust=friend.name.split(" ")[0]; j.pay=Math.round(j.pay*1.3); j.bonus=true; S.jobs.push(j); }
+}
+function needsText(j){ return Object.keys(j.needs).map(function(p){return PART_ICON[p]+" "+p+" ×"+j.needs[p];}).join(" · "); }
+function canDo(j){
+  if(S.energy<j.energy) return "Need "+j.energy+"⚡";
+  for(var p in j.needs) if((S.inv[p]||0)<j.needs[p]) return "Missing "+p;
+  if(S.hour+j.hours>22) return "Too late today";
+  return null;
+}
+function doJob(id){
+  var j=null; S.jobs.forEach(function(x){if(x.id===id)j=x;}); if(!j||j.done)return;
+  var why=canDo(j); if(why){ say("⚠️ <b>Can't start:</b> "+why+". Scavenge or buy parts, or rest up."); beep(160,.15,"square",.05); return; }
+  for(var p in j.needs) S.inv[p]-=j.needs[p];
+  S.energy-=j.energy; S.hour+=j.hours; S.money+=j.pay; S.totalEarned+=j.pay; S.jobsDone++; j.done=true;
+  var repGain=j.diff+(j.bonus?2:0); addRep(repGain); addXP("Repair",8+j.diff*4);
+  beep(740,.1,"triangle",.06); setTimeout(function(){beep(990,.14,"triangle",.06);},90);
+  say("🔧 <b>Fixed!</b> "+j.cust+"'s "+j.item+" hums like new. <b>+$"+j.pay+"</b>, +"+repGain+" reputation. "+(j.diff===3?"That was a master-level repair — the whole lane will hear about it.":""));
+  log("Fixed "+j.cust+"'s "+j.item+" (+$"+j.pay+").");
+  render();
+}
+
+/* ============ TOWN ============ */
+function talk(i){
+  var n=NPCS[i];
+  if(S.talked[n.name]){ say("💬 <b>"+n.name+":</b> “Good seeing you twice in one day. Valley's small, news travels.”"); return; }
+  if(S.hour+1>22){ say("🌙 It's late — "+n.name.split(" ")[0]+" is heading home. Talk tomorrow."); return; }
+  S.talked[n.name]=true; S.hour+=1; n.hearts=Math.min(10,n.hearts+1); addXP("Social",5);
+  var line=n.lines[n.lineIdx%n.lines.length]; n.lineIdx++;
+  beep(560,.1,"sine",.05);
+  say("💬 <b>"+n.name+"</b> ("+n.role+"): “"+line+"” <b>+1 ❤️</b>");
+  log("Chatted with "+n.name+" (+1 heart)."); render();
+}
+function gift(i){
+  var n=NPCS[i];
+  if(S.gifted[n.name]){ say("🎁 You already gifted "+n.name.split(" ")[0]+" today."); return; }
+  if((S.inv[n.like]||0)<1){ say("🎁 <b>"+n.name+"</b> loves a <b>"+PART_ICON[n.like]+" "+n.like+"</b> — you're out. Scavenge or buy a bundle."); return; }
+  S.inv[n.like]--; S.gifted[n.name]=true; var gg=(n.bday&&n.bday.season===season().name&&n.bday.day===(((S.day-1)%28)+1))?5:2; n.hearts=Math.min(10,n.hearts+gg); addXP("Social",6);
+  beep(880,.12,"triangle",.06);
+  say("🎁 You hand "+n.name.split(" ")[0]+" a "+n.like.toLowerCase()+". Their face lights up: “You remembered!” <b>+"+gg+" ❤️</b>"+(gg===5?" 🎂 It's their birthday — best gift in the valley today!":"")+""+(n.hearts>=5?" From now on they'll send you bonus jobs.":""));
+  log("Gifted "+n.name+" a "+n.like+" (+"+gg+" hearts)."); render();
+}
+
+/* ============ ACTIONS ============ */
+function advanceCheck(){
+  var warn="";
+  if(S.hour>=22) warn="🌙 <b>It's 10 PM.</b> The valley is asleep — hit <b>Sleep</b> in the Salvage tab to start tomorrow fresh.";
+  else if(S.energy<=0) warn="🥱 <b>You're running on fumes.</b> Nap or sleep before you drop a wrench on your foot.";
+  if(warn){ var d=document.getElementById("dialogue"); d.innerHTML=d.innerHTML+"<br>"+warn; }
+}
+document.getElementById("salvageBtn").addEventListener("click",function(){
+  if(S.energy<10){ say("🥱 Too tired to scavenge. Nap first."); return; }
+  if(S.hour+1>22){ say("🌙 Too late to pick the yard. Sleep and try at dawn."); return; }
+  S.energy-=10; S.hour+=1;
+  var finds=[], count=2+Math.floor(Math.random()*2)+(S.rainBonus?1:0);
+  for(var i=0;i<count;i++){ var p=PARTS[Math.floor(Math.random()*PARTS.length)]; S.inv[p]++; finds.push(PART_ICON[p]+" "+p); }
+  beep(440,.1,"triangle",.05); addXP("Foraging",8);
+  say("♻️ <b>Salvage haul:</b> "+finds.join(", ")+". One person's junk is a repair shop's gold.");
+  log("Scavenged: "+finds.join(", ")+"."); render();
+});
+document.getElementById("buyPartsBtn").addEventListener("click",function(){
+  if(S.money<25){ say("💸 Need $25 for a parts bundle — finish a job first."); return; }
+  S.money-=25; PARTS.forEach(function(p){S.inv[p]++;});
+  beep(660,.1);
+  say("🛒 <b>Parts bundle delivered</b> by Sam: +1 of every part. The bin is stocked.");
+  log("Bought a parts bundle (−$25)."); render();
+});
+document.getElementById("napBtn").addEventListener("click",function(){
+  if(S.hour+2>22){ say("🌙 Too late for a nap — just sleep for the night."); return; }
+  S.hour+=2; S.energy=Math.min(maxEnergy(),S.energy+25);
+  beep(392,.2,"sine",.04);
+  say("😴 A hammock nap between the apple trees. <b>+25⚡</b>. The valley smells like cut grass.");
+  log("Napped (+25 energy)."); render();
+});
+document.getElementById("sleepBtn").addEventListener("click",sleep);
+function sleep(){
+  S.day++; S.hour=6; S.energy=maxEnergy(); S.talked={}; S.gifted={}; S.rainBonus=false; S.marketDay=false;
+  var dayInSeason=((S.day-1)%28)+1;
+  if(dayInSeason===1&&S.day>1){ S.seasonIdx=(S.seasonIdx+1)%4; if(S.seasonIdx===0){S.year++; log("🎉 Year "+S.year+" begins in Dahle Valley!");} log(season().icon+" "+season().name+" arrives in the valley."); say(season().icon+" <b>"+season().name+" is here.</b> New season, new breakdowns. The job board has fresh work."); }
+  else say("🌅 <b>Day "+S.day+" — "+season().name+".</b> Coffee, overalls, and a fresh job board. Let's fix the valley.");
+  farmOvernight(); contractOvernight();
+  var fc=forecastFor(S.day); S.weather=fc.disp; if(fc.key==="rain")S.rainBonus=true;
+  genJobs();
+  log("🎁 Pete left a fresh Daily Crate at the shop (Valley Life tab).");
+  if(upgrade("helper")&&S.jobs.length){ var small=S.jobs.reduce(function(a,b){return a.pay<b.pay?a:b;}); small.done=true; S.money+=small.pay; S.totalEarned+=small.pay; S.jobsDone++; log("Your helper finished "+small.cust+"'s "+small.item+" (+$"+small.pay+")."); }
+  if(Math.random()<.45){ var ev=EVENTS[Math.floor(Math.random()*EVENTS.length)]; ev.fn(); log(ev.t); say("🌅 <b>Day "+S.day+".</b><br>"+ev.t); }
+  jingle(); render(); checkWin();
+}
+
+/* ============ SHOP ============ */
+function buyUpgrade(id){
+  var u=null; UPGRADES.forEach(function(x){if(x.id===id)u=x;}); if(!u||u.owned)return;
+  if(S.money<u.cost){ say("💸 The <b>"+u.name+"</b> costs $"+u.cost+" — you're short. More jobs!"); beep(160,.15,"square",.05); return; }
+  S.money-=u.cost; u.owned=true; if(u.id==="coffee")S.energy=maxEnergy();
+  jingle(); say("🏪 <b>"+u.name+" installed!</b> "+u.desc+" The shop feels more like yours every day.");
+  log("Bought upgrade: "+u.name+" (−$"+u.cost+")."); render();
+}
+
+/* ============ WIN ============ */
+function goals(){
+  return [
+   {t:"Earn $2,500 total (repairs + shipping)",done:(S.totalEarned+S.totalShipped)>=2500},
+   {t:"Complete 25 repair jobs",done:S.jobsDone>=25},
+   {t:"Harvest 30 crops from your farm",done:S.harvested>=30},
+   {t:"Catch 20 fish",done:S.fishCaught>=20},
+   {t:"Complete 2 Community Center bundles",done:Object.keys(S.bundles).length>=2},
+   {t:"Make a 5-heart friend",done:NPCS.some(function(n){return n.hearts>=5;})},
+   {t:"Own 4 shop & farm upgrades",done:UPGRADES.filter(function(u){return u.owned;}).length>=4},
+   {t:"Reach Valley Legend (120 reputation)",done:S.rep>=120}
+  ];
+}
+function checkWin(){
+  if(!S.won&&S.rep>=120&&S.jobsDone>=25){
+    S.won=true;
+    document.getElementById("winText").textContent="In "+S.day+" days you turned a dusty inherited shop into the beating heart of Dahle Valley — $"+S.totalEarned+" earned, "+S.jobsDone+" repairs done, and a whole town that knocks on your door first. Grandpa would be proud.";
+    document.getElementById("winModal").classList.add("open"); jingle();
+  }
+}
+document.getElementById("keepPlaying").addEventListener("click",function(){ document.getElementById("winModal").classList.remove("open"); });
+
+/* ============ TABS ============ */
+document.querySelectorAll(".tabs button").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll(".tabs button").forEach(function(x){x.classList.remove("on");}); b.classList.add("on");
+    ["jobs","farm","town","shop","valley","salvage"].forEach(function(t){ document.getElementById("tab-"+t).style.display=(t===b.dataset.tab)?"":"none"; });
+    beep(520,.06,"sine",.03);
+  });
+});
+
+/* ============ RENDER ============ */
+function render(){
+  var dayInSeason=((S.day-1)%28)+1;
+  document.getElementById("hudDate").textContent=season().icon+" "+season().name+" · Day "+dayInSeason+" (Day "+S.day+")";
+  document.getElementById("hudClock").textContent="🕕 "+fmtHour(S.hour);
+  document.getElementById("hudWeather").textContent=S.weather;
+  document.getElementById("hudMoney").textContent="$"+S.money;
+  document.getElementById("hudRep").textContent=repTitle();
+  document.getElementById("hudRepN").textContent=S.rep;
+  document.getElementById("hudEnergy").textContent=S.energy+"/"+maxEnergy();
+  document.getElementById("energyFill").style.width=Math.max(0,S.energy/maxEnergy()*100)+"%";
+  document.getElementById("hudFriends").textContent=NPCS.reduce(function(a,n){return a+n.hearts;},0);
+  document.getElementById("hudYear").textContent="📅 Year "+S.year;
+  document.getElementById("hudShip").textContent="📦 Shipped $"+S.totalShipped;
+  document.getElementById("hudSkills").textContent="⭐ Repair "+lvl("Repair")+" · Farm "+lvl("Farming")+" · Fish "+lvl("Fishing")+" · Forage "+lvl("Foraging")+" · Social "+lvl("Social");
+  var open=S.jobs.filter(function(j){return !j.done;}).length;
+  document.getElementById("jobCount").textContent=open?"("+open+")":"";
+
+  document.getElementById("jobList").innerHTML=S.jobs.map(function(j){
+    if(j.done) return '<div class="job" style="opacity:.55"><div class="jobTop"><b>✅ '+j.item+' — '+j.cust+'</b><span class="pay">+$'+j.pay+'</span></div><div class="small">Done. Another happy neighbor.</div></div>';
+    var why=canDo(j);
+    return '<div class="job"><div class="jobTop"><b>'+(j.bonus?"💌 ":"🔧 ")+j.item+' — '+j.cust+'</b><span class="pay">$'+j.pay+'</span></div>'+
+    '<div class="tags"><span class="tag">'+"★".repeat(j.diff)+(j.diff===1?" Easy":j.diff===2?" Standard":" Master job")+'</span><span class="tag">⏱ '+j.hours+' hr</span><span class="tag">⚡ '+j.energy+'</span><span class="tag">'+needsText(j)+'</span></div>'+
+    '<button class="primary" data-job="'+j.id+'" '+(why?"disabled":"")+'>Fix it'+(why?" — "+why:"")+'</button></div>';
+  }).join("")||'<p class="small">No jobs left today — sleep to refresh the board.</p>';
+  document.querySelectorAll("[data-job]").forEach(function(b){ b.addEventListener("click",function(){ doJob(+b.dataset.job); advanceCheck(); }); });
+
+  document.getElementById("npcList").innerHTML=NPCS.map(function(n,i){
+    var hearts="❤️".repeat(Math.min(10,n.hearts))+"🤍".repeat(Math.max(0,10-n.hearts));
+    return '<div class="npc"><div class="avatar" style="background:'+n.color+'33">'+n.emoji+'</div><div style="flex:1"><b>'+n.name+'</b> <span class="small">· '+n.role+'</span><div class="hearts">'+hearts+'</div><div class="small">'+n.bio+' <b>Loves:</b> '+PART_ICON[n.like]+' '+n.like+' · 🎂 '+n.bday.season+' '+n.bday.day+((n.bday.season===season().name&&n.bday.day===(((S.day-1)%28)+1))?' — <b>TODAY!</b>':'')+'</div>'+
+    '<div class="dualBtns"><button data-talk="'+i+'">💬 Talk (1 hr)</button><button data-gift="'+i+'">🎁 Gift '+n.like+'</button></div></div></div>';
+  }).join("");
+  document.querySelectorAll("[data-talk]").forEach(function(b){ b.addEventListener("click",function(){ talk(+b.dataset.talk); advanceCheck(); }); });
+  document.querySelectorAll("[data-gift]").forEach(function(b){ b.addEventListener("click",function(){ gift(+b.dataset.gift); }); });
+
+  document.getElementById("shopList").innerHTML=UPGRADES.map(function(u){
+    return '<div class="shopItem"><div><b>'+u.icon+' '+u.name+'</b><div class="small">'+u.desc+'</div></div>'+
+    (u.owned?'<span class="tag" style="font-size:13px">✅ Owned</span>':'<button class="orange" data-buy="'+u.id+'">$'+u.cost+'</button>')+'</div>';
+  }).join("");
+  document.querySelectorAll("[data-buy]").forEach(function(b){ b.addEventListener("click",function(){ buyUpgrade(b.dataset.buy); }); });
+
+  document.getElementById("invBox").innerHTML=PARTS.map(function(p){ return "<div><span>"+PART_ICON[p]+"</span>"+p+"<br>×"+S.inv[p]+"</div>"; }).join("");
+
+  var g=goals();
+  document.getElementById("goalList").innerHTML=g.map(function(x){ return '<li class="'+(x.done?"done":"")+'">'+(x.done?"✅ ":"⬜ ")+x.t+"</li>"; }).join("");
+  var doneCount=g.filter(function(x){return x.done;}).length;
+  document.getElementById("goalHint").textContent=doneCount===g.length?"Every goal complete — you're living the valley dream. Play on forever.":doneCount+"/"+g.length+" goals done. Valley Legend takes 120 reputation and 25 finished jobs.";
+
+  renderFarm(); renderValley(); renderCalendar(); renderWeather(); renderContracts(); drawScene(); checkWin();
+  saveGame();
+}
+
+/* ============ SCENE ============ */
+function drawScene(){
+  var c=document.getElementById("valley"),x=c.getContext("2d"),W=960,H=360,s=season();
+  var t=(S.hour-6)/16; // 0 dawn -> 1 dusk
+  var sky=x.createLinearGradient(0,0,0,H); sky.addColorStop(0,s.sky[0]); sky.addColorStop(1,s.sky[1]);
+  if(S.hour>=19){ sky=x.createLinearGradient(0,0,0,H); sky.addColorStop(0,"#2c3e5d"); sky.addColorStop(1,"#e8a06a"); }
+  x.fillStyle=sky; x.fillRect(0,0,W,H);
+  // sun / moon
+  var sx=80+t*800, sy=120-Math.sin(t*Math.PI)*80;
+  x.fillStyle=S.hour>=19?"#f4f1de":"#ffd93b"; x.beginPath(); x.arc(sx,Math.max(28,sy),26,0,7); x.fill();
+  x.fillStyle="rgba(255,255,255,.85)";
+  [[140,50],[300,34],[520,58],[760,40]].forEach(function(cl){ x.beginPath(); x.ellipse(cl[0],cl[1],34,12,0,0,7); x.ellipse(cl[0]+24,cl[1]+3,24,9,0,0,7); x.fill(); });
+  // hills
+  x.fillStyle=s.hill; x.beginPath(); x.moveTo(0,230); x.quadraticCurveTo(240,150,480,215); x.quadraticCurveTo(720,265,960,190); x.lineTo(960,360); x.lineTo(0,360); x.fill();
+  x.fillStyle="rgba(0,0,0,.06)"; x.fillRect(0,300,W,60);
+  // ground path
+  x.fillStyle="#c9a06a"; x.beginPath(); x.moveTo(0,360); x.quadraticCurveTo(480,300,960,345); x.lineTo(960,360); x.fill();
+  // trees
+  var treePos=[40,150,700,830,905];
+  treePos.forEach(function(tx,i){ x.fillStyle="#7a5230"; x.fillRect(tx,238,10,34); x.fillStyle=s.tree; x.beginPath(); x.arc(tx+5,222,30-(i%3)*4,0,7); x.arc(tx-16,238,20,0,7); x.arc(tx+26,238,20,0,7); x.fill(); });
+  // your shop (center)
+  x.fillStyle="#8a5a33"; x.fillRect(390,205,180,95);
+  x.fillStyle="#c94f3d"; x.beginPath(); x.moveTo(375,205); x.lineTo(480,158); x.lineTo(585,205); x.fill();
+  x.fillStyle="#fff7e6"; x.fillRect(415,222,130,26); x.fillStyle="#22331f"; x.font="bold 15px Nunito,sans-serif"; x.textAlign="center"; x.fillText("DAHLE REPAIR",480,240);
+  x.fillStyle="#5b3a1e"; x.fillRect(458,262,44,38);
+  x.fillStyle="#ffd93b"; x.fillRect(404,262,34,28); x.fillRect(522,262,34,28);
+  x.font="22px serif"; x.fillText("🔧",480,196);
+  if(S.cat){ x.font="18px serif"; x.fillText("🐈",545,300); }
+  // cottages
+  [[90,"#f2e3c6",210],[640,"#dcebf7",215],[760,"#f7dce2",205]].forEach(function(h){
+    x.fillStyle=h[1]; x.fillRect(h[0],h[2],110,72);
+    x.fillStyle="#7a4a2b"; x.beginPath(); x.moveTo(h[0]-8,h[2]); x.lineTo(h[0]+55,h[2]-34); x.lineTo(h[0]+118,h[2]); x.fill();
+    x.fillStyle="#5b3a1e"; x.fillRect(h[0]+42,h[2]+34,26,38);
+    x.fillStyle="#ffe9a8"; x.fillRect(h[0]+10,h[2]+14,22,18); x.fillRect(h[0]+78,h[2]+14,22,18);
+  });
+  // farm fields — live view of your 24 plots
+  x.fillStyle="#6d4c2f"; x.fillRect(14,296,316,50);
+  x.fillStyle="#7d5a38"; for(var fr=0;fr<4;fr++) x.fillRect(14,296+fr*12+5,316,3);
+  for(var fp=0;fp<24;fp++){ var pl=S.plots[fp], px=22+(fp%8)*38, py=300+Math.floor(fp/8)*15;
+    if(!pl.crop){ x.fillStyle="#5d4128"; x.fillRect(px,py,10,8); }
+    else { var cc=CROPBY[pl.crop], rr=pl.age/cc.days; x.fillStyle=pl.age>=cc.days?"#e9a817":(rr>.5?"#4da653":"#7bc96f"); x.beginPath(); x.arc(px+5,py+4,pl.age>=cc.days?6:4,0,7); x.fill(); } }
+  x.fillStyle="#fff"; x.font="bold 10px Nunito,sans-serif"; x.textAlign="left"; x.fillText("YOUR FARM",18,292);
+  // bigger town: general store, clinic, community center
+  x.fillStyle="#f7ead2"; x.fillRect(196,222,86,62); x.fillStyle="#2e7d46"; x.beginPath(); x.moveTo(190,222); x.lineTo(239,196); x.lineTo(288,222); x.fill();
+  x.fillStyle="#22331f"; x.font="bold 10px Nunito,sans-serif"; x.textAlign="center"; x.fillText("PETE'S STORE",239,246);
+  x.fillStyle="#eef7f2"; x.fillRect(600,150,92,58); x.fillStyle="#c94f3d"; x.beginPath(); x.moveTo(594,150); x.lineTo(646,126); x.lineTo(698,150); x.fill();
+  x.fillStyle="#c94f3d"; x.font="bold 16px Nunito,sans-serif"; x.fillText("+",646,178); x.fillStyle="#22331f"; x.font="bold 9px Nunito,sans-serif"; x.fillText("CLINIC",646,196);
+  x.fillStyle="#e6ddc8"; x.fillRect(706,286,120,52); x.fillStyle="#8a6d3b"; x.beginPath(); x.moveTo(700,286); x.lineTo(766,262); x.lineTo(832,286); x.fill();
+  x.fillStyle="#22331f"; x.font="bold 9px Nunito,sans-serif"; x.fillText("COMMUNITY CTR",766,312);
+  // townsfolk dots by hour
+  x.font="24px serif";
+  var folk=["👩‍🍳","👨‍🌾","👩‍🏫","🎣","👩‍🎨","📬","👷‍♀️","🧑‍⚕️","🧑‍💼","👴","👩‍🦰","👨‍🏭"];
+  folk.forEach(function(f,i){ var fx=120+((i*137+S.day*23)%700), fy=306+((i*29)%30); x.fillText(f,fx,fy); });
+  x.fillText("🧑‍🔧",470,332); // you, by the shop
+  // weather
+  if(S.weather.indexOf("rain")>-1||S.weather.indexOf("Rain")>-1){ x.strokeStyle="rgba(90,140,200,.6)"; for(var r=0;r<60;r++){ var rx=(r*53)%W, ry=(r*37)%H; x.beginPath(); x.moveTo(rx,ry); x.lineTo(rx-5,ry+12); x.stroke(); } }
+  if(S.weather.indexOf("Snow")>-1||S.weather.indexOf("Snowy")>-1){ x.fillStyle="rgba(255,255,255,.9)"; for(var sn=0;sn<70;sn++){ x.beginPath(); x.arc((sn*61)%W,(sn*43)%H,2.5,0,7); x.fill(); } x.fillStyle="rgba(255,255,255,.75)"; x.fillRect(0,296,W,10); }
+  var titles={6:"Dawn in the valley",9:"Morning in the valley",12:"Midday in the valley",15:"Afternoon in the valley",18:"Golden hour",20:"Evening in the valley"};
+  var tt="Morning in the valley"; for(var k in titles) if(S.hour>=+k) tt=titles[k];
+  document.getElementById("sceneTitle").textContent=tt+" — "+season().name+", Day "+(((S.day-1)%28)+1);
+  document.getElementById("sceneText").textContent=S.hour>=20?"Lamplight in the windows. Almost time to rest.":S.weather+" · "+openJobsText();
+  function openJobsText(){ var o=S.jobs.filter(function(j){return !j.done;}).length; return o?o+" job"+(o>1?"s":"")+" waiting at the shop.":"The job board is clear. Nice work."; }
+}
+
+
+/* ============ EXPANSION: FARM, FISH, MINE, FESTIVALS, BUNDLES ============ */
+var CROPS=[
+ {id:"parsnip",name:"Parsnip",icon:"🌱",season:"Spring",days:3,seed:20,sell:35,regrow:0},
+ {id:"potato",name:"Potato",icon:"🥔",season:"Spring",days:4,seed:30,sell:60,regrow:0},
+ {id:"kale",name:"Kale",icon:"🥬",season:"Spring",days:4,seed:40,sell:70,regrow:0},
+ {id:"cauliflower",name:"Cauliflower",icon:"🥦",season:"Spring",days:6,seed:60,sell:120,regrow:0},
+ {id:"strawberry",name:"Strawberry",icon:"🍓",season:"Spring",days:5,seed:80,sell:110,regrow:2},
+ {id:"melon",name:"Melon",icon:"🍈",season:"Summer",days:7,seed:80,sell:180,regrow:0},
+ {id:"tomato",name:"Tomato",icon:"🍅",season:"Summer",days:5,seed:40,sell:80,regrow:3},
+ {id:"blueberry",name:"Blueberry",icon:"🫐",season:"Summer",days:6,seed:60,sell:130,regrow:0},
+ {id:"pepper",name:"Hot Pepper",icon:"🌶️",season:"Summer",days:4,seed:35,sell:70,regrow:3},
+ {id:"corn",name:"Corn",icon:"🌽",season:"Summer/Fall",days:6,seed:50,sell:95,regrow:0},
+ {id:"pumpkin",name:"Pumpkin",icon:"🎃",season:"Fall",days:7,seed:90,sell:200,regrow:0},
+ {id:"cranberry",name:"Cranberry",icon:"🍒",season:"Fall",days:5,seed:70,sell:110,regrow:0},
+ {id:"grape",name:"Grape",icon:"🍇",season:"Fall",days:6,seed:55,sell:95,regrow:3},
+ {id:"wheat",name:"Wheat",icon:"🌾",season:"Fall",days:4,seed:20,sell:45,regrow:0},
+ {id:"snowpea",name:"Snow Pea",icon:"🫛",season:"Winter",days:5,seed:50,sell:95,regrow:0},
+ {id:"frostmelon",name:"Frost Melon",icon:"🍈",season:"Winter",days:8,seed:100,sell:220,regrow:0},
+ {id:"winterberry",name:"Winter Berry",icon:"🫐",season:"Winter",days:6,seed:60,sell:125,regrow:0},
+ {id:"snowyam",name:"Snow Yam",icon:"🍠",season:"Winter",days:5,seed:45,sell:85,regrow:0}
+];
+var CROPBY={}; CROPS.forEach(function(c){CROPBY[c.id]=c;});
+var FISHDB={
+ Spring:[{n:"Sunfish",i:"🐟",p:30},{n:"Sardine",i:"🐟",p:25},{n:"Catfish",i:"🐠",p:60},{n:"Largemouth Bass",i:"🐟",p:80}],
+ Summer:[{n:"Tilapia",i:"🐟",p:45},{n:"Tuna",i:"🐟",p:90},{n:"Pufferfish",i:"🐡",p:120},{n:"Rainbow Trout",i:"🐠",p:65}],
+ Fall:[{n:"Perch",i:"🐟",p:35},{n:"Salmon",i:"🐟",p:75},{n:"Eel",i:"🪱",p:100},{n:"Tiger Trout",i:"🐠",p:110}],
+ Winter:[{n:"Perch",i:"🐟",p:35},{n:"Squid",i:"🦑",p:80},{n:"Sturgeon",i:"🐟",p:150},{n:"Glacierfish",i:"🐠",p:200}]
+};
+var FISHPRICE={"Rusty Can":5}; Object.keys(FISHDB).forEach(function(k){FISHDB[k].forEach(function(f){FISHPRICE[f.n]=f.p;});});
+var FESTIVALS={
+ "Spring-13":{name:"Egg Festival",icon:"🥚",desc:"The valley's great egg hunt in the town square. Find the most eggs, win the prize pot, eat too much deviled everything."},
+ "Spring-24":{name:"Flower Dance",icon:"💐",desc:"Lila's flowers everywhere, the whole town in its best clothes, and dancing in the clearing. Ask someone — or be asked."},
+ "Summer-11":{name:"Luau & Potluck",icon:"🍲",desc:"One giant communal soup pot by the river. The Mayor judges every ingredient. The valley goes all in."},
+ "Summer-28":{name:"Dance of the Moonlight Jellies",icon:"🪼",desc:"At dusk the river glows with migrating moonlight jellies. Nobody works. Everybody watches. Pure valley magic."},
+ "Fall-16":{name:"Dahle Valley Fair",icon:"🎡",desc:"Grange displays, games, and the famous Star Token wheel. Show off your best produce and your best repairs."},
+ "Fall-27":{name:"Spirit's Eve",icon:"🎃",desc:"A haunted maze in the Community Center ruins, bobbing for apples, and Gus swears he saw the Rust Ghost again."},
+ "Winter-8":{name:"Festival of Ice",icon:"🎣",desc:"Ice fishing contest on the frozen river. Biggest catch takes the pot and a year of bragging rights."},
+ "Winter-25":{name:"Feast of the Winter Star",icon:"⭐",desc:"A secret gift exchange and a feast at the Community Center. Somebody's secret friend is always Grandpa's old cat."}
+};
+var BUNDLES=[
+ {id:"spring",name:"🌸 Spring Crops Bundle",needs:[{src:"crop",id:"parsnip",n:1,label:"🌱 Parsnip"},{src:"crop",id:"potato",n:1,label:"🥔 Potato"},{src:"crop",id:"cauliflower",n:1,label:"🥦 Cauliflower"}],reward:300,rep:5},
+ {id:"summer",name:"☀️ Summer Crops Bundle",needs:[{src:"crop",id:"melon",n:1,label:"🍈 Melon"},{src:"crop",id:"tomato",n:1,label:"🍅 Tomato"},{src:"crop",id:"blueberry",n:1,label:"🫐 Blueberry"}],reward:400,rep:5},
+ {id:"fall",name:"🍂 Fall Crops Bundle",needs:[{src:"crop",id:"pumpkin",n:1,label:"🎃 Pumpkin"},{src:"crop",id:"cranberry",n:1,label:"🍒 Cranberry"},{src:"crop",id:"grape",n:1,label:"🍇 Grape"}],reward:500,rep:8},
+ {id:"ranch",name:"🐔 Ranch & Shop Bundle",needs:[{src:"goods",id:"Egg",n:2,label:"🥚 Egg ×2"},{src:"goods",id:"Milk",n:1,label:"🥛 Milk"},{src:"part",id:"Gear",n:1,label:"⚙️ Gear"}],reward:350,rep:10}
+];
+function lvl(sk){ return Math.floor((S.xp[sk]||0)/100); }
+function addXP(sk,n){ var b=lvl(sk); S.xp[sk]=(S.xp[sk]||0)+n; if(lvl(sk)>b){ log("⭐ "+sk+" skill leveled up to "+lvl(sk)+"!"); say("⭐ <b>"+sk+" leveled up to "+lvl(sk)+"!</b> The valley can tell you're getting good at this."); } }
+function dayInSeasonNow(){ return ((S.day-1)%28)+1; }
+function festKey(){ return season().name+"-"+dayInSeasonNow(); }
+function festToday(){ return FESTIVALS[festKey()]||null; }
+function seasonCrops(){ var sn=season().name; return CROPS.filter(function(c){ return upgrade("greenhouse")||c.season===sn||c.season.indexOf(sn)>-1; }); }
+function buySeed(id){ var c=CROPBY[id]; if(!c)return; if(S.money<c.seed){ say("💸 A "+c.name+" seed costs $"+c.seed+" — plant what you have or finish a job first."); beep(160,.15,"square",.05); return; } S.money-=c.seed; S.seedInv[id]=(S.seedInv[id]||0)+1; S.selSeed=id; beep(660,.08,"triangle",.05); say("🌰 Bought a <b>"+c.name+"</b> seed ($"+c.seed+"). It's selected — tap an empty plot to plant it."); render(); }
+function plotClick(i){
+  var p=S.plots[i]; if(!p)return;
+  if(!p.crop){
+    if(!S.selSeed){ say("🌱 Pick a seed from the seed shop first, then tap a plot."); return; }
+    if((S.seedInv[S.selSeed]||0)<1){ say("🌰 You're out of "+CROPBY[S.selSeed].name+" seeds — tap its seed-shop button to buy more."); return; }
+    if(S.energy<2){ say("🥱 Planting costs 2⚡. Nap or sleep first."); return; }
+    S.seedInv[S.selSeed]--; p.crop=S.selSeed; p.age=0; p.watered=false; S.energy-=2; S.plantedTotal=(S.plantedTotal||0)+1;
+    say("🌱 Planted <b>"+CROPBY[p.crop].name+"</b>. Water it (tap it) so it grows tonight — ready in "+CROPBY[p.crop].days+" watered days."); beep(520,.08,"triangle",.05); render(); return;
+  }
+  var c=CROPBY[p.crop];
+  if(p.age>=c.days){
+    if(S.energy<1){ say("🥱 Harvesting costs 1⚡."); return; }
+    S.energy-=1; S.cropInv[p.crop]=(S.cropInv[p.crop]||0)+1; S.harvested++; addXP("Farming",8);
+    if(c.regrow){ p.age=c.days-c.regrow; p.watered=false; say("✂️ Harvested a <b>"+c.name+"</b>! The plant lives on — it will regrow in "+c.regrow+" watered days. Ship it from the crop bin below."); }
+    else { p.crop=null; p.age=0; p.watered=false; say("✂️ Harvested a <b>"+c.name+"</b>! Worth $"+c.sell+" in the shipping bin. Fresh Dahle Farm produce."); }
+    beep(880,.12,"triangle",.06); log("Harvested "+c.name+"."); render(); return;
+  }
+  if(p.watered){ say("💧 Already watered — it grows while you sleep. "+p.age+"/"+c.days+" days grown."); return; }
+  if(S.energy<1){ say("🥱 Watering costs 1⚡."); return; }
+  S.energy-=1; p.watered=true; beep(440,.08,"sine",.04); say("💧 Watered the <b>"+c.name+"</b> ("+p.age+"/"+c.days+" days). It'll grow tonight."); render();
+}
+function farmOvernight(){
+  var wt=(typeof weatherKeyNow==="function")?weatherKeyNow():"sunny";
+  S.plots.forEach(function(p){ if(!p.crop)return; if(upgrade("sprinkler"))p.watered=true; var grows=p.watered||wt==="rain"; if(grows&&p.age<CROPBY[p.crop].days){ p.age++; if(wt==="sunny"&&p.watered&&p.age<CROPBY[p.crop].days)p.age++; } p.watered=upgrade("sprinkler")?true:false; });
+  if(S.chickens>0){ S.goods.Egg+=S.chickens; log("🐔 Your chickens laid "+S.chickens+" egg(s)."); }
+  if(S.cows>0){ S.goods.Milk+=S.cows; log("🐄 Fresh milk collected: +"+S.cows+"."); }
+  var f=festToday(); if(f) log(f.icon+" TODAY is the "+f.name+"! Attend from the Valley Life tab.");
+}
+function goFish(){
+  if(S.energy<10){ say("🥱 Fishing costs 10⚡. Rest up."); return; }
+  if(S.hour+1>22){ say("🌙 Too late to fish — the river sleeps too."); return; }
+  S.energy-=10; S.hour+=1; addXP("Fishing",10);
+  var r=Math.random();
+  if(r<.12){ S.fishInv["Rusty Can"]=(S.fishInv["Rusty Can"]||0)+1; say("🎣 You reel in… a <b>🥫 Rusty Can</b>. The river thanks you for cleaning it. Ships for $5."); log("Fished up a Rusty Can."); render(); return; }
+  if(r<.19){ S.oreInv.Gold++; say("🎣 ✨ Something heavy and shiny — a <b>Gold nugget</b> snagged on your line! Ships for $200."); log("Fishing treasure: Gold nugget!"); render(); return; }
+  var pool=FISHDB[season().name], f=pool[Math.floor(Math.random()*pool.length)];
+  S.fishInv[f.n]=(S.fishInv[f.n]||0)+1; S.fishCaught++;
+  beep(700,.1,"triangle",.05);
+  say("🎣 Caught a <b>"+f.i+" "+f.n+"</b>! "+(season().name==="Winter"&&f.n==="Glacierfish"?"THE legendary Glacierfish — Tom is going to be speechless.":"Worth $"+f.p+" shipped.")+" ("+S.fishCaught+" fish caught, all time.)");
+  log("Caught "+f.n+"."); render();
+}
+function goMine(){
+  if(S.energy<15){ say("🥱 Mining costs 15⚡. It's hard rock down there."); return; }
+  if(S.hour+2>22){ say("🌙 Too late for the mine. Even Gus goes home at dark."); return; }
+  S.energy-=15; S.hour+=2; addXP("Foraging",10);
+  var r=Math.random(), got="";
+  if(r<.55){ S.oreInv.Copper++; got="🟠 Copper ore"; } else if(r<.85){ S.oreInv.Iron++; got="⚪ Iron ore"; } else { S.oreInv.Gold++; got="🟡 GOLD ore"; }
+  var p=PARTS[Math.floor(Math.random()*PARTS.length)]; S.inv[p]++;
+  beep(300,.12,"square",.04);
+  say("⛏️ Deep in the old mine you pry loose <b>"+got+"</b> — and spot a usable "+PART_ICON[p]+" "+p+" in the rubble. Gus nods approvingly from the entrance.");
+  log("Mined: "+got+" + "+p+"."); render();
+}
+function shipAll(){
+  var total=0, lines=[];
+  var bonus=1+0.05*lvl("Farming");
+  Object.keys(S.cropInv).forEach(function(id){ var n=S.cropInv[id]; if(n>0){ var v=Math.round(CROPBY[id].sell*bonus)*n; total+=v; lines.push(CROPBY[id].icon+" "+CROPBY[id].name+" ×"+n+" $"+v); S.cropInv[id]=0; } });
+  Object.keys(S.fishInv).forEach(function(nm){ var n=S.fishInv[nm]; if(n>0){ var v=(FISHPRICE[nm]||10)*n; total+=v; lines.push("🐟 "+nm+" ×"+n+" $"+v); S.fishInv[nm]=0; } });
+  if(S.goods.Egg>0){ total+=S.goods.Egg*25; lines.push("🥚 Eggs ×"+S.goods.Egg+" $"+(S.goods.Egg*25)); S.goods.Egg=0; }
+  if(S.goods.Milk>0){ total+=S.goods.Milk*60; lines.push("🥛 Milk ×"+S.goods.Milk+" $"+(S.goods.Milk*60)); S.goods.Milk=0; }
+  var oreP={Copper:40,Iron:80,Gold:200};
+  Object.keys(oreP).forEach(function(o){ if(S.oreInv[o]>0){ total+=S.oreInv[o]*oreP[o]; lines.push("⛏️ "+o+" ×"+S.oreInv[o]+" $"+(S.oreInv[o]*oreP[o])); S.oreInv[o]=0; } });
+  if(total<=0){ say("📦 Nothing to ship yet — harvest a crop, catch a fish, or collect eggs first."); return; }
+  S.money+=total; S.totalShipped+=total; if(total>(S.bestShip||0))S.bestShip=total; addXP("Farming",6); jingle();
+  say("📦 <b>Shipped!</b> "+lines.join(" · ")+". <b>+$"+total+"</b> — the valley's buyers pay at dawn, no questions asked.");
+  log("Shipped goods for $"+total+"."); render();
+}
+function bundleHave(it){ if(it.src==="crop")return S.cropInv[it.id]||0; if(it.src==="goods")return S.goods[it.id]||0; return S.inv[it.id]||0; }
+function donateBundle(bid){
+  var b=null; BUNDLES.forEach(function(x){if(x.id===bid)b=x;}); if(!b||S.bundles[bid])return;
+  for(var i=0;i<b.needs.length;i++){ if(bundleHave(b.needs[i])<b.needs[i].n){ say("🏛️ The <b>"+b.name+"</b> still needs "+b.needs[i].label+" — check your bins."); beep(160,.15,"square",.05); return; } }
+  b.needs.forEach(function(it){ if(it.src==="crop")S.cropInv[it.id]-=it.n; else if(it.src==="goods")S.goods[it.id]-=it.n; else S.inv[it.id]-=it.n; });
+  S.bundles[bid]=true; S.money+=b.reward; addRep(b.rep); jingle();
+  say("🏛️ <b>Bundle complete: "+b.name+"!</b> +$"+b.reward+", +"+b.rep+" reputation. Clara wipes a tear: the Community Center is coming back, one room at a time."+(Object.keys(S.bundles).length>=4?" <b>ALL BUNDLES DONE — the Community Center is fully restored!</b> The whole town throws you a party.":""));
+  log("Completed bundle: "+b.name+" (+$"+b.reward+")."); render();
+}
+function attendFestival(){
+  var f=festToday(); if(!f)return;
+  var key=S.year+"-"+festKey();
+  if(S.festDone[key]){ say(f.icon+" You've already celebrated the <b>"+f.name+"</b> this year. The memories (and leftovers) will last."); return; }
+  if(S.hour+2>22){ say("🌙 The festival is winding down — too late to join now."); return; }
+  S.hour+=2; S.festDone[key]=true; addXP("Social",10);
+  var k=festKey(), msg="";
+  if(k==="Spring-13"){ S.money+=150; NPCS.forEach(function(n){n.hearts=Math.min(10,n.hearts+1);}); msg="You found 14 eggs, beat Devon by one, and took the $150 prize pot. +1 ❤️ with everyone!"; }
+  else if(k==="Spring-24"){ var d=NPCS[Math.floor(Math.random()*NPCS.length)]; d.hearts=Math.min(10,d.hearts+3); msg="You danced the Flower Dance with "+d.name.split(" ")[0]+" — +3 ❤️. Lila's bouquet arch made the whole valley sigh."; addRep(5); }
+  else if(k==="Summer-11"){ S.money+=100; addRep(8); msg="Your ingredient made the communal soup legendary. The Mayor asked for the recipe twice. +$100, +8 reputation."; }
+  else if(k==="Summer-28"){ S.energy=maxEnergy(); addRep(5); msg="The jellies rose like lanterns under the water. You stood with the whole town in silence. Energy fully restored by pure wonder."; }
+  else if(k==="Fall-16"){ S.money+=180; addRep(6); msg="Your grange display and a hot streak at the Star Token wheel: +$180 and a blue ribbon for the fridge."; }
+  else if(k==="Fall-27"){ S.oreInv.Gold+=2; S.money+=75; msg="You cleared the haunted maze, won the costume contest as 'The Rust Ghost,' and found 2 Gold ore in the prize chest. +$75."; }
+  else if(k==="Winter-8"){ var wf=FISHDB.Winter[Math.floor(Math.random()*FISHDB.Winter.length)]; S.fishInv[wf.n]=(S.fishInv[wf.n]||0)+1; S.fishCaught++; S.money+=100; msg="Your "+wf.n+" took second place — and the $100 runner-up pot. Tom demands a rematch next year."; }
+  else if(k==="Winter-25"){ PARTS.forEach(function(p){S.inv[p]++;}); NPCS.forEach(function(n){n.hearts=Math.min(10,n.hearts+1);}); msg="Your secret friend was Maya — she left a parts bundle (+1 of every part) and a fruitcake of legend. +1 ❤️ with everyone."; }
+  jingle(); say(f.icon+" <b>"+f.name+":</b> "+msg); log("Attended the "+f.name+"."); render();
+}
+function renderFarm(){
+  var sc=document.getElementById("seedShop"); if(!sc)return;
+  document.getElementById("seedSeason").textContent=season().name+(upgrade("greenhouse")?" (Greenhouse: all seasons!)":" crops");
+  sc.innerHTML=seasonCrops().map(function(c){ return '<button class="seedBtn'+(S.selSeed===c.id?" on":"")+'" data-seed="'+c.id+'">'+c.icon+" "+c.name+" — $"+c.seed+" seed · sells $"+c.sell+" · "+c.days+"d"+(c.regrow?" · regrows":"")+" (own "+(S.seedInv[c.id]||0)+")</button>"; }).join("");
+  sc.querySelectorAll("[data-seed]").forEach(function(b){ b.addEventListener("click",function(){ buySeed(b.dataset.seed); }); });
+  document.getElementById("selSeedName").textContent=S.selSeed?CROPBY[S.selSeed].icon+" "+CROPBY[S.selSeed].name:"none — tap a seed above";
+  var pouch=Object.keys(S.seedInv).filter(function(id){return S.seedInv[id]>0;}).map(function(id){return CROPBY[id].icon+" "+CROPBY[id].name+" ×"+S.seedInv[id];});
+  document.getElementById("seedPouch").textContent=pouch.length?pouch.join(", "):"empty";
+  document.getElementById("farmGrid").innerHTML=S.plots.map(function(p,i){
+    if(!p.crop) return '<button class="plot" data-plot="'+i+'">🟫<small>plant</small></button>';
+    var c=CROPBY[p.crop], ready=p.age>=c.days;
+    var stage=ready?c.icon:(p.age===0?"🌱":(p.age/c.days>.5?"🌿":"🌱"));
+    return '<button class="plot'+(ready?" ready":"")+'" data-plot="'+i+'">'+stage+"<small>"+(ready?"HARVEST!":p.age+"/"+c.days+"d "+(p.watered?"💧":"dry"))+"</small></button>";
+  }).join("");
+  document.querySelectorAll("[data-plot]").forEach(function(b){ b.addEventListener("click",function(){ plotClick(+b.dataset.plot); advanceCheck(); }); });
+  var items=[];
+  Object.keys(S.cropInv).forEach(function(id){ if(S.cropInv[id]>0)items.push("<div><span>"+CROPBY[id].icon+"</span>"+CROPBY[id].name+"<br>×"+S.cropInv[id]+"</div>"); });
+  Object.keys(S.fishInv).forEach(function(nm){ if(S.fishInv[nm]>0)items.push("<div><span>🐟</span>"+nm+"<br>×"+S.fishInv[nm]+"</div>"); });
+  if(S.goods.Egg>0)items.push("<div><span>🥚</span>Egg<br>×"+S.goods.Egg+"</div>");
+  if(S.goods.Milk>0)items.push("<div><span>🥛</span>Milk<br>×"+S.goods.Milk+"</div>");
+  Object.keys(S.oreInv).forEach(function(o){ if(S.oreInv[o]>0)items.push("<div><span>⛏️</span>"+o+" ore<br>×"+S.oreInv[o]+"</div>"); });
+  document.getElementById("cropInvBox").innerHTML=items.length?items.join(""):'<div style="grid-column:1/-1" class="small">Empty — plant, fish, mine, and tend animals to fill it.</div>';
+}
+function nextFestText(){
+  var order=["Spring","Summer","Fall","Winter"], cur=order.indexOf(season().name), d=dayInSeasonNow(), best=null;
+  Object.keys(FESTIVALS).forEach(function(k){ var pr=k.split("-"), si=order.indexOf(pr[0]), dd=+pr[1]; var dist=(si-cur)*28+(dd-d); if(dist<0)dist+=112; if(!best||dist<best.dist)best={dist:dist,k:k,f:FESTIVALS[k]}; });
+  return best?("Next festival: "+best.f.icon+" <b>"+best.f.name+"</b> — "+best.k.replace("-",", Day ")+(best.dist===0?" — TODAY!":" in "+best.dist+" day"+(best.dist>1?"s":""))):"";
+}
+function openCrate(){
+  if(S.crateDay===S.day){ say("🎁 The crate's empty — Pete brings a fresh one tomorrow morning."); return; }
+  S.crateStreak=(S.lastCrateDay===S.day-1)?S.crateStreak+1:1; S.lastCrateDay=S.day; S.crateDay=S.day;
+  var cash=25+S.crateStreak*5, got=[];
+  for(var i=0;i<2;i++){ var p=PARTS[Math.floor(Math.random()*PARTS.length)]; S.inv[p]++; got.push(PART_ICON[p]+" "+p); }
+  S.money+=cash; jingle();
+  say("🎁 <b>Daily Crate opened!</b> +$"+cash+" and "+got.join(", ")+". Crate streak: <b>"+S.crateStreak+" day"+(S.crateStreak>1?"s":"")+"</b> — come back tomorrow to keep it alive.");
+  log("Opened Pete's Daily Crate (+$"+cash+", streak "+S.crateStreak+")."); render();
+}
+function renderValley(){
+  var fb=document.getElementById("festBox"); if(!fb)return;
+  var f=festToday(), key=S.year+"-"+festKey();
+  if(f){ fb.innerHTML='<div class="festCard"><b style="font-size:17px">'+f.icon+" TODAY: "+f.name+'</b><div style="font-size:14px;line-height:1.5;margin:6px 0">'+f.desc+'</div>'+(S.festDone[key]?'<span class="tag" style="font-size:13px">✅ Attended — see you next year!</span>':'<button class="orange" id="attendBtn">🎉 Attend the festival (2 hrs)</button>')+"</div>";
+    var ab=document.getElementById("attendBtn"); if(ab)ab.addEventListener("click",function(){ attendFestival(); advanceCheck(); });
+  } else fb.innerHTML='<div class="festCard" style="border-color:var(--line)">'+nextFestText()+'</div>';
+  var cb=document.getElementById("crateBox");
+  if(cb){ if(S.crateDay===S.day){ cb.innerHTML='<span class="tag" style="font-size:13px">✅ Opened today — streak: 🔥 '+S.crateStreak+' day'+(S.crateStreak===1?"":"s")+'. Next crate tomorrow morning.</span>'; }
+    else { cb.innerHTML='<button class="primary" id="crateBtn">🎁 Open today\'s crate — free</button>'+(S.crateStreak>0?' <span class="tag" style="font-size:13px">🔥 Streak: '+S.crateStreak+' day'+(S.crateStreak===1?"":"s")+'</span>':'');
+      var cbtn=document.getElementById("crateBtn"); if(cbtn)cbtn.addEventListener("click",openCrate); } }
+  document.getElementById("animalBox").innerHTML='<p class="small">🐔 Chickens: <b>'+S.chickens+"</b> "+(upgrade("coop")?"":"(needs the Chicken Coop upgrade)")+" · 🐄 Cows: <b>"+S.cows+"</b> "+(upgrade("barn")?"":"(needs the Dairy Barn upgrade)")+"<br>Pantry right now: 🥚 "+S.goods.Egg+" egg(s) · 🥛 "+S.goods.Milk+" milk — ship them from the Farm tab.</p>";
+  document.getElementById("bundleBox").innerHTML=BUNDLES.map(function(b){
+    if(S.bundles[b.id]) return '<div class="job" style="opacity:.6"><b>✅ '+b.name+'</b><div class="small">Complete — the valley thanks you. Reward claimed.</div></div>';
+    var needs=b.needs.map(function(it){ var have=bundleHave(it); return (have>=it.n?"✅ ":"⬜ ")+it.label+" ("+Math.min(have,it.n)+"/"+it.n+")"; }).join(" · ");
+    var ready=b.needs.every(function(it){return bundleHave(it)>=it.n;});
+    return '<div class="job"><b>'+b.name+'</b><div class="small">'+needs+'</div><div class="small">Reward: $'+b.reward+" + "+b.rep+' reputation</div><button class="primary" data-bundle="'+b.id+'" '+(ready?"":"disabled")+">"+(ready?"Donate & complete bundle":"Not ready yet")+"</button></div>";
+  }).join("");
+  document.querySelectorAll("[data-bundle]").forEach(function(b){ b.addEventListener("click",function(){ donateBundle(b.dataset.bundle); }); });
+}
+function renderCalendar(){
+  var el=document.getElementById("calList"); if(!el)return;
+  var sn=season().name, d=dayInSeasonNow(), evs=[];
+  Object.keys(FESTIVALS).forEach(function(k){ var pr=k.split("-"); if(pr[0]===sn)evs.push({day:+pr[1],txt:FESTIVALS[k].icon+" <b>"+FESTIVALS[k].name+"</b>"}); });
+  NPCS.forEach(function(n){ if(n.bday.season===sn)evs.push({day:n.bday.day,txt:"🎂 "+n.name.split(" ")[0]+"'s birthday (loves "+PART_ICON[n.like]+" "+n.like+")"}); });
+  evs.sort(function(a,b){return a.day-b.day;});
+  el.innerHTML=evs.map(function(e){ return '<div class="calItem">'+(e.day===d?"⭐ <b>TODAY</b> — ":e.day<d?"✓ Day "+e.day+" — ":"Day "+e.day+" — ")+e.txt+"</div>"; }).join("")||'<p class="small">Quiet season.</p>';
+}
+document.getElementById("shipBtn").addEventListener("click",shipAll);
+document.getElementById("fishBtn").addEventListener("click",function(){ goFish(); advanceCheck(); });
+document.getElementById("mineBtn").addEventListener("click",function(){ goMine(); advanceCheck(); });
+document.getElementById("buyChickenBtn").addEventListener("click",function(){
+  if(!upgrade("coop")){ say("🐔 Build the <b>Chicken Coop</b> upgrade first ($600, Upgrades tab) — the chickens need a home."); return; }
+  if(S.money<250){ say("💸 A chicken costs $250."); return; }
+  S.money-=250; S.chickens++; beep(700,.1,"triangle",.05); say("🐔 A hen joins the farm! She'll lay an egg every morning. Name pending — she looks like a Biscuit."); log("Bought a chicken."); render();
+});
+document.getElementById("buyCowBtn").addEventListener("click",function(){
+  if(!upgrade("barn")){ say("🐄 Build the <b>Dairy Barn</b> upgrade first ($1,200, Upgrades tab)."); return; }
+  if(S.money<800){ say("💸 A cow costs $800."); return; }
+  S.money-=800; S.cows++; beep(300,.15,"sine",.06); say("🐄 A gentle cow joins the farm — fresh milk every morning, $60 a jug shipped."); log("Bought a cow."); render();
+});
+
+/* ============ WEATHER (date-seeded forecast, real farm effects) ============ */
+var WEATHER_INFO={
+ sunny:{disp:"☀️ Sunny",icon:"☀️",effect:"Sunshine boost — every crop you watered grows an extra day of progress tonight."},
+ cloudy:{disp:"⛅ Partly cloudy",icon:"⛅",effect:"A steady growing day — watered crops grow tonight."},
+ breezy:{disp:"🌤️ Clear & breezy",icon:"🌤️",effect:"A steady growing day — watered crops grow tonight."},
+ rain:{disp:"🌦️ Light rain",icon:"🌦️",effect:"Rain waters every plot for free — ALL crops grow tonight, watered or not, and the rain washes extra scrap into the salvage yard."},
+ grey:{disp:"☁️ Grey",icon:"☁️",effect:"A steady growing day — watered crops grow tonight."},
+ crisp:{disp:"🌤️ Crisp & clear",icon:"🌤️",effect:"A steady growing day — watered crops grow tonight."},
+ snow:{disp:"❄️ Snowy",icon:"❄️",effect:"Snow slows the fields — only watered crops grow tonight."}
+};
+var WEATHER_POOLS={Spring:["sunny","cloudy","breezy","rain","sunny","rain"],Summer:["sunny","sunny","breezy","cloudy","rain"],Fall:["cloudy","breezy","rain","grey","sunny"],Winter:["snow","grey","snow","crisp"]};
+function seasonIdxForDay(d){ return Math.floor((d-1)/28)%4; }
+function dayHash(n){ var x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); }
+function forecastFor(d){ var si=seasonIdxForDay(d), pool=WEATHER_POOLS[SEASONS[si].name]; var key=pool[Math.floor(dayHash(d*7+si*13)*pool.length)]; var info=WEATHER_INFO[key]; return {key:key,disp:info.disp,icon:info.icon,effect:info.effect}; }
+function weatherKeyNow(){ var w=S.weather||""; if(/rain/i.test(w))return "rain"; if(/snow/i.test(w))return "snow"; if(/sunny/i.test(w))return "sunny"; if(/cloudy/i.test(w))return "cloudy"; if(/grey/i.test(w))return "grey"; if(/crisp/i.test(w))return "crisp"; if(/breezy/i.test(w))return "breezy"; return "sunny"; }
+function renderWeather(){
+  var el=document.getElementById("weatherBody"); if(!el)return;
+  var info=WEATHER_INFO[weatherKeyNow()], t=forecastFor(S.day+1);
+  el.innerHTML='<div style="display:flex;gap:14px;flex-wrap:wrap">'+
+   '<div style="flex:1;min-width:210px"><div style="font-size:34px;line-height:1">'+info.icon+'</div><b style="font-size:17px">Today: '+S.weather+'</b><div class="small">'+info.effect+'</div></div>'+
+   '<div style="flex:1;min-width:210px;border-left:1px dashed var(--line);padding-left:14px"><div style="font-size:24px;line-height:1.2">'+t.icon+'</div><b>Tomorrow: '+t.disp+'</b><div class="small">'+t.effect+'</div></div></div>';
+}
+
+/* ============ SEASON CONTRACTS ============ */
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function makeContract(slot){
+  var seed=(S.day*7919)+(slot*104729)+((S.contractSeq||0)*1299709)+17;
+  S.contractSeq=(S.contractSeq||0)+1;
+  var rnd=mulberry32(seed);
+  var who=NPCS[Math.floor(rnd()*NPCS.length)].name.split(" ")[0];
+  var kind=Math.floor(rnd()*3), item=null, qty=0, unit=0;
+  if(kind===0){ var cs=seasonCrops(); var c=cs[Math.floor(rnd()*cs.length)]; item={src:"crop",id:c.id,label:c.icon+" "+c.name}; qty=3+Math.floor(rnd()*4); unit=c.sell; }
+  else if(kind===1){ var pool=FISHDB[season().name]; var f=pool[Math.floor(rnd()*pool.length)]; item={src:"fish",id:f.n,label:f.i+" "+f.n}; qty=2+Math.floor(rnd()*3); unit=f.p; }
+  else if(rnd()<.5){ item={src:"goods",id:"Egg",label:"🥚 Eggs"}; qty=4+Math.floor(rnd()*5); unit=25; }
+  else { item={src:"goods",id:"Milk",label:"🥛 Milk"}; qty=2+Math.floor(rnd()*3); unit=60; }
+  var days=3+Math.floor(rnd()*3);
+  var reward=Math.round(qty*unit*1.5)+40;
+  return {who:who,item:item,qty:qty,daysLeft:days,reward:reward};
+}
+function ensureContracts(){ if(!Array.isArray(S.contracts))S.contracts=[]; for(var i=0;i<3;i++){ if(!S.contracts[i])S.contracts[i]=makeContract(i); } }
+function contractHave(ct){ if(ct.item.src==="crop")return S.cropInv[ct.item.id]||0; if(ct.item.src==="fish")return S.fishInv[ct.item.id]||0; return S.goods[ct.item.id]||0; }
+function deliverContract(i){
+  var ct=S.contracts&&S.contracts[i]; if(!ct)return;
+  if(contractHave(ct)<ct.qty){ say("📜 You don't have "+ct.qty+" × "+ct.item.label+" yet — check your bins in the Farm tab."); beep(160,.15,"square",.05); return; }
+  if(ct.item.src==="crop")S.cropInv[ct.item.id]-=ct.qty; else if(ct.item.src==="fish")S.fishInv[ct.item.id]-=ct.qty; else S.goods[ct.item.id]-=ct.qty;
+  S.money+=ct.reward; S.contractEarned=(S.contractEarned||0)+ct.reward; S.contractsDone=(S.contractsDone||0)+1; addRep(3); addXP("Farming",8);
+  jingle();
+  say("📜 <b>Contract delivered!</b> "+ct.who+" takes the "+ct.item.label+" and pays <b>$"+ct.reward+"</b> — bonus rate, no shipping wait. +3 reputation. A fresh contract is already posted on the board.");
+  log("Delivered contract: "+ct.qty+" × "+ct.item.label+" for "+ct.who+" (+$"+ct.reward+").");
+  S.contracts[i]=makeContract(i); render();
+}
+function contractOvernight(){
+  if(!Array.isArray(S.contracts))return;
+  S.contracts.forEach(function(ct,i){ if(!ct)return; ct.daysLeft--; if(ct.daysLeft<=0){ log("📜 The "+ct.item.label+" contract for "+ct.who+" expired unfilled — the board posted a fresh one."); S.contracts[i]=makeContract(i); } });
+}
+function renderContracts(){
+  var el=document.getElementById("contractList"); if(!el)return;
+  ensureContracts();
+  el.innerHTML=S.contracts.map(function(ct,i){
+    var have=contractHave(ct), ready=have>=ct.qty;
+    return '<div class="job"><div class="jobTop"><b>📜 '+ct.who+' needs '+ct.item.label+' ×'+ct.qty+'</b><span class="pay">$'+ct.reward+'</span></div>'+
+    '<div class="tags"><span class="tag">⏳ '+ct.daysLeft+' day'+(ct.daysLeft===1?"":"s")+' left</span><span class="tag">In your bins: '+have+'/'+ct.qty+'</span><span class="tag">Bonus pay — beats shipping</span></div>'+
+    '<button class="primary" data-deliver="'+i+'" '+(ready?"":"disabled")+'>'+(ready?"Deliver & get paid":"Need "+(ct.qty-have)+" more")+'</button></div>';
+  }).join("");
+  el.querySelectorAll("[data-deliver]").forEach(function(b){ b.addEventListener("click",function(){ deliverContract(+b.dataset.deliver); }); });
+  var st=document.getElementById("contractStats");
+  if(st) st.textContent="Contracts delivered all-time: "+(S.contractsDone||0)+" · Contract earnings: $"+(S.contractEarned||0)+". New contracts post the moment you finish one — the board never sits empty.";
+}
+
+/* ============ INIT ============ */
+var _restored=false;
+try{ _restored=loadGame(); }catch(e){ _restored=false; }
+if(_restored){
+  if(!S.jobs||!S.jobs.length) genJobs();
+  // restore ledger display from the saved log, then note the return
+  var _logEl=document.getElementById("log"); if(_logEl) _logEl.textContent=(S.log||[]).join("\n");
+  log("Welcome back — your saved valley was restored.");
+  try{ say("👋 <b>Welcome back!</b> Your saved valley was restored — money, farm, friendships, crate streak and ledger are right where you left them. Pick up on the <b>Job Board</b>, in the <b>Farm</b>, or over in <b>Valley Life</b>."); }catch(e){}
+}else{
+  S.weather=forecastFor(1).disp; if(forecastFor(1).key==="rain")S.rainBonus=true;
+  genJobs();
+  log("Inherited Grandpa Dahle's repair shop. $120, a parts bin, and a whole valley to fix.");
+}
+render();
+
+"use strict";
+function $(id){return document.getElementById(id);}
+function hold(btn,down,up){ if(!btn)return; btn.addEventListener("pointerdown",function(e){e.preventDefault();down();}); ["pointerup","pointerleave","pointercancel"].forEach(function(ev){btn.addEventListener(ev,up);}); }
+
+/* ===== GAME 1: GRAND TOOL AUTO ===== */
+(function(){
+  var cv=$("gtaCv"),x=cv.getContext("2d"),W=720,H=440;
+  var G={run:false,t:120,cash:0,jobs:0,wanted:0,car:{x:360,y:380,vx:0,vy:0,a:-Math.PI/2},pick:null,drop:null,has:false,keys:{},timer:null};
+  var cones=[]; for(var i=0;i<10;i++)cones.push({x:60+Math.random()*600,y:60+Math.random()*320,hit:false});
+  var cars=[]; for(var j=0;j<5;j++)cars.push({x:Math.random()*W,y:Math.random()*H,s:.6+Math.random()*.8,d:Math.random()<.5?1:-1,horiz:Math.random()<.5});
+  function rndPt(){return {x:50+Math.random()*(W-100),y:50+Math.random()*(H-100)};}
+  function msg(t){$("gtaMsg").textContent=t;}
+  function start(){ G.run=true;G.t=120;G.cash=0;G.jobs=0;G.wanted=0;G.has=false;G.car={x:360,y:380,vx:0,vy:0,a:-Math.PI/2};G.pick=rndPt();G.drop=null;cones.forEach(function(c){c.hit=false;});msg("📍 Pick up the customer!");clearInterval(G.timer);G.timer=setInterval(tick,50);draw(); }
+  function end(why){ G.run=false;clearInterval(G.timer);msg(why+" Final: $"+G.cash+", "+G.jobs+" jobs.");draw(); }
+  function tick(){
+    if(!G.run)return; G.t-=0.05; if(G.t<=0){end("⏰ Shift over!");sync();return;}
+    var c=G.car,sp=0;
+    if(G.keys.up)sp=3.4; if(G.keys.down)sp=-2;
+    if(G.keys.left)c.a-=0.07*(sp?1:0); if(G.keys.right)c.a+=0.07*(sp?1:0);
+    c.x+=Math.cos(c.a)*sp; c.y+=Math.sin(c.a)*sp;
+    c.x=Math.max(18,Math.min(W-18,c.x)); c.y=Math.max(18,Math.min(H-18,c.y));
+    cars.forEach(function(o){ if(o.horiz){o.x+=o.s*o.d; if(o.x<0||o.x>W)o.d*=-1;}else{o.y+=o.s*o.d; if(o.y<0||o.y>H)o.d*=-1;}
+      if(Math.abs(o.x-c.x)<26&&Math.abs(o.y-c.y)<20&&Math.random()<.02){G.wanted=Math.min(3,G.wanted+1);msg("💥 You clipped traffic! Wanted ⭐"+G.wanted);} });
+    cones.forEach(function(o){ if(!o.hit&&Math.abs(o.x-c.x)<20&&Math.abs(o.y-c.y)<20){o.hit=true;G.wanted=Math.min(3,G.wanted+1);msg("🚧 Cone down! Wanted ⭐"+G.wanted);} });
+    if(G.wanted>=3){end("🚔 Busted! The shift is over.");sync();draw();return;}
+    if(!G.has&&G.pick&&Math.hypot(G.pick.x-c.x,G.pick.y-c.y)<28){G.has=true;G.drop=rndPt();G.pick=null;msg("🧑 Customer aboard — deliver to the green house!");}
+    else if(G.has&&G.drop&&Math.hypot(G.drop.x-c.x,G.drop.y-c.y)<28){var pay=40+Math.floor(Math.random()*50);G.cash+=pay;G.jobs++;G.has=false;G.drop=null;G.pick=rndPt();msg("✅ Job done! +$"+pay+" — next pickup 📍");}
+    sync(); draw();
+  }
+  function sync(){ $("gtaCash").textContent="$"+G.cash; $("gtaJobs").textContent=G.jobs; $("gtaWanted").textContent=G.wanted?"⭐".repeat(G.wanted):"—"; $("gtaTime").textContent=Math.max(0,Math.ceil(G.t)); }
+  function draw(){
+    x.fillStyle="#3d4450";x.fillRect(0,0,W,H);
+    x.strokeStyle="#565f6e";x.lineWidth=26; for(var r=70;r<H;r+=90){x.beginPath();x.moveTo(0,r);x.lineTo(W,r);x.stroke();} for(var c2=80;c2<W;c2+=110){x.beginPath();x.moveTo(c2,0);x.lineTo(c2,H);x.stroke();}
+    x.strokeStyle="#f7d154";x.lineWidth=2;x.setLineDash([14,12]); for(var r2=70;r2<H;r2+=90){x.beginPath();x.moveTo(0,r2);x.lineTo(W,r2);x.stroke();} x.setLineDash([]);
+    x.font="18px serif"; cones.forEach(function(o){if(!o.hit)x.fillText("🚧",o.x-9,o.y+7);});
+    cars.forEach(function(o){x.fillText(o.horiz?"🚗":"🚙",o.x-11,o.y+8);});
+    if(G.pick){x.fillStyle="#e07a2c";x.beginPath();x.arc(G.pick.x,G.pick.y,17+Math.sin(Date.now()/200)*3,0,7);x.fill();x.fillStyle="#fff";x.font="bold 12px Nunito";x.textAlign="center";x.fillText("JOB",G.pick.x,G.pick.y+4);}
+    if(G.drop){x.fillStyle="#2e7d46";x.beginPath();x.arc(G.drop.x,G.drop.y,18,0,7);x.fill();x.fillStyle="#fff";x.font="bold 11px Nunito";x.textAlign="center";x.fillText("HOME",G.drop.x,G.drop.y+4);}
+    x.save();x.translate(G.car.x,G.car.y);x.rotate(G.car.a+Math.PI/2);x.font="30px serif";x.textAlign="center";x.fillText("🚐",0,11);x.restore();
+    if(!G.run){x.fillStyle="rgba(0,0,0,.45)";x.fillRect(0,0,W,H);x.fillStyle="#fff";x.font="bold 24px Nunito";x.textAlign="center";x.fillText("GRAND TOOL AUTO: HOUSTON",W/2,H/2-8);x.font="15px Nunito";x.fillText("Press Start Shift — WASD / arrows / buttons to drive",W/2,H/2+20);}
+  }
+  document.querySelectorAll("[data-gta]").forEach(function(b){ var k=b.dataset.gta; hold(b,function(){G.keys[k]=true;},function(){G.keys[k]=false;}); });
+  document.addEventListener("keydown",function(e){ var m={ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down",ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right"}; if(m[e.code]&&G.run){G.keys[m[e.code]]=true;e.preventDefault();} });
+  document.addEventListener("keyup",function(e){ var m={ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down",ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right"}; if(m[e.code])G.keys[m[e.code]]=false; });
+  $("gtaStart").addEventListener("click",function(){start();this.blur();}); draw();
+})();
+
+/* ===== GAME 2: LEGEND OF THE MASTER WRENCH ===== */
+(function(){
+  var cv=$("zelCv"),x=cv.getContext("2d"),W=720,H=440,T=40;
+  var Z={run:false,hp:5,gears:0,kills:0,p:{x:60,y:380},dir:"up",swing:0,keys:{},timer:null,bots:[],items:[]};
+  var walls=[]; for(var i=0;i<14;i++)walls.push({x:80+Math.random()*560,y:60+Math.random()*300});
+  function place(){ Z.bots=[]; for(var i=0;i<7;i++)Z.bots.push({x:100+Math.random()*560,y:60+Math.random()*320,hp:2,alive:true});
+    Z.items=[{x:640,y:60,k:"gear"},{x:80,y:70,k:"gear"},{x:640,y:370,k:"gear"},{x:360,y:210,k:"potion"},{x:360,y:60,k:"pedestal"}]; }
+  function msg(t){$("zelMsg").textContent=t;}
+  function start(){ Z.run=true;Z.hp=5;Z.gears=0;Z.kills=0;Z.p={x:60,y:380};place();msg("Find the 3 Golden Gears!");clearInterval(Z.timer);Z.timer=setInterval(tick,60);sync();draw(); }
+  function end(t){Z.run=false;clearInterval(Z.timer);msg(t);draw();}
+  function hitWall(nx,ny){ return walls.some(function(w){return Math.abs(w.x-nx)<34&&Math.abs(w.y-ny)<34;}); }
+  function tick(){
+    if(!Z.run)return; var p=Z.p,sp=4,nx=p.x,ny=p.y;
+    if(Z.keys.up){ny-=sp;Z.dir="up";} if(Z.keys.down){ny+=sp;Z.dir="down";} if(Z.keys.left){nx-=sp;Z.dir="left";} if(Z.keys.right){nx+=sp;Z.dir="right";}
+    nx=Math.max(20,Math.min(W-20,nx)); ny=Math.max(20,Math.min(H-20,ny)); if(!hitWall(nx,ny)){p.x=nx;p.y=ny;}
+    if(Z.swing>0)Z.swing--;
+    Z.bots.forEach(function(b){ if(!b.alive)return; var d=Math.hypot(p.x-b.x,p.y-b.y);
+      if(d>0.01&&d<170){b.x+=(p.x-b.x)/d*1.4;b.y+=(p.y-b.y)/d*1.4;}
+      if(Z.swing>0&&d<52){b.hp--;Z.swing=0;if(b.hp<=0){b.alive=false;Z.kills++;}}
+      else if(d<26&&Math.random()<.06){Z.hp--;sync();if(Z.hp<=0){end("💀 The rust-bots got you. The valley mourns its hero.");return;}}
+    });
+    Z.items=Z.items.filter(function(it){ var d=Math.hypot(p.x-it.x,p.y-it.y); if(d>=26)return true;
+      if(it.k==="gear"){Z.gears++;msg("⚙️ Golden Gear "+Z.gears+"/3!");sync();return false;}
+      if(it.k==="potion"){Z.hp=Math.min(5,Z.hp+2);msg("🧪 Potion! +2 hearts.");sync();return false;}
+      if(it.k==="pedestal"){ if(Z.gears>=3){end("🏆 You claim the MASTER WRENCH! The Rust King is scrapped. YOU WIN!");} else msg("🔒 The pedestal needs all 3 Golden Gears first."); return true; }
+      return true; });
+    sync(); draw();
+  }
+  function sync(){ $("zelHearts").textContent="♥".repeat(Math.max(0,Z.hp))+"♡".repeat(Math.max(0,5-Z.hp)); $("zelGears").textContent=Z.gears+"/3"; $("zelKills").textContent=Z.kills; }
+  function draw(){
+    x.fillStyle="#4a6741";x.fillRect(0,0,W,H); x.fillStyle="#425e3a"; for(var i=0;i<W;i+=40)for(var j=0;j<H;j+=40)if((i+j)%80===0)x.fillRect(i,j,40,40);
+    x.font="26px serif";x.textAlign="center"; walls.forEach(function(w){x.fillText("🪨",w.x,w.y+9);});
+    Z.items.forEach(function(it){ x.fillText(it.k==="gear"?"⚙️":it.k==="potion"?"🧪":"🗿",it.x,it.y+9); if(it.k==="pedestal")x.fillText("🔧",it.x,it.y-16); });
+    Z.bots.forEach(function(b){ if(b.alive)x.fillText("🤖",b.x,b.y+9); });
+    x.fillText("🧑‍🔧",Z.p.x,Z.p.y+10);
+    if(Z.swing>0){x.font="22px serif"; var off={up:[0,-30],down:[0,30],left:[-30,0],right:[30,0]}[Z.dir]; x.fillText("🔧",Z.p.x+off[0],Z.p.y+off[1]+8);}
+    if(!Z.run){x.fillStyle="rgba(0,0,0,.45)";x.fillRect(0,0,W,H);x.fillStyle="#fff";x.font="bold 24px Nunito";x.fillText("LEGEND OF THE MASTER WRENCH",W/2,H/2-8);x.font="15px Nunito";x.fillText("Press Embark — WASD / arrows move, Space swings",W/2,H/2+20);}
+  }
+  document.querySelectorAll("[data-zel]").forEach(function(b){ var k=b.dataset.zel;
+    if(k==="swing"){ b.addEventListener("click",function(){Z.swing=6;}); }
+    else hold(b,function(){Z.keys[k]=true;},function(){Z.keys[k]=false;}); });
+  var zmap={ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down",ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right"};
+  document.addEventListener("keydown",function(e){ if(zmap[e.code]&&Z.run){Z.keys[zmap[e.code]]=true;e.preventDefault();} if(e.code==="Space"&&Z.run){Z.swing=6;e.preventDefault();} });
+  document.addEventListener("keyup",function(e){ if(zmap[e.code])Z.keys[zmap[e.code]]=false; });
+  $("zelStart").addEventListener("click",function(){start();this.blur();}); place(); draw();
+})();
+
+/* ===== GAME 3: FIVE NIGHTS AT THE SHOP ===== */
+(function(){
+  var F={run:false,hour:0,t:0,power:100,door:false,cam:0,timer:null,pos:{rusty:0,torque:0},light:false};
+  var ROOMS=["Bay 1","Parts Room","Hallway","Your Door"];
+  function msg(t){$("fnafMsg").textContent=t;}
+  function start(){ F.run=true;F.hour=0;F.t=0;F.power=100;F.door=false;F.pos={rusty:0,torque:0};msg("🌙 Night started. Watch them.");clearInterval(F.timer);F.timer=setInterval(tick,1000);render(); }
+  function end(t,win){ F.run=false;clearInterval(F.timer);msg(t); $("fnafCam").textContent=(win?"🌅 6 AM — YOU SURVIVED THE NIGHT!\n":"💀 JUMPSCARE! ")+t; }
+  function tick(){
+    if(!F.run)return; F.t++; F.hour=Math.floor(F.t/15);
+    var drain=.25+(F.door?.55:0)+.2; F.power=Math.max(0,F.power-drain);
+    if(F.power<=0&&F.door){F.door=false;msg("🔋 Power's gone — the door flew open!");}
+    ["rusty","torque"].forEach(function(k){ var p=F.pos[k];
+      if(p<3&&Math.random()<.30)F.pos[k]=p+1;
+      else if(p===3){ if(F.door){ if(Math.random()<.5){F.pos[k]=1;msg("🚪 It banged on the door and wandered off.");} }
+        else { end(k==="rusty"?"Rusty the Compressor rolled into the office!":"Torque the Lift dropped on you!",false); } }
+    });
+    if(!F.run)return;
+    if(F.hour>=6){end("The sun rises over Dahle Valley. The equipment settles back into place… for now.",true);return;}
+    render();
+  }
+  function render(){
+    $("fnafClock").textContent=(F.hour===0?12:F.hour)+" AM";
+    $("fnafPower").textContent=Math.round(F.power)+"%";
+    $("fnafDoor").textContent=F.door?"SHUT 🔒":"OPEN";
+    var here=[]; if(F.pos.rusty===F.cam)here.push("🔴 Rusty the Compressor is HERE"); if(F.pos.torque===F.cam)here.push("🔴 Torque the Lift is HERE");
+    var doorNote="";
+    if(F.cam===3){ doorNote=F.light?( (F.pos.rusty===3||F.pos.torque===3)?"\n🔦 LIGHT: SOMETHING IS AT THE DOOR!":"\n🔦 LIGHT: Doorway is clear."):""; }
+    $("fnafCam").textContent="📷 CAM "+(F.cam+1)+" — "+ROOMS[F.cam]+"\n"+(here.length?here.join("\n"):"… nothing moving on this camera.")+"\n\nRusty is in: "+ROOMS[F.pos.rusty]+" · Torque is in: "+ROOMS[F.pos.torque]+doorNote;
+    F.light=false;
+  }
+  document.querySelectorAll("[data-cam]").forEach(function(b){ b.addEventListener("click",function(){ F.cam=+b.dataset.cam; if(F.run)F.power=Math.max(0,F.power-.4); render(); }); });
+  $("fnafDoorBtn").addEventListener("click",function(){ F.door=!F.door; msg(F.door?"🚪 Door slammed SHUT. Power drains faster.":"🚪 Door open."); render(); });
+  $("fnafLightBtn").addEventListener("click",function(){ F.cam=3;F.light=true; render(); });
+  $("fnafStart").addEventListener("click",start); render();
+})();
+
+/* ===== GAME 4: TOOLTRIS ===== */
+(function(){
+  var cv=$("tetCv"),x=cv.getContext("2d"),COLS=10,ROWS=20,CS=30;
+  var SHAPES=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0],[1,0],[1,1]],[[0,1],[0,1],[1,1]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]]];
+  var COLORS=["#38bdf8","#facc15","#c084fc","#fb923c","#60a5fa","#4ade80","#f87171"];
+  var ICONS=["🔧","🔨","🪛","🔩","⚙️","🛠️","⛏️"];
+  var T={grid:[],cur:null,score:0,lines:0,run:false,timer:null,dropMs:700};
+  function newGrid(){T.grid=[];for(var r=0;r<ROWS;r++){T.grid.push(new Array(COLS).fill(0));}}
+  function spawn(){ var s=Math.floor(Math.random()*SHAPES.length); T.cur={m:SHAPES[s].map(function(r){return r.slice();}),x:3,y:0,c:COLORS[s],icon:ICONS[s]};
+    if(collide(T.cur,T.cur.x,T.cur.y)){ T.run=false;clearInterval(T.timer);$("tetMsg").textContent="💀 Topped out! Final score "+T.score; draw(); } }
+  function collide(p,nx,ny){ for(var r=0;r<p.m.length;r++)for(var c=0;c<p.m[r].length;c++){ if(!p.m[r][c])continue; var gx=nx+c,gy=ny+r; if(gx<0||gx>=COLS||gy>=ROWS)return true; if(gy>=0&&T.grid[gy][gx])return true; } return false; }
+  function lock(){ var p=T.cur; for(var r=0;r<p.m.length;r++)for(var c=0;c<p.m[r].length;c++)if(p.m[r][c])T.grid[p.y+r][p.x+c]=p.c;
+    var cleared=0; T.grid=T.grid.filter(function(row){ if(row.every(function(v){return v;})){cleared++;return false;} return true; });
+    while(T.grid.length<ROWS)T.grid.unshift(new Array(COLS).fill(0));
+    if(cleared){T.score+=cleared*100;T.lines+=cleared; var lvl=1+Math.floor(T.lines/5); $("tetLevel").textContent=lvl; T.dropMs=Math.max(160,700-(lvl-1)*70); restartTimer();}
+    $("tetScore").textContent=T.score; $("tetLines").textContent=T.lines; spawn(); }
+  function step(){ if(!T.run||!T.cur)return; if(!collide(T.cur,T.cur.x,T.cur.y+1))T.cur.y++; else lock(); draw(); }
+  function restartTimer(){ clearInterval(T.timer); if(T.run)T.timer=setInterval(step,T.dropMs); }
+  function start(){ newGrid();T.score=0;T.lines=0;T.dropMs=700;$("tetScore").textContent=0;$("tetLines").textContent=0;$("tetLevel").textContent=1;$("tetMsg").textContent="Stack the tools!";T.run=true;spawn();restartTimer();draw(); }
+  function move(d){ if(T.cur&&!collide(T.cur,T.cur.x+d,T.cur.y))T.cur.x+=d; draw(); }
+  function rot(){ if(!T.cur)return; var m=T.cur.m,rm=m[0].map(function(_,i){return m.map(function(r){return r[i];}).reverse();}); var old=T.cur.m; T.cur.m=rm; if(collide(T.cur,T.cur.x,T.cur.y))T.cur.m=old; draw(); }
+  function drop(){ if(!T.cur)return; while(!collide(T.cur,T.cur.x,T.cur.y+1))T.cur.y++; lock(); draw(); }
+  function draw(){ x.fillStyle="#17202a";x.fillRect(0,0,300,600); x.strokeStyle="rgba(255,255,255,.07)"; for(var i=0;i<=COLS;i++){x.beginPath();x.moveTo(i*CS,0);x.lineTo(i*CS,600);x.stroke();} for(var j=0;j<=ROWS;j++){x.beginPath();x.moveTo(0,j*CS);x.lineTo(300,j*CS);x.stroke();}
+    for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++)if(T.grid[r][c]){x.fillStyle=T.grid[r][c];x.fillRect(c*CS+2,r*CS+2,CS-4,CS-4);}
+    if(T.cur){x.fillStyle=T.cur.c; for(var r2=0;r2<T.cur.m.length;r2++)for(var c2=0;c2<T.cur.m[r2].length;c2++)if(T.cur.m[r2][c2]){x.fillRect((T.cur.x+c2)*CS+2,(T.cur.y+r2)*CS+2,CS-4,CS-4);x.font="16px serif";x.textAlign="center";x.fillText(T.cur.icon,(T.cur.x+c2)*CS+15,(T.cur.y+r2)*CS+21);} }
+    if(!T.run&&!T.cur){x.fillStyle="#fff";x.font="bold 20px Nunito";x.textAlign="center";x.fillText("TOOLTRIS",150,290);x.font="14px Nunito";x.fillText("Press Start",150,316);} }
+  document.querySelectorAll("[data-tet]").forEach(function(b){ b.addEventListener("click",function(){ if(!T.run)return; var k=b.dataset.tet; if(k==="left")move(-1); if(k==="right")move(1); if(k==="rot")rot(); if(k==="down")step(); if(k==="drop")drop(); }); });
+  document.addEventListener("keydown",function(e){ if(!T.run)return; var handled={ArrowLeft:1,ArrowRight:1,ArrowUp:1,ArrowDown:1,Space:1}; if(!handled[e.code])return; e.preventDefault(); if(e.code==="ArrowLeft")move(-1); if(e.code==="ArrowRight")move(1); if(e.code==="ArrowUp")rot(); if(e.code==="ArrowDown")step(); if(e.code==="Space")drop(); });
+  $("tetStart").addEventListener("click",function(){start();this.blur();}); newGrid(); draw();
+})();
+
+"use strict";
+/* ===== DAHLE APP FAMILY™ — every other app, one tap away ===== */
+(function(){
+  var GROUPS=[
+   ["🛠️ Business Tools",[
+    ["Before & After Photo Maker™","before-after-trade-photo-maker"],["BidBoard™","bidboard"],["Booked Solid™","booked-solid-booking-reminders"],["Contractor Job Board — Houston","contractor-job-board-houston"],["CrewChat™","crewchat"],["Dahle Job Cam™","dahle-job-cam"],["DahleDash™","dahledash"],["Instant Quote™","instant-quote-contractor-quotes-invoices"],["Lead Generator™","lead-generator"],["PoolPro Manager™","poolpro-manager"],["Price Book Pro™","price-book-pro-what-should-i-charge"],["QuoteCam™","quotecam"],["Review Rocket™","review-rocket-automatic-review-requests"],["Shirt Order™","shirt-order"]]],
+   ["🎮 Games",[
+    ["A.E. Life Simulator™","a-e-artificial-emotions-life-simulator-2"],["BoltPop™","boltpop"],["CrateStack™","cratestack"],["Creeper Kart™","creeper-kart-tool-edition"],["Dahle Arcade™","dahle-arcade-all-my-games"],["Dragon Ball Z vs Sonic","dragon-ball-z-vs-sonic-clash-of-speed-power"],["DynoRun™","dynorun"],["Engine Removal™","engine-removal-step-by-step-mechanic-game"],["Five Nights at the Shop™","five-nights-at-the-shop"],["GearMatch™","gearmatch"],["God of Torque™","god-of-torque"],["Grand Tool Auto: Houston™","grand-tool-auto-houston"],["HighwayHaul™","highwayhaul"],["Legend of the Master Wrench™","legend-of-the-master-wrench"],["Mall Tycoon™","mall-tycoon"],["PartsHunt™","partshunt"],["Puff Puff Pass™","puff-puff-pass-the-rotation-game"],["Red Wrench Redemption™","red-wrench-redemption"],["Robot Lab™","robot-lab-build-race-bridge"],["The Sims — Today's Era","the-sims-today-s-era"],["The Torque Ring™","the-torque-ring"],["The Wrencher™","the-wrencher"],["Tool Chest Domination™","tool-chest-domination"],["Tool Kombat™","tool-kombat"],["Tool Snap™","tool-snap-tool-hunter-camera-game"],["Tool Warriors™","tool-warriors-dynasty-of-the-shop"],["ToolBox Tycoon™","toolbox-tycoon"],["Toolcraft™","toolcraft"],["ToolCraft Evolve™","toolcraft-evolve-starcraft-tool-edition"],["Toolémon™","toolemon-tool-edition"],["Tooltris™","tooltris"],["TorqueMerge™","torquemerge"],["TowSnake™","towsnake"]]],
+   ["📚 Kids & Learning",[
+    ["Kids Learning Adventure™","kids-learning-adventure"],["Kids Tool Learning™","kids-tool-learning-app"],["Reading Adventure Game™","reading-adventure-game"],["Scary Maze (Kids)™","scary-maze-tool-edition-kids"],["Tool Kids Arcade™","tool-kids-arcade-top-5-tool-editions"],["ToolMaster Academy™","toolmaster-academy"]]],
+   ["📺 Video & Social",[
+    ["BlooperTube™","bloopertube"],["DahleTube™","dahletube"],["Neighborhood Video Marketplace™","neighborhood-video-marketplace-houston"],["ShopGram™","shopgram"],["TorqueTunes™","torquetunes"],["WrenchReels™","wrenchreels"]]],
+   ["🧰 Everyday Tools",[
+    ["Easy Trader™","easy-trader-app"],["FindMyThing™","family-locator-stickers"],["Free Money Finder™","free-money-finder"],["NearYou™","nearyou-2"],["Three Apps in One™","three-apps-in-one"],["YouMaintain™","maintenance-app"],["WrenchWord Daily™","wrenchword-daily"]]]
+  ];
+  var host=document.getElementById("familyGroups");
+  if(host){
+    host.innerHTML=GROUPS.map(function(g){
+      return "<h3>"+g[0]+'</h3><div class="famGrid">'+g[1].map(function(a){ return '<a class="famLink" href="../index.html">'+a[0]+"</a>"; }).join("")+"</div>";
+    }).join("");
+  }
+  var jb=document.getElementById("familyJumpBtn");
+  if(jb) jb.addEventListener("click",function(){ var el=document.getElementById("app-family"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); });
+})();
+
+</script>
+<script>
+/* ===== ON-DEVICE OWNER STATS (static-port replacement for the server audience tracker) ===== */
+(function(){
+  var VKEY="dahle-valley-visitor-id", SKEY="dahle-valley-local-stats-v1";
+  function load(){ try{ return JSON.parse(localStorage.getItem(SKEY)||"{}"); }catch(e){ return {}; } }
+  function save(s){ try{ localStorage.setItem(SKEY,JSON.stringify(s)); }catch(e){} }
+  function today(){ return new Date().toLocaleDateString("en-CA"); }
+  var s=load(); s.visits=(s.visits||0)+1; s.days=s.days||{}; var t=today();
+  s.days[t]=s.days[t]||{visits:0,seconds:0}; s.days[t].visits+=1; s.firstDay=s.firstDay||t; save(s);
+  try{ if(!localStorage.getItem(VKEY)) localStorage.setItem(VKEY,"local-"+Math.random().toString(36).slice(2)+Date.now().toString(36)); }catch(e){}
+  setInterval(function(){ if(document.visibilityState==="visible"){ var st=load(); var td=today(); st.days[td]=st.days[td]||{visits:0,seconds:0}; st.days[td].seconds+=5; st.totalSeconds=(st.totalSeconds||0)+5; save(st);} },5000);
+  function fmt(sec){ sec=Math.round(sec||0); return sec<60?sec+"s":Math.floor(sec/60)+"m "+(sec%60)+"s"; }
+  function openPanel(){
+    var old=document.getElementById("dvOwner"); if(old){old.remove(); return;}
+    var st=load(), days=Object.keys(st.days||{}).sort().slice(-30);
+    var rows=days.map(function(d){var r=st.days[d];return "<tr><td>"+d+"</td><td>"+r.visits+"</td><td>"+fmt(r.seconds)+"</td></tr>";}).join("");
+    var el=document.createElement("div"); el.id="dvOwner";
+    el.setAttribute("style","position:fixed;inset:0;background:rgba(15,25,15,.55);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px");
+    el.innerHTML='<div style="background:var(--panel);color:var(--ink);border-radius:16px;max-width:560px;width:100%;max-height:86vh;overflow:auto;padding:20px;box-shadow:var(--shadow)">'
+      +'<h2>Owner Stats</h2><p class="small">Dahle Valley\u2122 audience \u2014 counted <b>on this device only</b> in this Store edition (the fullstack edition counted on a server). Store download counts come from Microsoft Partner Center.</p>'
+      +'<p><b>Total visits on this device:</b> '+(st.visits||0)+'<br><b>Total time played:</b> '+fmt(st.totalSeconds)+'<br><b>Playing since:</b> '+(st.firstDay||"today")+'</p>'
+      +'<h3>Last 30 days (this device)</h3><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr><th style="text-align:left">Day</th><th style="text-align:left">Visits</th><th style="text-align:left">Time</th></tr></thead><tbody>'+(rows||'<tr><td colspan="3">No days yet</td></tr>')+'</tbody></table>'
+      +'<p style="margin-top:14px"><button class="primary" id="dvOwnerClose">Close</button> <button id="dvOwnerReset">Reset stats</button></p></div>';
+    document.body.appendChild(el);
+    el.addEventListener("click",function(e){ if(e.target===el) el.remove(); });
+    el.querySelector("#dvOwnerClose").onclick=function(){ el.remove(); };
+    el.querySelector("#dvOwnerReset").onclick=function(){ try{localStorage.removeItem(SKEY);}catch(e){} el.remove(); };
+  }
+  if(location.hash==="#owner-stats") openPanel();
+  window.addEventListener("hashchange",function(){ if(location.hash==="#owner-stats") openPanel(); });
+  var taps=0,last=0;
+  document.addEventListener("click",function(e){ if(!e.target.closest||!e.target.closest("h1"))return; var n=Date.now(); taps=(n-last<900)?taps+1:1; last=n; if(taps>=3){taps=0; openPanel();} });
+})();
+
+</script>
+</body></html>

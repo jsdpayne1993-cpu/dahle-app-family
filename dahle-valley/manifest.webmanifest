@@ -1,0 +1,39 @@
+{
+  "name": "Dahle Valley™ — Cozy Repair Shop Life",
+  "short_name": "Dahle Valley™",
+  "description": "A cozy farming and repair-shop life sim: run Grandpa Dahle's shop, farm 24 plots, fish, mine, raise animals, befriend 12 townsfolk and celebrate 8 festivals across 28-day seasons.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#dcead2",
+  "theme_color": "#2e7d46",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-256.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-384.png",
+      "sizes": "384x384",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
