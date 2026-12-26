@@ -1,0 +1,1262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<title>Tool Chest Domination™</title>
+<meta name="description" content="Tool Chest Domination™ — a Risk-style strategy board game from Dahle Mechanics™: conquer 42 workshop territories with tools instead of troops. 6 crews, secret missions, conquest cards, Daily Chest and Daily War. Runs fully offline on your device.">
+<meta name="theme-color" content="#0f1113">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  button,[role="button"],select,input:not([type="checkbox"]){min-height:2.25rem}
+  body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  *{box-sizing:border-box}
+  :root{
+    --bg:#0f1113; --panel:#1a1d20; --panel2:#22262a; --line:#33383e; --text:#f4f1ea; --muted:#a8adb3; --orange:#ff6a00; --orange2:#ff8a2a; --gold:#ffc627;
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: light){
+    :root{--bg:#e8e6e1;--panel:#ffffff;--panel2:#f3f0e9;--line:#ddd6c8;--text:#17181a;--muted:#6b7280}
+  }
+  body{margin:0;font-family:'Barlow','Segoe UI',system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent}
+  a{color:var(--orange)}
+  .top{max-width:1360px;margin:0 auto;padding:18px 16px 0}
+  .kicker{font-family:'Oswald','Arial Narrow','Segoe UI',system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;font-size:11px;color:var(--orange);font-weight:700}
+  h1{font-family:'Oswald','Arial Narrow','Segoe UI',system-ui,sans-serif;font-size:clamp(34px,6vw,58px);line-height:.92;margin:6px 0 6px;text-transform:uppercase;letter-spacing:.02em}
+  h1 span{color:var(--orange)}
+  .sub{color:var(--muted);font-size:16px;line-height:1.45;max-width:680px;margin:0}
+  .sub strong{color:var(--text)}
+  .players{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:8px;margin:16px 0 12px}
+  .pcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;position:relative;overflow:hidden}
+  .pcard.active{outline:2px solid var(--gold);outline-offset:1px}
+  .pcard.dead{opacity:.45;filter:grayscale(1)}
+  .dot{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:20px;flex-shrink:0;color:#fff}
+  .pcard b{font-size:14px;line-height:1.1;display:block}
+  .pcard small{color:var(--muted);font-size:12px;line-height:1.2;display:block}
+  .pcard .cnt{margin-left:auto;text-align:right}
+  .pcard .cnt strong{font-family:'Oswald','Arial Narrow','Segoe UI',system-ui,sans-serif;font-size:22px;line-height:1}
+  .pcard .cnt span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .layout{max-width:1360px;margin:0 auto;padding:0 16px 24px;display:grid;grid-template-columns:1fr 350px;gap:14px;align-items:start}
+  @media(max-width:980px){.layout{grid-template-columns:1fr}}
+  .mapwrap{background:#141a22;border:1px solid #2a3441;border-radius:20px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+  .maphead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#0f141b;color:#fff;border-bottom:1px solid #26303d;flex-wrap:wrap;gap:8px}
+  .maphead b{font-family:'Oswald','Arial Narrow','Segoe UI',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+  .phasepill{background:var(--gold);color:#111;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+  .map{position:relative;height:660px;background:
+    radial-gradient(circle at 20% 20%,rgba(255,106,0,.12),transparent 40%),
+    radial-gradient(circle at 80% 70%,rgba(58,134,255,.10),transparent 40%),
+    linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px),
+    #16202c;
+    background-size:auto,auto,28px 28px,28px 28px,auto}
+  @media(max-width:640px){.map{height:640px}}
+  .map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .map svg line{stroke:rgba(255,255,255,.22);stroke-width:1.6;stroke-dasharray:5 4}
+  .map svg line.hot{stroke:var(--gold);stroke-width:3;stroke-dasharray:none}
+  .zone-label{position:absolute;font-family:'Oswald','Arial Narrow','Segoe UI',system-ui,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;pointer-events:none;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+  .terr{position:absolute;transform:translate(-50%,-50%);width:92px;min-height:52px;border-radius:12px;border:3px solid rgba(255,255,255,.25);padding:4px 4px 5px;text-align:center;cursor:pointer;color:#fff;box-shadow:0 5px 12px rgba(0,0,0,.35);transition:transform .12s, box-shadow .12s, outline .12s;user-select:none}
+  .terr:hover{transform:translate(-50%,-50%) scale(1.05);z-index:5}
+  .terr.selected{outline:3px solid #fff;outline-offset:2px;z-index:6;transform:translate(-50%,-50%) scale(1.07)}
+  .terr.targetable{outline:3px solid var(--gold);outline-offset:2px;animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,198,39,.5)}50%{box-shadow:0 0 0 8px rgba(255,198,39,0)}}
+  @media (prefers-reduced-motion: reduce){.terr.targetable{animation:none}}
+  .terr .tname{font-size:10px;font-weight:800;line-height:1.08;margin:1px 0 3px;letter-spacing:.01em}
+  .terr .tcount{display:inline-flex;align-items:center;gap:3px;background:rgba(0,0,0,.45);border-radius:999px;padding:1px 7px;font-size:12px;font-weight:800}
+  @media(max-width:640px){.terr{width:60px;min-height:48px;padding:3px 2px 4px;border-width:2px}.terr .tname{font-size:8px}.terr .tcount{font-size:11px;padding:1px 5px}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+  .panel + .panel{margin-top:12px}
+  .panel h2{font-family:'Oswald','Arial Narrow','Segoe UI',system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:16px;margin:0 0 8px}
+  .panel p{color:var(--muted);line-height:1.5;font-size:14px;margin:6px 0}
+  .panel p strong{color:var(--text)}
+  .bigbtn{width:100%;border:0;border-radius:12px;padding:13px 14px;font-weight:800;font-size:15px;cursor:pointer;background:var(--orange);color:#fff;letter-spacing:.02em}
+  .bigbtn:hover{background:var(--orange2)}
+  .bigbtn:disabled{opacity:.45;cursor:not-allowed}
+  .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:10px;font-weight:700;cursor:pointer;font-size:14px}
+  .btn:hover{border-color:var(--orange)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.gold{background:var(--gold);color:#111;border-color:var(--gold)}
+  .btn.danger{background:#e63946;color:#fff;border-color:#e63946}
+  .dicebox{background:var(--panel2);border:1px dashed var(--line);border-radius:14px;padding:12px;margin-top:10px}
+  .dicerow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+  .dicerow label{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);width:72px}
+  .die{width:42px;height:42px;border-radius:10px;background:#fff;color:#111;display:grid;place-items:center;font-size:26px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.2);border:1px solid #ddd}
+  .die.def{background:#1f2937;color:#fff;border-color:#111}
+  .die.win{outline:3px solid #22c55e}
+  .die.lose{opacity:.45}
+  .zone{display:flex;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:10px;background:var(--panel2);margin-bottom:6px;font-size:13px}
+  .zone b{font-size:13px}
+  .zone span{color:var(--muted)}
+  .zone .bonus{font-weight:800;color:var(--text);white-space:nowrap}
+  .zone.owned{outline:2px solid var(--gold)}
+  .chip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .cards{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .tcard{background:#fff;color:#111;border-radius:10px;padding:7px 9px;font-size:12px;font-weight:800;border:1px solid #ddd;display:flex;flex-direction:column;gap:0;align-items:flex-start;line-height:1.25}
+  .tcard small{font-weight:600;opacity:.65;font-size:11px}
+  .tcard.wild{background:var(--gold);border-color:var(--gold)}
+  @media(prefers-color-scheme:dark){.tcard{background:#2a2e33;color:#fff;border-color:#3a3f46}.tcard.wild{background:#8a6d1a;border-color:#8a6d1a}}
+  .log{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+  .log div{font-size:13px;line-height:1.4;padding:8px 10px;background:var(--panel2);border-radius:9px;border-left:3px solid var(--line)}
+  .log div.good{border-left-color:#22c55e}.log div.bad{border-left-color:#e63946}.log div.gold{border-left-color:var(--gold)}
+  input[type=range]{width:100%;accent-color:var(--orange);min-height:36px}
+  select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-weight:600}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;place-items:center;padding:16px;z-index:50;overflow:auto}
+  .overlay.show{display:grid}
+  .modal{background:#fff;color:#111;max-width:560px;width:100%;border-radius:20px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+  @media(prefers-color-scheme:dark){.modal{background:#1e2226;color:#f4f1ea}}
+  .modal h2{font-family:'Oswald','Arial Narrow','Segoe UI',system-ui,sans-serif;text-transform:uppercase;font-size:28px;margin:0 0 8px;line-height:1}
+  .modal p{line-height:1.55;color:inherit;opacity:.85}
+  .how{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 0}
+  @media(max-width:520px){.how{grid-template-columns:1fr}}
+  .how div{background:rgba(0,0,0,.06);border-radius:12px;padding:10px}
+  @media(prefers-color-scheme:dark){.how div{background:rgba(255,255,255,.07)}}
+  .how b{font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+  .how p{font-size:13px;margin:4px 0 0}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#111;color:#fff;padding:11px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:60;display:none;box-shadow:0 10px 25px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+  .toast.show{display:block}
+  .hint{font-size:13px;background:#fff7d6;color:#5c4a00;border:1px solid #f5d76e;padding:10px 12px;border-radius:11px;line-height:1.45;font-weight:600}
+  @media(prefers-color-scheme:dark){.hint{background:#2e2a16;color:#ffe58a;border-color:#6b5e1f}}
+  .missionbox{background:linear-gradient(135deg,rgba(255,198,39,.18),rgba(255,106,0,.12));border:1px solid var(--gold);border-radius:12px;padding:11px 12px;font-size:14px;line-height:1.45}
+  .progbar{height:14px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin:8px 0}
+  .progbar i{display:block;height:100%;background:linear-gradient(90deg,var(--orange),var(--gold));border-radius:999px;transition:width .4s}
+  .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .statbox{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px 10px}
+  .statbox b{font-family:'Oswald','Arial Narrow','Segoe UI',system-ui,sans-serif;font-size:20px;line-height:1;display:block}
+  .statbox span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+  .chestbig{font-size:44px;line-height:1;text-align:center;padding:6px 0 2px}
+  .familywrap{max-width:1360px;margin:0 auto;padding:0 16px 32px}
+  .family{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 16px}
+  .family h2{font-family:'Oswald','Arial Narrow','Segoe UI',system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;font-size:clamp(22px,4vw,32px);margin:0 0 4px}
+  .family h3{font-family:'Oswald','Arial Narrow','Segoe UI',system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;font-size:14px;color:var(--orange);margin:18px 0 8px}
+  .famgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
+  .famcard{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;text-decoration:none;color:var(--text);font-weight:700;font-size:14px;line-height:1.25;min-height:48px}
+  .famcard:hover{border-color:var(--orange)}
+  .famcard small{display:block;font-weight:600;color:var(--muted);font-size:12px}
+  .famcard.hub{grid-column:1/-1;background:linear-gradient(135deg,rgba(255,198,39,.22),rgba(255,106,0,.16));border-color:var(--gold);font-size:16px}
+  .toplink{display:inline-block;margin-top:12px;font-weight:800;text-decoration:none;border:1px solid var(--line);background:var(--panel);padding:9px 14px;border-radius:999px;color:var(--text)}
+  .toplink:hover{border-color:var(--orange);color:var(--orange)}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="kicker">Dahle Mechanics™ Presents • The Full Classic Campaign</div>
+  <h1>Tool Chest <span>Domination</span><sup style="font-size:.32em;vertical-align:super;color:var(--orange)">™</sup></h1>
+  <p class="sub">It's <strong>classic world conquest at full scale</strong> — <strong>42 territories, 6 continents</strong>, setup placement, escalating card trades, wild cards, and up to <strong>6 crews</strong> at war. Your tool armies march from Alaska to Kamchatka. Own the whole map — or complete your <strong>secret mission</strong> — and the world is yours.</p>
+
+  <div class="players" id="players"></div>
+  <a class="toplink" href="#family">🧰 Explore the Dahle App Family™ — all apps in one place ↓</a>
+  <a class="toplink" href="#collectionPanel">🏆 My Collection Tracker</a>
+  <a class="toplink" href="#chestPanel">🎁 Daily Chest</a>
+</div>
+
+<div class="layout">
+  <section class="mapwrap" aria-label="World map">
+    <div class="maphead">
+      <b>🗺️ The World Board — Round <span id="roundNum">1</span></b>
+      <span class="phasepill" id="phasePill">Your Move</span>
+    </div>
+    <div class="map" id="map">
+      <svg id="lines" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+      <span class="zone-label" style="left:10%;top:2%;color:#ffd23f">North America</span>
+      <span class="zone-label" style="left:33%;top:52%;color:#ff8a5c">S. America</span>
+      <span class="zone-label" style="left:45%;top:5%;color:#7cc4ff">Europe</span>
+      <span class="zone-label" style="left:60%;top:43%;color:#e8b06a">Africa</span>
+      <span class="zone-label" style="right:12%;top:2%;color:#8fe388">Asia</span>
+      <span class="zone-label" style="left:82%;top:93%;color:#d8a7ff">Oceania</span>
+    </div>
+    <div style="padding:10px 14px;background:#0f141b;color:#cbd5e1;font-size:13px;line-height:1.5">
+      <strong style="color:#fff">How to read the board:</strong> Fill color = owning crew &nbsp;•&nbsp; Colored rim = continent &nbsp;•&nbsp; Number = tools stationed there &nbsp;•&nbsp; Dashed lines = attack / move routes (including sea routes like Alaska ↔ Kamchatka and Brazil ↔ North Africa).
+    </div>
+  </section>
+
+  <aside>
+    <div class="panel" id="controlPanel">
+      <h2 id="ctrlTitle">Your Turn</h2>
+      <div id="ctrlBody"></div>
+    </div>
+
+    <div class="panel" id="collectionPanel">
+      <h2>🏆 Collection Tracker</h2>
+      <div id="collectionBox"></div>
+      <button class="bigbtn" id="shareChestBtn" style="margin-top:10px;background:#3a86ff">📤 Share My Chest</button>
+      <p id="shareChestNote" style="font-size:13px"></p>
+    </div>
+
+    <div class="panel" id="chestPanel">
+      <h2>🎁 Daily Chest</h2>
+      <div class="chestbig" aria-hidden="true">🧰</div>
+      <div id="chestBox"></div>
+      <button class="bigbtn gold" id="claimChestBtn" style="background:var(--gold);color:#111;margin-top:10px">🎁 Open Today's Chest</button>
+      <p style="font-size:13px">One free chest every day. Come back daily to grow your streak — a longer streak means a bigger tool bonus inside.</p>
+    </div>
+
+    <div class="panel" id="missionPanel" style="display:none">
+      <h2>🎯 Secret Mission</h2>
+      <div class="missionbox" id="missionBox"></div>
+      <p>Complete it by the end of any of your turns to win instantly — or just take the whole world the classic way.</p>
+    </div>
+
+    <div class="panel">
+      <h2>📅 Daily War</h2>
+      <div id="dailyBox"></div>
+      <div class="btnrow">
+        <button class="btn" id="shareBtn2">📤 Share My Record</button>
+        <button class="btn" id="resetSaveBtn">🗑 Reset Save</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>🏆 Continents</h2>
+      <p>Hold every territory in a continent at the start of your turn for its bonus tools — the classic way.</p>
+      <div id="zones"></div>
+    </div>
+
+    <div class="panel">
+      <h2>🃏 Your Conquest Cards</h2>
+      <p>Capture a territory to draw a card (1 per turn). Trade <strong>3 of a kind</strong>, <strong>3 different</strong>, or a set with a <strong>⭐ Wild</strong>. Trade values climb: <strong>4, 6, 8, 10, 12, 15, then +5</strong> every set. A traded card matching a territory you own plants <strong>+2 bonus tools</strong> right on it. Holding 5+ cards? You <strong>must</strong> trade. Eliminate a crew and you take their cards.</p>
+      <div class="cards" id="cards"><span style="color:var(--muted);font-size:13px">No cards yet — go take something.</span></div>
+      <button class="btn gold" id="tradeBtn" style="width:100%;margin-top:10px" disabled>Trade a Set</button>
+      <p id="tradeInfo" style="font-size:13px"></p>
+    </div>
+
+    <div class="panel">
+      <h2>📋 Battle Log</h2>
+      <div class="log" id="log"></div>
+      <div class="btnrow">
+        <button class="btn" id="howBtn">How to Play</button>
+        <button class="btn" id="newBtn">↻ New Game</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="familywrap" id="family">
+  <section class="family" aria-label="Dahle App Family">
+    <div class="kicker">More From Dahle</div>
+    <h2>Dahle App Family™</h2>
+    <p style="color:var(--muted);line-height:1.5;margin:4px 0 0;max-width:720px">Every other app in the family — tap any card to open that app. Start with the hub to see them all in one place.</p>
+
+    <div class="famgrid" style="margin-top:14px">
+      <a class="famcard hub" href="../dahle-promo-hub/">⭐ See all apps in one place — Dahle Promo Hub <small>Open the full family hub →</small></a>
+    </div>
+
+    <h3>Business Tools</h3>
+    <div class="famgrid">
+      <a class="famcard" href="../before-after-trade-photo-maker/">📸 Before &amp; After Photo Maker™</a>
+      <a class="famcard" href="../bidboard/">📋 BidBoard™</a>
+      <a class="famcard" href="../booked-solid-booking-reminders/">📅 Booked Solid™</a>
+      <a class="famcard" href="../contractor-job-board-houston/">👷 Contractor Job Board — Houston</a>
+      <a class="famcard" href="../crewchat/">💬 CrewChat™</a>
+      <a class="famcard" href="../dahle-job-cam/">📷 Dahle Job Cam™</a>
+      <a class="famcard" href="../easy-trader-app/">📈 Easy Trader™</a>
+      <a class="famcard" href="../instant-quote-contractor-quotes-invoices/">🧾 Instant Quote™</a>
+      <a class="famcard" href="../lead-generator/">🎯 Lead Generator™</a>
+      <a class="famcard" href="../maintenance-app/">🛠️ YouMaintain™</a>
+      <a class="famcard" href="../partshunt/">🔩 PartsHunt™</a>
+      <a class="famcard" href="../poolpro-manager/">🏊 PoolPro Manager™</a>
+      <a class="famcard" href="../price-book-pro-what-should-i-charge/">💲 Price Book Pro™</a>
+      <a class="famcard" href="../quotecam/">📸 QuoteCam™</a>
+      <a class="famcard" href="../review-rocket-automatic-review-requests/">🚀 Review Rocket™</a>
+      <a class="famcard" href="../shirt-order/">👕 Shirt Order™</a>
+      <a class="famcard" href="../free-money-finder/">💰 Free Money Finder™</a>
+      <a class="famcard" href="../family-locator-stickers/">📍 FindMyThing™</a>
+    </div>
+
+    <h3>Games</h3>
+    <div class="famgrid">
+      <a class="famcard" href="../a-e-artificial-emotions-life-simulator-2/">🤖 A.E. Life Simulator™</a>
+      <a class="famcard" href="../boltpop/">⚡ BoltPop™</a>
+      <a class="famcard" href="../cratestack/">📦 CrateStack™</a>
+      <a class="famcard" href="../creeper-kart-tool-edition/">🏎️ Creeper Kart™</a>
+      <a class="famcard" href="../dahle-arcade-all-my-games/">🕹️ Dahle Arcade™</a>
+      <a class="famcard" href="../dahle-valley/">🌄 Dahle Valley™</a>
+      <a class="famcard" href="../dahledash/">🏃 DahleDash™</a>
+      <a class="famcard" href="../dragon-ball-z-vs-sonic-clash-of-speed-power/">💥 Dragon Ball Z vs Sonic</a>
+      <a class="famcard" href="../dynorun/">🦖 DynoRun™</a>
+      <a class="famcard" href="../engine-removal-step-by-step-mechanic-game/">🔧 Engine Removal™</a>
+      <a class="famcard" href="../five-nights-at-the-shop/">🌙 Five Nights at the Shop™</a>
+      <a class="famcard" href="../gearmatch/">⚙️ GearMatch™</a>
+      <a class="famcard" href="../god-of-torque/">⚡ God of Torque™</a>
+      <a class="famcard" href="../grand-tool-auto-houston/">🚗 Grand Tool Auto: Houston™</a>
+      <a class="famcard" href="../highwayhaul/">🚛 HighwayHaul™</a>
+      <a class="famcard" href="../legend-of-the-master-wrench/">🗡️ Legend of the Master Wrench™</a>
+      <a class="famcard" href="../mall-tycoon/">🏬 Mall Tycoon™</a>
+      <a class="famcard" href="../puff-puff-pass-the-rotation-game/">🎲 Puff Puff Pass™</a>
+      <a class="famcard" href="../red-wrench-redemption/">🤠 Red Wrench Redemption™</a>
+      <a class="famcard" href="../robot-lab-build-race-bridge/">🤖 Robot Lab™</a>
+      <a class="famcard" href="../the-sims-today-s-era/">🏠 The Sims — Today's Era</a>
+      <a class="famcard" href="../the-torque-ring/">💍 The Torque Ring™</a>
+      <a class="famcard" href="../the-wrencher/">🔧 The Wrencher™</a>
+      <a class="famcard" href="../tool-kombat/">🥊 Tool Kombat™</a>
+      <a class="famcard" href="../tool-warriors-dynasty-of-the-shop/">⚔️ Tool Warriors™</a>
+      <a class="famcard" href="../toolbox-tycoon/">🧰 ToolBox Tycoon™</a>
+      <a class="famcard" href="../toolcraft/">⛏️ Toolcraft™</a>
+      <a class="famcard" href="../toolcraft-evolve-starcraft-tool-edition/">🚀 ToolCraft Evolve™</a>
+      <a class="famcard" href="../toolemon-tool-edition/">🐾 Toolémon™</a>
+      <a class="famcard" href="../tooltris/">🧩 Tooltris™</a>
+      <a class="famcard" href="../torquemerge/">🔀 TorqueMerge™</a>
+      <a class="famcard" href="../towsnake/">🐍 TowSnake™</a>
+    </div>
+
+    <h3>Kids &amp; Learning</h3>
+    <div class="famgrid">
+      <a class="famcard" href="../kids-learning-adventure/">🎒 Kids Learning Adventure™</a>
+      <a class="famcard" href="../kids-tool-learning-app/">🧒 Kids Tool Learning™</a>
+      <a class="famcard" href="../reading-adventure-game/">📚 Reading Adventure Game™</a>
+      <a class="famcard" href="../scary-maze-tool-edition-kids/">👻 Scary Maze (Kids)™</a>
+      <a class="famcard" href="../tool-kids-arcade-top-5-tool-editions/">🎮 Tool Kids Arcade™</a>
+      <a class="famcard" href="../toolmaster-academy/">🎓 ToolMaster Academy™</a>
+      <a class="famcard" href="../tool-snap-tool-hunter-camera-game/">📷 Tool Snap™</a>
+    </div>
+
+    <h3>Video &amp; Social</h3>
+    <div class="famgrid">
+      <a class="famcard" href="../bloopertube/">🎬 BlooperTube™</a>
+      <a class="famcard" href="../dahletube/">📺 DahleTube™</a>
+      <a class="famcard" href="../neighborhood-video-marketplace-houston/">🏘️ Neighborhood Video Marketplace™</a>
+      <a class="famcard" href="../shopgram/">🛍️ ShopGram™</a>
+      <a class="famcard" href="../wrenchreels/">🎞️ WrenchReels™</a>
+      <a class="famcard" href="../torquetunes/">🎵 TorqueTunes™</a>
+    </div>
+
+    <h3>Everyday Tools</h3>
+    <div class="famgrid">
+      <a class="famcard" href="../nearyou-2/">📍 NearYou™</a>
+      <a class="famcard" href="../three-apps-in-one/">🧩 Three Apps in One™</a>
+      <a class="famcard" href="../wrenchword-daily/">🔤 WrenchWord Daily™</a>
+    </div>
+
+    <p style="margin-top:18px;font-size:13px;color:var(--muted)">Tool Chest Domination™ • A Dahle Mechanics™ game • <a href="#collectionPanel">Collection Tracker</a> • <a href="#chestPanel">Daily Chest</a> • <a href="../dahle-promo-hub/">Dahle Promo Hub</a></p>
+  </section>
+</div>
+
+
+<div class="familywrap">
+  <section class="housead" aria-label="Advertisement" style="background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 16px;text-align:center">
+    <div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">AD · Dahle App Family™</div>
+    <p style="margin:10px 0 0;line-height:1.5">🧰 <a href="../dahle-promo-hub/" style="font-weight:800">Explore the Dahle App Family™ — all apps in one place →</a></p>
+    <p style="margin:12px 0 0;line-height:1.5">🛒 <a href="https://www.amazon.com/?tag=dahlemechanic-20" target="_blank" rel="noopener sponsored" style="font-weight:800">Shop tools on Amazon</a></p>
+    <p style="margin:8px 0 0;font-size:12px;color:var(--muted);line-height:1.5">As an Amazon Associate, Dahle Mechanics™ earns from qualifying purchases made through the Amazon link above.</p>
+  </section>
+</div>
+
+<div class="familywrap" style="padding-bottom:28px">
+  <p style="font-size:13px;color:var(--muted);text-align:center;margin:0">Tool Chest Domination™ by Dahle Contracting (Dahle Mechanics™) · Houston, Texas · <a href="privacy.html">Privacy</a> · <a href="tel:+13465465070">Call 346-546-5070</a> · <a href="https://tinyurl.com/dahle-mechanics">Prices / Website</a></p>
+</div>
+
+<div class="overlay show" id="overlay">
+  <div class="modal">
+    <div class="kicker">42 Territories • 6 Continents • Classic Rules</div>
+    <h2 id="modalTitle">Conquer<br>The Whole World</h2>
+    <p id="modalText">You are the <strong style="color:#ff6a00">Dahle Crew (Orange)</strong>. Rival crews are fighting for the same world map. Deal out the territories, place your starting tools, then play the full classic game: reinforce, attack, fortify.</p>
+    <div class="how">
+      <div><b>0 · Setup</b><p>Territories are dealt out. Place your remaining starting tools on your own land, one tap at a time.</p></div>
+      <div><b>1 · Reinforce</b><p>Tools = territories ÷ 3 (min 3) + continent bonuses + card trades. Must trade at 5+ cards.</p></div>
+      <div><b>2 · Attack</b><p>Roll up to 3 dice vs the defender's 2. Ties go to the defender. Blitz to keep rolling.</p></div>
+      <div><b>3 · Fortify</b><p>Move tools along any connected path through your own territories, then pass the turn.</p></div>
+      <div><b>🃏 Cards</b><p>One card per turn you capture. Sets trade for escalating armies: 4, 6, 8, 10, 12, 15, +5…</p></div>
+      <div><b>🎯 Missions</b><p>In Secret Mission mode, finish your hidden objective — or conquer everything — to win.</p></div>
+    </div>
+    <label style="font-weight:700;font-size:14px;display:block;margin-bottom:6px">Rival crews</label>
+    <select id="oppSelect">
+      <option value="5">5 Rivals — Full 6-Crew War</option>
+      <option value="4">4 Rivals — 5 Crews</option>
+      <option value="3" selected>3 Rivals — Classic 4 Crews</option>
+      <option value="2">2 Rivals — 3 Crews</option>
+      <option value="1">1 Rival — Head-to-Head Duel</option>
+    </select>
+    <label style="font-weight:700;font-size:14px;display:block;margin:12px 0 6px">Game mode</label>
+    <select id="modeSelect">
+      <option value="classic" selected>Classic Domination — own all 42 territories</option>
+      <option value="mission">Secret Mission — hidden objective wins</option>
+    </select>
+    <button class="bigbtn" id="startBtn" style="margin-top:14px">🧰 Start the World War</button>
+    <button class="bigbtn" id="resumeBtn" style="margin-top:8px;background:var(--gold);color:#111;display:none">▶ Resume Saved War</button>
+    <button class="bigbtn" id="shareBtn" style="margin-top:8px;background:#3a86ff;display:none">📋 Copy My Result</button>
+    <p id="careerLine" style="font-size:13px;text-align:center;margin-top:10px"></p>
+    <p style="text-align:center;margin-top:8px"><a href="#family" onclick="document.getElementById('overlay').classList.remove('show')" style="font-weight:800">🧰 Dahle App Family™ — see all my other apps →</a></p>
+    <p style="font-size:13px;text-align:center;margin-top:6px">Starting tools by crew count — 2 crews: 40 • 3: 35 • 4: 30 • 5: 25 • 6: 20 — the classic setup.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CONTINENTS = {
+  na:{name:"North America", bonus:5, color:"#ffd23f"},
+  sa:{name:"South America", bonus:2, color:"#ff8a5c"},
+  eu:{name:"Europe", bonus:5, color:"#4cc9f0"},
+  af:{name:"Africa", bonus:3, color:"#e8b06a"},
+  as:{name:"Asia", bonus:7, color:"#51cf66"},
+  oc:{name:"Oceania", bonus:2, color:"#b197fc"},
+};
+/* Classic world board: id, name, continent, x, y, icon */
+const DEFS = [
+  ["alaska","Alaska","na",9,20,"❄️"],
+  ["nwt","Northwest Territory","na",18,13,"🦌"],
+  ["greenland","Greenland","na",33,8,"🧊"],
+  ["alberta","Alberta","na",16,27,"🌲"],
+  ["ontario","Ontario","na",27,24,"🍁"],
+  ["quebec","Quebec","na",37,23,"⚜️"],
+  ["wus","Western United States","na",17,39,"🌵"],
+  ["eus","Eastern United States","na",29,38,"🗽"],
+  ["camerica","Central America","na",20,51,"🌴"],
+  ["venezuela","Venezuela","sa",30,59,"⛽"],
+  ["peru","Peru","sa",29,71,"⛰️"],
+  ["brazil","Brazil","sa",39,68,"🌳"],
+  ["argentina","Argentina","sa",31,85,"🥩"],
+  ["iceland","Iceland","eu",44,15,"🌋"],
+  ["britain","Great Britain","eu",47,26,"👑"],
+  ["scand","Scandinavia","eu",56,13,"⚓"],
+  ["ukraine","Ukraine","eu",67,23,"🌾"],
+  ["neurope","Northern Europe","eu",56,29,"🏭"],
+  ["weurope","Western Europe","eu",47,38,"🗼"],
+  ["seurope","Southern Europe","eu",58,39,"🏛️"],
+  ["nafrica","North Africa","af",52,53,"🏜️"],
+  ["egypt","Egypt","af",63,50,"🔺"],
+  ["eafrica","East Africa","af",65,63,"🦁"],
+  ["congo","Congo","af",56,65,"🌴"],
+  ["safrica","South Africa","af",58,79,"💎"],
+  ["madagascar","Madagascar","af",69,77,"🐒"],
+  ["ural","Ural","as",73,17,"⛏️"],
+  ["siberia","Siberia","as",81,9,"🐻"],
+  ["yakutsk","Yakutsk","as",88,11,"💠"],
+  ["kamchatka","Kamchatka","as",91,15,"🌋"],
+  ["irkutsk","Irkutsk","as",86,24,"🌊"],
+  ["mongolia","Mongolia","as",84,33,"🐎"],
+  ["japan","Japan","as",91,31,"🗾"],
+  ["afghan","Afghanistan","as",74,32,"🏔️"],
+  ["china","China","as",82,43,"🐉"],
+  ["mideast","Middle East","as",68,41,"🛢️"],
+  ["india","India","as",76,47,"🐘"],
+  ["siam","Siam","as",86,51,"🐅"],
+  ["indonesia","Indonesia","oc",86,63,"🌋"],
+  ["newguinea","New Guinea","oc",91,61,"🦜"],
+  ["waus","Western Australia","oc",87,77,"🦘"],
+  ["eaus","Eastern Australia","oc",91,79,"🐨"],
+];
+/* Classic adjacency, including sea routes */
+const EDGES = [
+  ["alaska","nwt"],["alaska","alberta"],["alaska","kamchatka"],
+  ["nwt","greenland"],["nwt","alberta"],["nwt","ontario"],
+  ["greenland","ontario"],["greenland","quebec"],["greenland","iceland"],
+  ["alberta","ontario"],["alberta","wus"],
+  ["ontario","quebec"],["ontario","wus"],["ontario","eus"],
+  ["quebec","eus"],
+  ["wus","eus"],["wus","camerica"],
+  ["eus","camerica"],
+  ["camerica","venezuela"],
+  ["venezuela","peru"],["venezuela","brazil"],
+  ["peru","brazil"],["peru","argentina"],
+  ["brazil","argentina"],["brazil","nafrica"],
+  ["iceland","britain"],["iceland","scand"],
+  ["britain","scand"],["britain","neurope"],["britain","weurope"],
+  ["scand","ukraine"],["scand","neurope"],
+  ["ukraine","neurope"],["ukraine","seurope"],["ukraine","ural"],["ukraine","afghan"],["ukraine","mideast"],
+  ["neurope","weurope"],["neurope","seurope"],
+  ["weurope","seurope"],["weurope","nafrica"],
+  ["seurope","mideast"],["seurope","egypt"],["seurope","nafrica"],
+  ["nafrica","egypt"],["nafrica","eafrica"],["nafrica","congo"],
+  ["egypt","mideast"],["egypt","eafrica"],
+  ["eafrica","congo"],["eafrica","safrica"],["eafrica","madagascar"],["eafrica","mideast"],
+  ["congo","safrica"],
+  ["safrica","madagascar"],
+  ["ural","siberia"],["ural","afghan"],["ural","china"],
+  ["siberia","yakutsk"],["siberia","irkutsk"],["siberia","mongolia"],["siberia","china"],
+  ["yakutsk","irkutsk"],["yakutsk","kamchatka"],
+  ["kamchatka","irkutsk"],["kamchatka","mongolia"],["kamchatka","japan"],
+  ["irkutsk","mongolia"],
+  ["mongolia","japan"],["mongolia","china"],
+  ["afghan","china"],["afghan","india"],["afghan","mideast"],
+  ["china","india"],["china","siam"],
+  ["mideast","india"],
+  ["india","siam"],
+  ["siam","indonesia"],
+  ["indonesia","newguinea"],["indonesia","waus"],
+  ["newguinea","waus"],["newguinea","eaus"],
+  ["waus","eaus"],
+];
+const ADJ = {};
+DEFS.forEach(d=>ADJ[d[0]]=[]);
+EDGES.forEach(([a,b])=>{ADJ[a].push(b);ADJ[b].push(a)});
+
+const ALL_PLAYERS = [
+  {name:"Dahle Crew", short:"You", emoji:"🧰", color:"#ff6a00", isHuman:true},
+  {name:"Rust Bucket Brigade", short:"Rusty", emoji:"🔴", color:"#e63946", isHuman:false},
+  {name:"Bolt Bandits", short:"Bolts", emoji:"🔵", color:"#3a86ff", isHuman:false},
+  {name:"Grease Monkeys", short:"Grease", emoji:"🟢", color:"#059669", isHuman:false},
+  {name:"Purple Pistons", short:"Pistons", emoji:"🟣", color:"#9775fa", isHuman:false},
+  {name:"Golden Gears", short:"Gears", emoji:"🟡", color:"#d9a404", isHuman:false},
+];
+const CARD_TYPES = [
+  {id:"wrench", label:"🔧 Wrench", sub:"Infantry"},
+  {id:"hammer", label:"🔨 Hammer", sub:"Cavalry"},
+  {id:"drill", label:"⚡ Drill", sub:"Artillery"},
+  {id:"wild", label:"⭐ Wild Card", sub:"Any set"},
+];
+const TRADE_TABLE = [4,6,8,10,12,15];
+const START_ARMIES = {2:40, 3:35, 4:30, 5:25, 6:20};
+const MISSIONS = [
+  {desc:"Hold all of North America + South America", test:p=>continentOwned(p,"na")&&continentOwned(p,"sa")},
+  {desc:"Hold all of Europe + Oceania", test:p=>continentOwned(p,"eu")&&continentOwned(p,"oc")},
+  {desc:"Hold all of Asia + Africa", test:p=>continentOwned(p,"as")&&continentOwned(p,"af")},
+  {desc:"Hold all of North America + Oceania", test:p=>continentOwned(p,"na")&&continentOwned(p,"oc")},
+  {desc:"Hold all of Europe + South America", test:p=>continentOwned(p,"eu")&&continentOwned(p,"sa")},
+  {desc:"Hold all of Asia + South America", test:p=>continentOwned(p,"as")&&continentOwned(p,"sa")},
+  {desc:"Occupy 24 territories", test:p=>ownedBy(p).length>=24},
+  {desc:"Occupy 18 territories with 2+ tools on each", test:p=>ownedBy(p).filter(t=>t.troops>=2).length>=18},
+];
+const DICE_FACE = ["","⚀","⚁","⚂","⚃","⚄","⚅"];
+
+let S = null;
+function $(id){return document.getElementById(id)}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+function toast(msg,ms=2400){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),ms)}
+
+function buildDeck(){
+  const deck = DEFS.map((d,i)=>({terr:d[0], type:["wrench","hammer","drill"][i%3]}));
+  deck.push({terr:null,type:"wild"},{terr:null,type:"wild"});
+  return shuffle(deck);
+}
+function newGame(numOpp, missionMode){
+  const players = ALL_PLAYERS.slice(0, numOpp+1).map((p,i)=>({...p, id:i, alive:true, cards:[], mission:null}));
+  const terrs = DEFS.map(d=>({id:d[0],name:d[1],cont:d[2],x:d[3],y:d[4],icon:d[5],owner:0,troops:1}));
+  const order = shuffle([...terrs.keys()]);
+  order.forEach((ti,idx)=>{ terrs[ti].owner = idx % players.length; });
+  const startArmies = START_ARMIES[players.length];
+  S = { players, terrs, deck:buildDeck(), discard:[], tradeCount:0, current:0, phase:"setup", round:1,
+        setupLeft:0, reinforceLeft:0, bonusPlace:0, selected:null, target:null, fortifyFrom:null,
+        captured:false, lastBattle:null, gameOver:false, busy:false, missionMode:!!missionMode, live:false, daily:{captured:0,trades:0,eliminated:0,won:false} };
+  if(S.missionMode){
+    const pool = shuffle([...MISSIONS]);
+    players.forEach((p,i)=>{ p.mission = pool[i % pool.length]; });
+  }
+  players.forEach(p=>{
+    if(p.isHuman) return;
+    let left = startArmies - ownedBy(p.id).length;
+    const mine = ownedBy(p.id);
+    const borders = mine.filter(t=>ADJ[t.id].some(n=>terr(n).owner!==p.id));
+    const pool = borders.length?borders:mine;
+    for(let i=0;i<left;i++){ const t=pool[Math.floor(Math.random()*pool.length)]; if(t) t.troops++; }
+  });
+  S.setupLeft = startArmies - ownedBy(0).length;
+  logMsg(`<strong>World war started!</strong> ${players.length} crews, 42 territories dealt out, ${startArmies} starting tools each${S.missionMode?" • Secret Mission mode":""}. Place your starting tools, Dahle Crew.`,"gold");
+  renderAll();
+}
+function terr(id){return S.terrs.find(t=>t.id===id)}
+function ownedBy(pid){return S.terrs.filter(t=>t.owner===pid)}
+function continentOwned(pid, key){return S.terrs.filter(t=>t.cont===key).every(t=>t.owner===pid)}
+function reinforceCount(pid){
+  let n = Math.max(3, Math.floor(ownedBy(pid).length/3));
+  Object.keys(CONTINENTS).forEach(c=>{ if(continentOwned(pid,c)) n += CONTINENTS[c].bonus; });
+  return n;
+}
+function calcReinforce(){ S.reinforceLeft = reinforceCount(S.current); }
+function tradeValue(){ const n=S.tradeCount; return n<=6 ? TRADE_TABLE[n-1] : 15 + 5*(n-6); }
+function nextTradeValue(){ const n=S.tradeCount+1; return n<=6 ? TRADE_TABLE[n-1] : 15 + 5*(n-6); }
+
+function logMsg(html, cls=""){
+  const el=document.createElement("div"); if(cls) el.className=cls; el.innerHTML=html;
+  const log=$("log"); log.prepend(el); while(log.children.length>50) log.lastChild.remove();
+}
+
+/* ---------- CARDS ---------- */
+function findSet(cards){
+  const n=cards.length;
+  for(let i=0;i<n;i++) for(let j=i+1;j<n;j++) for(let k=j+1;k<n;k++){
+    const trio=[cards[i],cards[j],cards[k]];
+    const types=trio.filter(c=>c.type!=="wild").map(c=>c.type);
+    const distinct=new Set(types).size;
+    const hasWild=trio.some(c=>c.type==="wild");
+    if(distinct<=1 || distinct===3 || (distinct===2 && hasWild)) return [i,j,k];
+  }
+  return null;
+}
+function drawCard(p){
+  if(!S.deck.length){ S.deck=shuffle(S.discard); S.discard=[]; }
+  if(!S.deck.length) return;
+  const c=S.deck.pop(); p.cards.push(c);
+  const ct=CARD_TYPES.find(x=>x.id===c.type);
+  logMsg(`🃏 <strong>${p.name}</strong> drew a card: ${ct.label}${c.terr?` (${terr(c.terr).name})`:""}.`);
+}
+function performTrade(p){
+  const set=findSet(p.cards); if(!set) return 0;
+  const removed=set.map(i=>p.cards[i]);
+  p.cards=p.cards.filter((_,i)=>!set.includes(i));
+  removed.forEach(c=>S.discard.push(c));
+  S.tradeCount++;
+  if(p.isHuman){ S.daily.trades++; checkDaily(); }
+  const val=tradeValue();
+  removed.forEach(c=>{
+    if(c.terr){ const t=terr(c.terr); if(t.owner===p.id){ t.troops+=2; logMsg(`⭐ Territory bonus: +2 tools planted on <strong>${t.name}</strong> (matched card).`,"gold"); } }
+  });
+  logMsg(`🃏 <strong>${p.name}</strong> traded set #${S.tradeCount} for <strong>+${val} tools</strong>.`,"gold");
+  return val;
+}
+function tradeCards(){
+  const me=S.players[0]; if(!findSet(me.cards)) return;
+  const v=performTrade(me);
+  if(S.phase==="reinforce") S.reinforceLeft+=v; else S.bonusPlace+=v;
+  toast(`+${v} tools from your trade!`);
+  renderAll();
+}
+
+/* ---------- RENDER ---------- */
+function renderAll(){ renderPlayers(); renderMap(); renderZones(); renderCards(); renderMission(); $("roundNum").textContent=S.round; renderControls(); renderDaily(); renderCollection(); renderChest(); saveGame(); }
+function renderPlayers(){
+  $("players").innerHTML = S.players.map(p=>{
+    const ts=ownedBy(p.id); const tools=ts.reduce((s,t)=>s+t.troops,0);
+    return `<div class="pcard ${S.current===p.id&&p.alive&&!S.gameOver?'active':''} ${!p.alive?'dead':''}">
+      <div class="dot" style="background:${p.color}">${p.emoji}</div>
+      <div><b>${p.name}${p.isHuman?' (You)':''}</b><small>${p.alive? tools+' tools • 🃏 '+p.cards.length+' cards':'OUT — eliminated'}</small></div>
+      <div class="cnt"><strong>${ts.length}</strong><span>spots</span></div></div>`;
+  }).join("");
+  const cur=S.players[S.current];
+  $("phasePill").textContent = S.gameOver ? "Game Over" : (cur.isHuman ? `Your Move — ${phaseName()}` : `${cur.short} is playing…`);
+  $("phasePill").style.background = cur.isHuman ? "#ffc627" : cur.color;
+  $("phasePill").style.color = cur.isHuman ? "#111" : "#fff";
+}
+function phaseName(){return {setup:"Setup",reinforce:"Reinforce",attack:"Attack",fortify:"Fortify"}[S.phase]}
+function renderMap(){
+  const map=$("map");
+  map.querySelectorAll(".terr").forEach(e=>e.remove());
+  const svg=$("lines");
+  svg.innerHTML = EDGES.map(([a,b])=>{
+    const A=terr(a),B=terr(b);
+    const hot = S.selected && ((S.selected===a&&ADJ[a].includes(b))||(S.selected===b&&ADJ[b].includes(a)));
+    return `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" class="${hot?'hot':''}"/>`;
+  }).join("");
+  S.terrs.forEach(t=>{
+    const p=S.players[t.owner];
+    const el=document.createElement("div");
+    el.className="terr"+(S.selected===t.id?" selected":"")+(isTargetable(t)?" targetable":"");
+    el.style.left=t.x+"%"; el.style.top=t.y+"%"; el.style.background=p.color; el.style.borderColor=CONTINENTS[t.cont].color;
+    el.setAttribute("role","button"); el.setAttribute("aria-label",`${t.name}, ${CONTINENTS[t.cont].name}, ${p.name}, ${t.troops} tools`);
+    el.innerHTML=`<div class="tname">${t.icon} ${t.name}</div><span class="tcount">🔧 ${t.troops}</span>`;
+    el.onclick=()=>onTerrClick(t.id);
+    map.appendChild(el);
+  });
+}
+function reachableFrom(fromId){
+  const seen=new Set([fromId]); const q=[fromId];
+  while(q.length){ const cur=q.shift(); ADJ[cur].forEach(n=>{ if(terr(n).owner===S.current && !seen.has(n)){ seen.add(n); q.push(n); } }); }
+  seen.delete(fromId); return seen;
+}
+function isTargetable(t){
+  if(!S || S.gameOver || S.busy) return false;
+  const cur=S.players[S.current]; if(!cur.isHuman) return false;
+  if(S.phase==="attack" && S.selected){ const src=terr(S.selected); return src && t.owner!==S.current && ADJ[src.id].includes(t.id); }
+  if(S.phase==="fortify" && S.fortifyFrom){ return t.owner===S.current && reachableFrom(S.fortifyFrom).has(t.id); }
+  return false;
+}
+function renderZones(){
+  $("zones").innerHTML = Object.entries(CONTINENTS).map(([k,z])=>{
+    const list=S.terrs.filter(t=>t.cont===k);
+    const owners=[...new Set(list.map(t=>t.owner))];
+    const mine = owners.length===1 && owners[0]===0;
+    const holder = owners.length===1 ? S.players[owners[0]].name : "Split";
+    const myCount = list.filter(t=>t.owner===0).length;
+    return `<div class="zone ${mine?'owned':''}"><div><b><span class="chip" style="background:${z.color}"></span>${z.name}</b><br><span>${list.length} spots • Held by: ${holder}${mine?' ⭐':''} • You: ${myCount}/${list.length}</span></div><div class="bonus">+${z.bonus} tools</div></div>`;
+  }).join("");
+}
+function renderMission(){
+  const panel=$("missionPanel");
+  if(!S.missionMode){ panel.style.display="none"; return; }
+  panel.style.display="";
+  $("missionBox").innerHTML=`🎯 <strong>Your secret mission:</strong> ${S.players[0].mission.desc}.`;
+}
+function renderCards(){
+  const me=S.players[0];
+  if(!me.cards.length){ $("cards").innerHTML=`<span style="color:var(--muted);font-size:13px">No cards yet — capture a territory to draw one.</span>`; }
+  else $("cards").innerHTML = me.cards.map(c=>{
+    const ct=CARD_TYPES.find(x=>x.id===c.type);
+    return `<span class="tcard ${c.type==='wild'?'wild':''}">${ct.label}<small>${ct.sub}${c.terr?' • '+terr(c.terr).name:''}</small></span>`;
+  }).join("");
+  const setReady = !!findSet(me.cards);
+  const mustTradeAttack = me.cards.length>=6 && setReady && S.phase!=="reinforce";
+  $("tradeBtn").disabled = !(setReady && S.players[S.current].isHuman && (S.phase==="reinforce" || mustTradeAttack));
+  $("tradeBtn").textContent = setReady ? `Trade a Set for +${nextTradeValue()} Tools` : "Trade a Set";
+  $("tradeInfo").textContent = `Sets traded so far: ${S.tradeCount} • Next set is worth ${nextTradeValue()} tools.` + (me.cards.length>=5 && setReady ? " ⚠️ You hold 5+ cards — you must trade." : "");
+}
+function renderControls(){
+  const cur=S.players[S.current];
+  const title=$("ctrlTitle"), body=$("ctrlBody");
+  if(S.gameOver){ title.textContent="🏁 Game Over"; body.innerHTML=`<p>Start a fresh world war.</p><button class="bigbtn" onclick="showStart()">↻ Play Again</button>`; return; }
+  if(!cur.isHuman){ title.textContent=`${cur.emoji} ${cur.name} is playing…`; body.innerHTML=`<p>Watch the board — rival crews place, attack, and fortify on their own across all 42 territories. Your turn comes back around automatically.</p><div class="dicebox">🤖 <strong>AI turn running…</strong> battles show in the log and on the board.</div>`; return; }
+  if(S.phase==="setup"){
+    title.textContent="0 · Setup — Place Your Starting Tools";
+    body.innerHTML=`
+      <div class="hint">The 42 territories were dealt out. You have <strong style="font-size:18px">${S.setupLeft} tools</strong> left to place. Tap any of your <strong>orange</strong> territories to stack 1 tool there. Load your borders — that's where the first attacks land.</div>
+      <p style="margin-top:10px">You hold <strong>${ownedBy(0).length}</strong> territories. Rivals have already placed theirs.</p>`;
+  } else if(S.phase==="reinforce"){
+    const me=S.players[0];
+    const mustTrade = me.cards.length>=5 && !!findSet(me.cards);
+    title.textContent="1 · Reinforce — Place Your Tools";
+    body.innerHTML=`
+      <div class="hint">${mustTrade?`⚠️ <strong>You hold ${me.cards.length} cards — classic rules: you must trade a set before placing.</strong> Use the Trade button in Your Conquest Cards.`:`You have <strong style="font-size:18px">${S.reinforceLeft} tools</strong> to place. Tap any <strong>orange</strong> territory to drop 1 tool there.`}</div>
+      <p style="margin-top:10px">Territories: <strong>${ownedBy(0).length}</strong> → base ${Math.max(3,Math.floor(ownedBy(0).length/3))} tools. ${continentBonusText()}</p>
+      ${battleHtml()}
+      <button class="bigbtn" style="margin-top:10px" ${S.reinforceLeft>0||mustTrade?'disabled':''} onclick="endReinforce()">Done Placing → Attack ⚔️</button>`;
+  } else if(S.phase==="attack"){
+    const sel=S.selected?terr(S.selected):null;
+    const me=S.players[0];
+    const blocked = me.cards.length>=6 && !!findSet(me.cards);
+    title.textContent="2 · Attack — Roll For Territory";
+    body.innerHTML=`
+      <div class="hint">${blocked?`⚠️ <strong>You captured a crew's cards and now hold ${me.cards.length} — trade a set now (Conquest Cards panel), then place the bonus tools by tapping your territories.</strong>`:sel?`Attacking from <strong>${sel.icon} ${sel.name}</strong> (${sel.troops} tools). Tap a <strong>flashing enemy territory</strong> next to it, then roll.`:`Tap one of <strong>your territories with 2+ tools</strong>, then tap a neighboring enemy to target it.`}${S.bonusPlace>0?`<br>🎁 <strong>${S.bonusPlace} bonus tools to place</strong> — tap any of your territories.`:""}</div>
+      ${battleHtml()}
+      <div class="btnrow">
+        <button class="btn danger" id="rollBtn" ${canRoll()&&!blocked?'':'disabled'} onclick="doBattle(false)">🎲 Roll Attack</button>
+        <button class="btn" id="blitzBtn" ${canRoll()&&!blocked?'':'disabled'} onclick="doBattle(true)">⚡ Blitz (Auto)</button>
+      </div>
+      <button class="bigbtn" style="margin-top:8px" onclick="endAttack()">Done Attacking → Fortify →</button>
+      <p>Blitz keeps rolling until you take it or you're down to 1 tool. Ties go to the defender. Capture at least one territory this turn to draw a card.</p>`;
+  } else {
+    const src=S.fortifyFrom?terr(S.fortifyFrom):null;
+    title.textContent="3 · Fortify — Reposition Once";
+    body.innerHTML=`
+      <div class="hint">${src?`Moving from <strong>${src.icon} ${src.name}</strong> (${src.troops} tools). Tap any of your territories <strong>connected through your own land</strong> (flashing).`:`Optional: tap a territory you own, then any territory <strong>connected to it through your own territories</strong> to shift tools along the path. One move ends your turn.`}${S.bonusPlace>0?`<br>🎁 <strong>${S.bonusPlace} bonus tools to place</strong> — tap any of your territories first.`:""}</div>
+      <div id="fortifyControls"></div>
+      ${battleHtml()}
+      <button class="bigbtn" style="margin-top:10px" onclick="endTurn()">End Turn ✓</button>`;
+    if(src && S.target){ renderFortifySlider(); }
+  }
+}
+function continentBonusText(){
+  const bonuses=Object.entries(CONTINENTS).filter(([k])=>continentOwned(0,k)).map(([,z])=>`${z.name} +${z.bonus}`);
+  return bonuses.length?`Continent bonus: <strong>${bonuses.join(", ")}</strong>.`:`No full continent held yet — hold one for bonus tools.`;
+}
+function canRoll(){ return S.selected && S.target && terr(S.selected).troops>=2 && terr(S.selected).owner===0; }
+function battleHtml(){
+  const b=S.lastBattle; if(!b) return "";
+  const die=(v,cls,win)=>`<span class="die ${cls} ${win===true?'win':win===false?'lose':''}">${DICE_FACE[v]}</span>`;
+  return `<div class="dicebox">
+    <div style="font-weight:800;font-size:14px">${b.title}</div>
+    <div class="dicerow"><label>Attacker</label>${b.atk.map((v,i)=>die(v,"", b.atkWin&&b.atkWin[i])).join("")}</div>
+    <div class="dicerow"><label>Defender</label>${b.def.map((v,i)=>die(v,"def", b.defWin&&b.defWin[i])).join("")}</div>
+    <div style="font-size:13px;font-weight:700">${b.result}</div></div>`;
+}
+function renderFortifySlider(){
+  const src=terr(S.fortifyFrom), dst=terr(S.target);
+  const max=src.troops-1;
+  $("fortifyControls").innerHTML=`
+    <p>Move tools: <strong>${src.name} → ${dst.name}</strong></p>
+    <input type="range" id="fortAmt" min="1" max="${max}" value="1" oninput="document.getElementById('fortAmtLabel').textContent=this.value">
+    <p>Amount: <strong id="fortAmtLabel">1</strong> (max ${max} — must leave 1 behind)</p>
+    <button class="bigbtn" onclick="doFortify()">Move Tools →</button>`;
+}
+
+/* ---------- HUMAN ACTIONS ---------- */
+function onTerrClick(id){
+  if(S.gameOver||S.busy) return;
+  const cur=S.players[S.current]; if(!cur.isHuman) return;
+  const t=terr(id);
+  if(S.phase==="setup"){
+    if(t.owner!==0){ toast("That's not yours — tap an orange territory."); return; }
+    if(S.setupLeft<=0) return;
+    t.troops++; S.setupLeft--;
+    if(S.setupLeft<=0){ S.phase="reinforce"; calcReinforce(); logMsg(`⚔️ <strong>Setup complete.</strong> Dahle Crew reinforcement: ${S.reinforceLeft} tools.`,"gold"); }
+    renderAll(); return;
+  }
+  if(S.bonusPlace>0 && (S.phase==="attack"||S.phase==="fortify")){
+    if(t.owner!==0){ toast("Bonus tools go on your own territories."); return; }
+    t.troops++; S.bonusPlace--; renderAll(); return;
+  }
+  if(S.phase==="reinforce"){
+    if(t.owner!==0){ toast("That's not yours — tap an orange territory."); return; }
+    const me=S.players[0];
+    if(me.cards.length>=5 && findSet(me.cards)){ toast("You hold 5+ cards — trade a set first!"); return; }
+    if(S.reinforceLeft<=0){ toast("No tools left — hit Done Placing."); return; }
+    t.troops++; S.reinforceLeft--; renderAll(); return;
+  }
+  if(S.phase==="attack"){
+    if(t.owner===0){
+      if(t.troops<2){ toast(`${t.name} only has 1 tool — it can't attack.`); S.selected=null; S.target=null; }
+      else { S.selected=id; S.target=null; }
+      renderAll(); return;
+    }
+    if(S.selected && ADJ[S.selected].includes(id)){ S.target=id; renderAll(); toast(`Target: ${t.name}. Roll when ready!`); return; }
+    toast("That enemy isn't next to your selected territory.");
+    return;
+  }
+  if(S.phase==="fortify"){
+    if(t.owner!==0){ toast("You can only fortify between your own territories."); return; }
+    if(!S.fortifyFrom){ S.fortifyFrom=id; S.target=null; renderAll(); return; }
+    if(id===S.fortifyFrom){ S.fortifyFrom=null; S.target=null; renderAll(); return; }
+    if(reachableFrom(S.fortifyFrom).has(id)){ S.target=id; renderAll(); return; }
+    S.fortifyFrom=id; S.target=null; renderAll();
+  }
+}
+function endReinforce(){ if(S.reinforceLeft>0) return; const me=S.players[0]; if(me.cards.length>=5 && findSet(me.cards)) return; S.phase="attack"; S.selected=null; S.target=null; logMsg(`⚔️ <strong>You</strong> finished reinforcing. Attack phase.`); renderAll(); }
+function endAttack(){ S.phase="fortify"; S.selected=null; S.target=null; S.fortifyFrom=null; renderAll(); }
+function doFortify(){
+  const amt=parseInt($("fortAmt").value,10);
+  const src=terr(S.fortifyFrom), dst=terr(S.target);
+  src.troops-=amt; dst.troops+=amt;
+  logMsg(`🔀 You fortified: moved ${amt} tool(s) ${src.name} → ${dst.name}.`);
+  endTurn();
+}
+async function doBattle(blitz){
+  if(!canRoll()) return;
+  const me=S.players[0];
+  if(me.cards.length>=6 && findSet(me.cards)){ toast("Trade a set first — you hold 6+ cards."); return; }
+  S.busy=true; renderAll();
+  do{
+    const atkT=terr(S.selected), defT=terr(S.target);
+    if(atkT.troops<2 || defT.owner===0) break;
+    battleOnce(atkT, defT, S.players[0]);
+    renderAll();
+    if(blitz) await sleep(400);
+    if(defT.owner===0){ S.selected=defT.id; S.target=null; break; }
+    if(atkT.troops<2) break;
+  }while(blitz);
+  S.busy=false; checkEnd(); renderAll();
+}
+function rollDice(n){ return Array.from({length:n},()=>1+Math.floor(Math.random()*6)).sort((a,b)=>b-a); }
+function battleOnce(atkT, defT, attackerPlayer){
+  const aDice=Math.min(3, atkT.troops-1), dDice=Math.min(2, defT.troops);
+  const atk=rollDice(aDice), def=rollDice(dDice);
+  const defenderPlayer=S.players[defT.owner];
+  let aLoss=0,dLoss=0; const atkWin=[],defWin=[];
+  const pairs=Math.min(atk.length,def.length);
+  for(let i=0;i<pairs;i++){
+    if(atk[i]>def[i]){ dLoss++; atkWin.push(true); defWin.push(false); }
+    else { aLoss++; atkWin.push(false); defWin.push(true); }
+  }
+  atkT.troops-=aLoss; defT.troops-=dLoss;
+  let result=`${attackerPlayer.name} lost ${aLoss}, ${defenderPlayer.name} lost ${dLoss}.`;
+  let captured=false;
+  if(defT.troops<=0){
+    captured=true;
+    const prevOwner=defT.owner;
+    defT.owner=atkT.owner;
+    const move=Math.min(aDice, atkT.troops-1);
+    atkT.troops-=move; defT.troops=move;
+    result=`🏆 ${attackerPlayer.name} captured ${defT.name}! Moved ${move} tools in.`;
+    if(!S.captured){ S.captured=true; result+=` Earns a conquest card at end of turn.`; }
+    checkAlive(prevOwner, attackerPlayer);
+    if(attackerPlayer.isHuman){ S.daily.captured++; checkDaily(); }
+  }
+  S.lastBattle={title:`${atkT.icon} ${atkT.name} → ${defT.icon} ${defT.name}`, atk, def, atkWin, defWin, result};
+  logMsg(`${attackerPlayer.emoji} <strong>${attackerPlayer.name}</strong> attacked ${defT.name} from ${atkT.name} — ${result}`, captured?"gold":(aLoss>dLoss?"bad":"good"));
+  return captured;
+}
+function checkAlive(pid, killer){
+  if(ownedBy(pid).length===0 && S.players[pid].alive){
+    S.players[pid].alive=false;
+    const dead=S.players[pid];
+    logMsg(`💀 <strong>${dead.name}</strong> lost their last territory and is OUT.`,"bad");
+    toast(`${dead.name} eliminated!`);
+    if(killer && killer.isHuman){ S.daily.eliminated++; checkDaily(); }
+    if(killer && dead.cards.length){
+      killer.cards.push(...dead.cards);
+      logMsg(`🃏 <strong>${killer.name}</strong> takes ${dead.name}'s ${dead.cards.length} card(s).`, "gold");
+      dead.cards=[];
+      if(killer.isHuman && killer.cards.length>=6) toast("You hold 6+ cards — trade a set now!", 3200);
+    }
+  }
+}
+function checkMission(pid){
+  if(!S.missionMode || S.gameOver) return false;
+  const p=S.players[pid];
+  if(p.alive && p.mission && p.mission.test(pid)){
+    S.gameOver=true;
+    if(p.isHuman){
+      $("modalTitle").innerHTML="🎯 Mission Complete!";
+      $("modalText").innerHTML=`Secret mission accomplished: <strong>${p.mission.desc}</strong>. The Dahle Crew wins in ${S.round} rounds — domination not required.`;
+    } else {
+      $("modalTitle").innerHTML=`${p.name}<br>Completes Its Mission`;
+      $("modalText").innerHTML=`${p.name} secretly completed its mission: <strong>${p.mission.desc}</strong> — game over in round ${S.round}. Run it back and beat them to it.`;
+    }
+    $("startBtn").textContent="↻ Play Again";
+    $("overlay").classList.add("show");
+    onGameOver(p.isHuman);
+    return true;
+  }
+  return false;
+}
+function checkEnd(){
+  const alive=S.players.filter(p=>p.alive);
+  if(alive.length===1){
+    S.gameOver=true;
+    const w=alive[0];
+    $("modalTitle").innerHTML = w.isHuman ? "🏆 You Run<br>The Whole World!" : `${w.name}<br>Takes The World`;
+    $("modalText").innerHTML = w.isHuman ? `All 42 territories are orange. Every continent, every tool, every corner of the map. <strong>Tool Chest Domination™ — complete in ${S.round} rounds.</strong>` : `${w.name} captured all 42 territories in ${S.round} rounds. The Dahle Crew got run off the planet — start a new war and take it back.`;
+    $("startBtn").textContent="↻ Play Again";
+    $("overlay").classList.add("show");
+  } else if(!S.players[0].alive){
+    S.gameOver=true;
+    $("modalTitle").innerHTML="Wiped Out";
+    $("modalText").innerHTML=`The Dahle Crew lost its last territory in round ${S.round}. The world belongs to the rivals now — start a new game and take it back.`;
+    $("startBtn").textContent="↻ Try Again";
+    $("overlay").classList.add("show");
+  }
+  if(S.gameOver){ onGameOver(alive.length===1 && alive[0].isHuman); }
+}
+
+/* ---------- TURN FLOW ---------- */
+async function endTurn(){
+  if(S.gameOver) return;
+  const outgoing=S.players[S.current];
+  if(outgoing.isHuman) checkDaily();
+  if(S.captured && outgoing.alive){ drawCard(outgoing); }
+  if(checkMission(S.current)){ renderAll(); return; }
+  S.selected=null; S.target=null; S.fortifyFrom=null; S.captured=false; S.lastBattle=null; S.bonusPlace=0;
+  let next=S.current;
+  do{ next=(next+1)%S.players.length; if(next===0) S.round++; }while(!S.players[next].alive);
+  S.current=next; S.phase="reinforce"; calcReinforce();
+  renderAll();
+  if(S.gameOver) return;
+  maybeRunAi();
+}
+async function maybeRunAi(){
+  if(S.gameOver || S.players[S.current].isHuman) return;
+  S.busy=true; renderAll(); await sleep(650); await aiTurn(S.players[S.current]); S.busy=false; if(!S.gameOver) endTurn();
+}
+async function aiTurn(p){
+  let left=reinforceCount(p.id);
+  while(findSet(p.cards) && (p.cards.length>=5 || Math.random()<0.6)){ left+=performTrade(p); }
+  const mine=ownedBy(p.id);
+  const borders=mine.filter(t=>ADJ[t.id].some(n=>terr(n).owner!==p.id));
+  const pool=borders.length?borders:mine;
+  for(let i=0;i<left;i++){ const t=pool[Math.floor(Math.random()*pool.length)]; if(t) t.troops++; }
+  logMsg(`${p.emoji} <strong>${p.name}</strong> reinforced with ${left} tools across ${ownedBy(p.id).length} territories.`);
+  renderAll(); await sleep(550);
+  S.captured=false;
+  for(let b=0;b<7;b++){
+    if(S.gameOver) break;
+    const candidates=ownedBy(p.id).filter(t=>t.troops>=3);
+    shuffle(candidates);
+    let acted=false;
+    for(const src of candidates){
+      const targets=ADJ[src.id].map(terr).filter(t=>t.owner!==p.id && src.troops > t.troops);
+      if(!targets.length) continue;
+      targets.sort((a,b2)=>a.troops-b2.troops);
+      const dst=targets[0];
+      let guard=0;
+      while(src.troops>=2 && dst.owner!==p.id && guard<6){ battleOnce(src,dst,p); guard++; renderAll(); await sleep(380); if(checkEndEarly()) return; }
+      acted=true; break;
+    }
+    if(!acted) break;
+    if(checkEndEarly()) return;
+  }
+  const mine2=ownedBy(p.id);
+  const interior=mine2.filter(t=>t.troops>2 && ADJ[t.id].every(n=>terr(n).owner===p.id));
+  const border=mine2.filter(t=>ADJ[t.id].some(n=>terr(n).owner!==p.id)).sort((a,b)=>a.troops-b.troops)[0];
+  if(interior.length && border){
+    const src=interior.sort((a,b)=>b.troops-a.troops)[0];
+    const reach=reachableFrom(src.id);
+    if(reach.has(border.id) && src.troops>1){ const amt=src.troops-1; src.troops-=amt; border.troops+=amt; logMsg(`🔀 ${p.name} fortified ${src.name} → ${border.name} (${amt}).`); }
+  }
+  renderAll(); await sleep(350);
+}
+function checkEndEarly(){ checkEnd(); return S.gameOver; }
+
+/* ---------- COLLECTION TRACKER, DAILY CHEST & SHARE MY CHEST ---------- */
+const CHEST_KEY="tcd-chest-v1";
+function loadChest(){ try{ const c=JSON.parse(localStorage.getItem(CHEST_KEY)); if(c&&typeof c==="object") return Object.assign({lastClaim:"",streak:0,total:0,banked:0,lastReward:0},c); }catch(e){} return {lastClaim:"",streak:0,total:0,banked:0,lastReward:0}; }
+let chest = loadChest();
+function saveChest(){ try{ localStorage.setItem(CHEST_KEY, JSON.stringify(chest)); }catch(e){} }
+function rarestPiece(){
+  if(!S) return "No pieces yet";
+  const me=S.players[0];
+  const wild=me.cards.find(c=>c.type==="wild");
+  if(wild) return "⭐ Wild Card — Legendary";
+  const drill=me.cards.find(c=>c.type==="drill");
+  if(drill) return "⚡ Drill Card — Epic"+(drill.terr?" ("+terr(drill.terr).name+")":"");
+  const hammer=me.cards.find(c=>c.type==="hammer");
+  if(hammer) return "🔨 Hammer Card — Rare"+(hammer.terr?" ("+terr(hammer.terr).name+")":"");
+  const wrench=me.cards.find(c=>c.type==="wrench");
+  if(wrench) return "🔧 Wrench Card — Uncommon"+(wrench.terr?" ("+terr(wrench.terr).name+")":"");
+  const mine=ownedBy(0).slice().sort((a,b)=>b.troops-a.troops);
+  if(mine.length) return mine[0].icon+" "+mine[0].name+" — showcase stronghold ("+mine[0].troops+" tools)";
+  return "No pieces yet — capture a territory to draw one";
+}
+function collectionStats(){
+  const mine=S?ownedBy(0):[];
+  const pct=mine.length?Math.round(mine.length/42*100):0;
+  const tools=mine.reduce((s,t)=>s+t.troops,0);
+  const types=S?new Set(S.players[0].cards.map(c=>c.type)).size:0;
+  const conts=S?Object.keys(CONTINENTS).filter(k=>continentOwned(0,k)).length:0;
+  return {count:mine.length,pct,tools,types,conts,cards:S?S.players[0].cards.length:0};
+}
+function renderCollection(){
+  const el=$("collectionBox"); if(!el||!S) return;
+  const c=collectionStats();
+  el.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><strong style="font-family:'Oswald','Arial Narrow','Segoe UI',system-ui,sans-serif;font-size:30px">${c.pct}%</strong><span style="color:var(--muted);font-size:13px;font-weight:700">${c.count} of 42 territories in your chest</span></div>
+    <div class="progbar" role="progressbar" aria-valuenow="${c.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Collection completion"><i style="width:${c.pct}%"></i></div>
+    <div class="statgrid">
+      <div class="statbox"><b>🔧 ${c.tools}</b><span>Tools owned</span></div>
+      <div class="statbox"><b>🃏 ${c.cards}</b><span>Cards in hand</span></div>
+      <div class="statbox"><b>${c.types} / 4</b><span>Card types found</span></div>
+      <div class="statbox"><b>🌍 ${c.conts} / 6</b><span>Continents held</span></div>
+    </div>
+    <p style="margin-top:10px"><strong>Rarest piece:</strong> ${rarestPiece()}</p>`;
+}
+function chestClaimedToday(){ return chest.lastClaim===todayStr(); }
+function renderChest(){
+  const el=$("chestBox"); const btn=$("claimChestBtn"); if(!el||!btn) return;
+  const claimed=chestClaimedToday();
+  btn.disabled=claimed;
+  btn.textContent=claimed?"✅ Chest Opened — Back Tomorrow":"🎁 Open Today's Chest";
+  el.innerHTML=`
+    <p style="margin-top:0">${claimed?`You opened today's chest for <strong>+${chest.lastReward} bonus tools</strong>. Next chest unlocks tomorrow.`:`Today's chest is ready — free bonus tools for your war.`}</p>
+    <p>🔥 <strong>${chest.streak}-day chest streak</strong> • 🧰 ${chest.total} chest${chest.total===1?"":"s"} opened${chest.banked?` • 🎁 <strong>${chest.banked} banked tools</strong> waiting for your next war`:""}</p>
+    <p style="font-size:13px">Streak bonus: +1 extra tool per streak day (up to +7) on top of the base 3.</p>`;
+}
+function claimDailyChest(){
+  if(chestClaimedToday()){ toast("Already opened today — your next chest unlocks tomorrow."); return; }
+  const y=new Date(); y.setDate(y.getDate()-1);
+  chest.streak = (chest.lastClaim===todayStr(y)) ? chest.streak+1 : 1;
+  chest.lastClaim=todayStr(); chest.total++;
+  const reward=3+Math.min(chest.streak,7);
+  chest.lastReward=reward;
+  let where="";
+  if(S && S.live && !S.gameOver && S.players[S.current] && S.players[S.current].isHuman){
+    if(S.phase==="setup"){ S.setupLeft+=reward; where=" Added to your setup tools — tap your territories to place them."; }
+    else if(S.phase==="reinforce"){ S.reinforceLeft+=reward; where=" Added to your reinforcements — tap your territories to place them."; }
+    else { S.bonusPlace+=reward; where=" Tap any of your territories to place them."; }
+  } else {
+    chest.banked+=reward; where=" Banked — they'll be added to your starting tools in your next war.";
+  }
+  saveChest();
+  toast("🎁 Daily Chest opened! +"+reward+" tools (streak day "+chest.streak+")."+where, 3600);
+  if(typeof logMsg==="function" && S) logMsg("🎁 <strong>Daily Chest opened:</strong> +"+reward+" bonus tools (chest streak day "+chest.streak+").","gold");
+  renderAll();
+}
+function chestShareText(){
+  const c=collectionStats();
+  return "🧰 My Tool Chest Domination™ chest: "+c.pct+"% of the world in my chest ("+c.count+"/42 territories), "+c.tools+" tools owned, rarest piece: "+rarestPiece()+". Career: "+stats.wins+" wins in "+stats.games+" wars, 🔥 "+stats.streak+"-day Daily War streak, 🎁 "+chest.streak+"-day chest streak. A Dahle Mechanics™ game — Dahle App Family™.";
+}
+async function shareChest(){
+  const txt=chestShareText();
+  if(navigator.share){
+    try{ await navigator.share({title:"Tool Chest Domination™ — My Chest", text:txt}); $("shareChestNote").textContent="Shared — nice chest!"; return; }
+    catch(e){ if(e && e.name==="AbortError") return; }
+  }
+  copyText(txt, "Chest showcase copied — paste it anywhere to share!");
+  $("shareChestNote").textContent="Copied to clipboard — paste it anywhere to show off your chest.";
+}
+
+/* ---------- PERSISTENCE, CAREER STATS & DAILY WAR ---------- */
+const SAVE_KEY="tcd-save-v1", STATS_KEY="tcd-stats-v1";
+function todayStr(d){ d=d||new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function loadStats(){ try{ const s=JSON.parse(localStorage.getItem(STATS_KEY)); if(s&&typeof s==="object") return Object.assign({games:0,wins:0,bestRounds:0,streak:0,lastDaily:"",dailyDone:""},s); }catch(e){} return {games:0,wins:0,bestRounds:0,streak:0,lastDaily:"",dailyDone:""}; }
+let stats = loadStats();
+function saveStats(){ try{ localStorage.setItem(STATS_KEY, JSON.stringify(stats)); }catch(e){} }
+const DAILY_GOALS=[
+  {id:"cap5", desc:"Capture 5 territories in one war", prog:()=>[S.daily.captured,5], test:()=>S.daily.captured>=5},
+  {id:"continent", desc:"Hold a full continent at the end of your turn", prog:()=>{ const n=Object.keys(CONTINENTS).filter(k=>continentOwned(0,k)).length; return [n,1]; }, test:()=>Object.keys(CONTINENTS).some(k=>continentOwned(0,k))},
+  {id:"trades2", desc:"Trade 2 conquest-card sets in one war", prog:()=>[S.daily.trades,2], test:()=>S.daily.trades>=2},
+  {id:"elim", desc:"Eliminate a rival crew", prog:()=>[S.daily.eliminated,1], test:()=>S.daily.eliminated>=1},
+  {id:"cap10", desc:"Capture 10 territories in one war", prog:()=>[S.daily.captured,10], test:()=>S.daily.captured>=10},
+  {id:"win", desc:"Win a war — world or mission", prog:()=>[S.daily.won?1:0,1], test:()=>!!S.daily.won},
+  {id:"cap15", desc:"Capture 15 territories in one war", prog:()=>[S.daily.captured,15], test:()=>S.daily.captured>=15},
+];
+function dailyGoal(){ const d=new Date(); const start=new Date(d.getFullYear(),0,0); const doy=Math.floor((d-start)/86400000); return DAILY_GOALS[doy%DAILY_GOALS.length]; }
+function checkDaily(){
+  if(!S || !S.live) return;
+  if(stats.dailyDone===todayStr()) return;
+  const g=dailyGoal();
+  if(g.test()){
+    const y=new Date(); y.setDate(y.getDate()-1);
+    stats.streak = (stats.lastDaily===todayStr(y)) ? stats.streak+1 : 1;
+    stats.lastDaily=todayStr(); stats.dailyDone=todayStr(); saveStats();
+    toast("📅 Daily War complete! Streak: "+stats.streak+" day"+(stats.streak===1?"":"s")+" 🔥", 3400);
+    logMsg(`📅 <strong>Daily War complete:</strong> ${g.desc}. Streak is now ${stats.streak} day(s).`,"gold");
+    renderDaily();
+  }
+}
+function renderDaily(){
+  const el=$("dailyBox"); if(!el) return;
+  const g=dailyGoal(); const done=stats.dailyDone===todayStr();
+  let progTxt="";
+  if(S && S.live && !done && !S.gameOver){ try{ const pr=g.prog(); if(pr) progTxt=` • Progress so far: ${Math.min(pr[0],pr[1])}/${pr[1]}`; }catch(e){} }
+  el.innerHTML=`<p style="margin-top:0"><strong>Today's mission:</strong> ${g.desc}.${progTxt}</p>
+    <p>${done?"✅ <strong>Done today</strong> — come back tomorrow for the next Daily War.":"Complete it in any war today to grow your streak."}</p>
+    <p>🔥 <strong>${stats.streak}-day streak</strong> • 🏆 ${stats.wins} war${stats.wins===1?"":"s"} won of ${stats.games} played${stats.bestRounds?` • Fastest conquest: ${stats.bestRounds} rounds`:""}</p>`;
+}
+function saveGame(){
+  if(!S || !S.live || S.gameOver || S.busy) return;
+  if(!S.players[S.current].isHuman) return;
+  try{
+    const data={ v:1, round:S.round, current:S.current, phase:S.phase, tradeCount:S.tradeCount,
+      setupLeft:S.setupLeft, reinforceLeft:S.reinforceLeft, bonusPlace:S.bonusPlace, captured:S.captured,
+      missionMode:S.missionMode, daily:S.daily,
+      terrs:S.terrs.map(t=>({id:t.id,owner:t.owner,troops:t.troops})),
+      players:S.players.map(p=>({id:p.id,cards:p.cards,alive:p.alive,missionIdx:p.mission?MISSIONS.indexOf(p.mission):-1})),
+      deck:S.deck, discard:S.discard };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  }catch(e){}
+}
+function loadSaveData(){ try{ const d=JSON.parse(localStorage.getItem(SAVE_KEY)); return (d&&d.v===1&&Array.isArray(d.terrs)&&Array.isArray(d.players))?d:null; }catch(e){ return null; } }
+function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+function restoreSave(){
+  const d=loadSaveData(); if(!d) return false;
+  const players=ALL_PLAYERS.slice(0,d.players.length).map((p,i)=>({...p,id:i,alive:d.players[i].alive,cards:d.players[i].cards||[],mission:d.players[i].missionIdx>=0?MISSIONS[d.players[i].missionIdx]:null}));
+  const terrs=DEFS.map(df=>{ const sv=d.terrs.find(t=>t.id===df[0]); return {id:df[0],name:df[1],cont:df[2],x:df[3],y:df[4],icon:df[5],owner:sv?sv.owner:0,troops:sv?sv.troops:1}; });
+  S={ players, terrs, deck:d.deck||[], discard:d.discard||[], tradeCount:d.tradeCount||0, current:d.current||0,
+      phase:d.phase||"reinforce", round:d.round||1, setupLeft:d.setupLeft||0, reinforceLeft:d.reinforceLeft||0,
+      bonusPlace:d.bonusPlace||0, selected:null, target:null, fortifyFrom:null, captured:!!d.captured,
+      lastBattle:null, gameOver:false, busy:false, missionMode:!!d.missionMode, live:true,
+      daily:d.daily||{captured:0,trades:0,eliminated:0,won:false} };
+  $("log").innerHTML="";
+  logMsg(`▶ <strong>War resumed</strong> at round ${S.round}. Your saved board is exactly where you left it.`,"gold");
+  renderAll();
+  return true;
+}
+function onGameOver(humanWon){
+  clearSave();
+  if(humanWon){ S.daily.won=true; stats.wins++; if(!stats.bestRounds||S.round<stats.bestRounds) stats.bestRounds=S.round; saveStats(); }
+  checkDaily();
+  const sb=$("shareBtn"); sb.style.display=""; sb.textContent = humanWon ? "📋 Copy My Victory" : "📋 Copy My Result";
+  refreshModalMeta();
+}
+function shareText(){
+  const w=stats.wins, g=stats.games;
+  if(S && S.gameOver && S.players[0].alive && S.players.filter(p=>p.alive).length===1) return `🏆 I conquered all 42 territories in Tool Chest Domination™ in ${S.round} rounds! Career: ${w} wins in ${g} wars, 🔥 ${stats.streak}-day streak. A Dahle Mechanics™ game.`;
+  return `🧰 Tool Chest Domination™ — my war record: ${w} wins in ${g} wars${stats.bestRounds?`, fastest conquest ${stats.bestRounds} rounds`:""}, 🔥 ${stats.streak}-day streak. A Dahle Mechanics™ game.`;
+}
+function copyText(txt, okMsg){
+  const done=()=>toast(okMsg);
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done)); }
+  else fallbackCopy(txt,done);
+}
+function fallbackCopy(txt,done){
+  const ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); done(); }catch(e){ toast("Copy blocked — your result: "+txt, 5000); }
+  ta.remove();
+}
+function refreshModalMeta(){
+  const has=!!loadSaveData();
+  $("resumeBtn").style.display = has ? "" : "none";
+  $("careerLine").innerHTML = stats.games? `🏆 Career: <strong>${stats.wins} wins</strong> in ${stats.games} wars • 🔥 ${stats.streak}-day streak • 📅 Today's Daily War: ${dailyGoal().desc}${stats.dailyDone===todayStr()?" ✅":""}` : `📅 Today's Daily War: <strong>${dailyGoal().desc}</strong> — finish it to start a streak.`;
+}
+
+/* ---------- WIRING ---------- */
+$("tradeBtn").onclick=tradeCards;
+$("newBtn").onclick=()=>showStart();
+$("howBtn").onclick=()=>showStart(true);
+$("startBtn").onclick=()=>{
+  $("overlay").classList.remove("show");
+  $("shareBtn").style.display="none";
+  $("log").innerHTML="";
+  clearSave();
+  newGame(parseInt($("oppSelect").value,10), $("modeSelect").value==="mission");
+  S.live=true;
+  if(chest.banked>0){ const b=chest.banked; chest.banked=0; saveChest(); S.setupLeft+=b; logMsg("🎁 <strong>Daily Chest bonus applied:</strong> +"+b+" banked tools added to your setup — tap your territories to place them.","gold"); toast("🎁 +"+b+" banked Daily Chest tools added to your setup!"); }
+  stats.games++; saveStats();
+  renderAll();
+};
+$("resumeBtn").onclick=()=>{
+  if(restoreSave()){
+    $("overlay").classList.remove("show");
+    $("shareBtn").style.display="none";
+    toast("War resumed — pick up right where you left off.");
+    maybeRunAi();
+  }
+};
+$("shareBtn").onclick=()=>copyText(shareText(), "Result copied — paste it anywhere to brag!");
+$("shareBtn2").onclick=()=>copyText(shareText(), "Record copied — paste it anywhere!");
+$("claimChestBtn").onclick=claimDailyChest;
+$("shareChestBtn").onclick=shareChest;
+$("resetSaveBtn").onclick=()=>{
+  stats={games:0,wins:0,bestRounds:0,streak:0,lastDaily:"",dailyDone:""};
+  saveStats(); clearSave(); refreshModalMeta(); renderDaily();
+  toast("Save data cleared — fresh career starts now.");
+};
+function showStart(howOnly){
+  $("modalTitle").innerHTML="Conquer<br>The Whole World";
+  $("modalText").innerHTML=`You are the <strong style="color:#ff6a00">Dahle Crew (Orange)</strong>. Rival crews are fighting for the same world map. Deal out the territories, place your starting tools, then play the full classic game: reinforce, attack, fortify.`;
+  $("startBtn").textContent="🧰 Start the World War";
+  $("shareBtn").style.display="none";
+  $("overlay").classList.add("show");
+  refreshModalMeta();
+}
+// boot with a demo board behind modal
+newGame(3, false);
+refreshModalMeta();
+
+/* ---------- ON-DEVICE AUDIENCE TRACKER (static-port edition) ----------
+   Ported from the tool-chest-domination-2 space, whose audience stats lived
+   on a server. This edition keeps the same semantics — one session per page
+   load, visible-time seconds that only rise, one install counted per
+   browser, America/Chicago day buckets, Today/Yesterday/Last 7 days/All
+   time — but stores everything in localStorage on this device only.
+   Triple-tap the title (or open #owner-stats) for the owner panel. */
+const AUD_KEY="tcd-audience-v1", AUD_VISITOR="tool-chest-domination-visitor-id", AUD_INSTALL="tool-chest-domination-install-counted";
+function audDay(d){ return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).format(d||new Date()); }
+function audShift(day,delta){ const p=day.split("-").map(Number); const dt=new Date(Date.UTC(p[0],p[1]-1,p[2])); dt.setUTCDate(dt.getUTCDate()+delta); return dt.getUTCFullYear()+"-"+String(dt.getUTCMonth()+1).padStart(2,"0")+"-"+String(dt.getUTCDate()).padStart(2,"0"); }
+function audLoad(){ try{ const a=JSON.parse(localStorage.getItem(AUD_KEY)); if(a&&a.days) return a; }catch(e){} return {days:{}}; }
+function audSave(a){ try{ localStorage.setItem(AUD_KEY, JSON.stringify(a)); }catch(e){} }
+function audDayRec(a,day){ if(!a.days[day]) a.days[day]={visits:0,seconds:0,installs:0,visitors:0}; return a.days[day]; }
+(function(){
+  let visitor=""; try{ visitor=localStorage.getItem(AUD_VISITOR)||""; if(!visitor){ visitor=(crypto.randomUUID?crypto.randomUUID():"v"+Date.now()+"-"+Math.random().toString(36).slice(2)); localStorage.setItem(AUD_VISITOR,visitor); } }catch(e){ return; }
+  const startDay=audDay();
+  const a=audLoad(); const rec=audDayRec(a,startDay); rec.visits++; rec.visitors=1; audSave(a);
+  let visible=0, last=Date.now();
+  function accrue(){ const now=Date.now(); if(document.visibilityState==="visible") visible+=(now-last)/1000; last=now; }
+  function flush(){ accrue(); const a2=audLoad(); const r=audDayRec(a2,startDay); const secs=Math.floor(visible); if(secs>r.seconds) r.seconds=secs; audSave(a2); }
+  setInterval(flush,15000);
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") flush(); else last=Date.now(); });
+  window.addEventListener("pagehide",flush);
+  function countInstall(){ try{ if(localStorage.getItem(AUD_INSTALL)) return; localStorage.setItem(AUD_INSTALL,"1"); }catch(e){ return; } const a3=audLoad(); audDayRec(a3,audDay()).installs++; audSave(a3); }
+  window.addEventListener("appinstalled",countInstall);
+  if(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone===true) countInstall();
+})();
+function audPeriod(fromDay,toDay){
+  const a=audLoad(); let visits=0,seconds=0,installs=0,visitors=0;
+  Object.keys(a.days).forEach(d=>{ if((!fromDay||d>=fromDay)&&(!toDay||d<=toDay)){ const r=a.days[d]; visits+=r.visits; seconds+=r.seconds; installs+=r.installs; visitors+=r.visitors; } });
+  return {visitors,visits,installs,totalSeconds:seconds,avgSessionSeconds:visits?Math.round(seconds/visits):0};
+}
+function audStats(){ const t=audDay(); return {today:audPeriod(t,t), yesterday:audPeriod(audShift(t,-1),audShift(t,-1)), last7Days:audPeriod(audShift(t,-6),t), allTime:audPeriod(null,null)}; }
+function audFmtAvg(s){ if(s<60) return s+"s"; const m=Math.floor(s/60), r=s%60; return r?m+"m "+r+"s":m+"m"; }
+let audArmed=false, audArmTimer=null;
+function audPeriodHtml(title,st){ return `<h3 style="font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:14px;color:#ff6a00;margin:16px 0 6px">${title}</h3>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+  ${[["Visitors",st.visitors],["Visits",st.visits],["Installs",st.installs],["Avg session",audFmtAvg(st.avgSessionSeconds)]].map(x=>`<div style="background:#22262a;border:1px solid #33383e;border-radius:11px;padding:9px 10px"><b style="font-family:'Oswald',sans-serif;font-size:20px;line-height:1;display:block">${x[1]}</b><span style="font-size:11px;color:#a8adb3;text-transform:uppercase;letter-spacing:.05em;font-weight:700">${x[0]}</span></div>`).join("")}</div>`; }
+function openOwnerStats(){
+  closeOwnerStats();
+  const st=audStats();
+  const wrap=document.createElement("div"); wrap.id="ownerPanel";
+  wrap.setAttribute("role","dialog"); wrap.setAttribute("aria-label","Owner stats");
+  wrap.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:16px;z-index:80;overflow:auto";
+  wrap.innerHTML=`<div style="background:#1a1d20;color:#f4f1ea;max-width:560px;width:100%;border-radius:20px;padding:24px;border:1px solid #33383e;box-shadow:0 20px 50px rgba(0,0,0,.4)">
+    <h2 style="font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:26px;margin:0 0 4px;line-height:1">Owner Stats</h2>
+    <p style="color:#a8adb3;font-size:14px;margin:4px 0 0;line-height:1.5">Audience for Tool Chest Domination™, counted on this device by day (America/Chicago). This Store edition runs fully offline, so these numbers cover this device only — the original space counted every visitor server-side.</p>
+    ${audPeriodHtml("Today",st.today)}${audPeriodHtml("Yesterday",st.yesterday)}${audPeriodHtml("Last 7 days",st.last7Days)}${audPeriodHtml("All time",st.allTime)}
+    <p style="color:#a8adb3;font-size:13px;line-height:1.5;margin-top:16px">Installs = people who installed this web app (PWA). Store download counts will come from Microsoft Partner Center once the app is listed there.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+      <button type="button" id="audResetBtn" style="border:1px solid #e63946;background:#22262a;color:#fff;border-radius:11px;padding:10px;font-weight:700;cursor:pointer;font-size:14px;min-height:2.25rem">Reset stats</button>
+      <button type="button" onclick="closeOwnerStats()" style="border:1px solid #33383e;background:#22262a;color:#f4f1ea;border-radius:11px;padding:10px;font-weight:700;cursor:pointer;font-size:14px;min-height:2.25rem">Close</button>
+    </div></div>`;
+  document.body.appendChild(wrap);
+  $("audResetBtn").onclick=()=>{
+    if(!audArmed){ audArmed=true; $("audResetBtn").textContent="Tap again to confirm reset"; $("audResetBtn").style.background="#e63946"; clearTimeout(audArmTimer); audArmTimer=setTimeout(()=>{audArmed=false; const b=$("audResetBtn"); if(b){b.textContent="Reset stats"; b.style.background="#22262a";}},4000); return; }
+    clearTimeout(audArmTimer); audArmed=false;
+    try{ localStorage.removeItem(AUD_KEY); }catch(e){}
+    openOwnerStats();
+  };
+}
+function closeOwnerStats(){ const w=$("ownerPanel"); if(w) w.remove(); if(location.hash==="#owner-stats") history.replaceState(null,"",location.pathname+location.search); }
+(function(){
+  let taps=[];
+  document.addEventListener("click",e=>{
+    if(!e.target.closest("h1")){ taps=[]; return; }
+    const now=Date.now(); taps=taps.filter(t=>now-t<900); taps.push(now);
+    if(taps.length>=3){ taps=[]; openOwnerStats(); }
+  });
+  window.addEventListener("hashchange",()=>{ if(location.hash==="#owner-stats") openOwnerStats(); });
+  if(location.hash==="#owner-stats") openOwnerStats();
+})();
+if("serviceWorker" in navigator){ window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); }); }
+</script>
+</body>
+</html>
