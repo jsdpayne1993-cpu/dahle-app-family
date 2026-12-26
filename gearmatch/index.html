@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GearMatch™ — Match-3 Puzzle with Tools &amp; Auto Parts</title>
+<meta name="description" content="GearMatch™ is a match-3 puzzle game played with tools and auto parts on a grid: 12 shop-floor levels, a daily challenge, streaks, stars and best times. By Dahle Contracting (Dahle Mechanics™), Houston, Texas. Runs entirely on your device.">
+<meta name="theme-color" content="#20262e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#e9e7e1;--surface:#f7f5f0;--surface2:#dedbd2;--text:#1c1c1e;--dim:#6d6a61;--border:#cfccc2;--accent:#e85d04;--on-accent:#fff;--gold:#d9930d;--board:#20262e;--cell:#2b333d}
+@media (prefers-color-scheme:dark){:root{--bg:#14181d;--surface:#1f262e;--surface2:#2a323c;--text:#f4f1ea;--dim:#9aa4ad;--border:#39424d;--accent:#ff7a1a;--on-accent:#1c1005;--gold:#ffb020;--board:#0d1116;--cell:#1c232c}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Arial Narrow",system-ui,Arial,sans-serif;background:var(--bg);color:var(--text)}
+.disp{font-family:"Arial Narrow",system-ui,sans-serif;letter-spacing:.02em}
+button{font-family:inherit;cursor:pointer;color:inherit}
+main{max-width:448px;margin:0 auto;padding:0 12px 24px;min-height:100dvh;display:flex;flex-direction:column}
+.hidden{display:none!important}
+/* HUD */
+.hud{display:flex;align-items:center;gap:8px;padding-top:12px}
+.iconbtn{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--border);background:var(--surface);font-size:20px}
+.hud .ttl{flex:1;min-width:0}
+.hud h1{margin:0;font-size:24px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud .sub{font-size:12px;color:var(--dim)}
+.moves{text-align:right;flex:none}
+.moves .n{font-size:30px;font-weight:700;line-height:1;color:var(--accent)}
+.moves .l{font-size:10px;font-weight:600;letter-spacing:.15em;color:var(--dim)}
+.moves .t{font-size:11px;font-weight:600;color:var(--dim)}
+/* goal bar */
+.goalbar{margin-top:12px;border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:10px 14px}
+.goalbar .row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.goalbar .goal{font-size:14px;font-weight:600}
+.goalbar .pts{font-size:24px;font-weight:700}
+.goalbar .pts small{font-size:12px;letter-spacing:.15em;color:var(--dim)}
+.track{margin-top:8px;height:10px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.track>div{height:100%;border-radius:99px;background:var(--accent);transition:width .5s}
+.goalbar .note{margin-top:4px;font-size:11px;color:var(--dim)}
+/* board */
+.boardwrap{position:relative;margin-top:12px}
+.board{position:relative;aspect-ratio:1;width:100%;overflow:hidden;border-radius:24px;border:4px solid rgba(0,0,0,.25);box-shadow:0 10px 24px rgba(0,0,0,.35);background:var(--board);touch-action:none}
+.tile{position:absolute;padding:3px;background:none;border:0;transition:left .18s,top .18s}
+.tile .face{display:flex;height:100%;width:100%;align-items:center;justify-content:center;border-radius:22%;padding:7%;transition:transform .15s;background:var(--cell)}
+.tile svg{width:100%;height:100%;display:block}
+.tile.sel .face{box-shadow:inset 0 0 0 3px #ffd23e,0 0 14px rgba(255,210,62,.65);transform:scale(1.1)}
+.tile.hinted .face{box-shadow:inset 0 0 0 3px var(--accent)}
+@keyframes gm-pop{0%{transform:scale(1);opacity:1}35%{transform:scale(1.22) rotate(-3deg);opacity:1}100%{transform:scale(.1) rotate(10deg);opacity:0}}
+.tile.clearing{animation:gm-pop 300ms ease-in forwards;z-index:5}
+@keyframes gm-spawn{0%{transform:scale(.4)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+.tile .face.spawned{animation:gm-spawn 380ms cubic-bezier(.34,1.56,.64,1)}
+@keyframes gm-float-up{0%{transform:translate(-50%,0) scale(.7);opacity:0}18%{transform:translate(-50%,-14px) scale(1.15);opacity:1}100%{transform:translate(-50%,-64px) scale(1);opacity:0}}
+.float{position:absolute;z-index:10;font-weight:700;white-space:nowrap;pointer-events:none;animation:gm-float-up 900ms ease-out forwards;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+@keyframes gm-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.shake{animation:gm-shake 280ms ease-in-out}
+@keyframes gm-pulse-ring{0%{box-shadow:0 0 0 0 rgba(255,210,62,.55)}100%{box-shadow:0 0 0 9px rgba(255,210,62,0)}}
+.tile .face.bombpulse{animation:gm-pulse-ring 900ms ease-out infinite}
+/* result overlay */
+.overlay{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:0 24px;text-align:center;backdrop-filter:blur(2px);border-radius:20px}
+.overlay h2{margin:10px 0 0;font-size:44px;font-weight:700;color:#fff}
+.overlay p{color:rgba(255,255,255,.85);font-size:17px;margin:6px 0 0}
+.overlay .stars{display:flex;gap:6px;font-size:44px}
+.overlay .stars .on{color:#ffb020}
+.overlay .stars .off{color:rgba(255,255,255,.25)}
+@keyframes gm-star-in{0%{transform:scale(0) rotate(-40deg);opacity:0}70%{transform:scale(1.35) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+.overlay .stars span{animation:gm-star-in 450ms cubic-bezier(.34,1.56,.64,1) both}
+.overlay .btns{margin-top:20px;display:flex;flex-direction:column;gap:8px;width:100%;max-width:280px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:12px 20px;font-weight:600;font-size:16px;border:1px solid var(--border);background:var(--surface)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:transparent;font-size:22px;padding:14px 20px}
+.btn.white{background:#fff;color:#14181d;border-color:transparent}
+.btn.ghostw{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.btn.plainw{background:transparent;color:rgba(255,255,255,.8);border-color:transparent}
+/* controls */
+.controls{margin-top:12px;display:flex;gap:8px}
+.controls .btn{flex:1;padding:12px 8px}
+.controls .btn:disabled{opacity:.45}
+.foot-note{margin-top:8px;text-align:center;font-size:12px;color:var(--dim)}
+.foot-note a{color:var(--accent);font-weight:600;text-decoration:none}
+/* map screen */
+.maphead{padding-top:20px;text-align:center}
+.maphead .kicker{font-size:17px;letter-spacing:.3em;color:var(--accent);margin:0}
+.maphead h1{font-size:54px;font-weight:700;line-height:1;margin:4px 0 0;white-space:nowrap;cursor:pointer}
+.maphead h1 sup{font-size:26px;font-weight:600}
+.maphead .tag{margin-top:8px;font-size:14px;color:var(--dim)}
+.statsrow{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:20px;font-size:14px}
+.continuebtn{margin-top:20px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;background:var(--accent);color:var(--on-accent);padding:16px 20px;font-size:24px;font-weight:600;border:0;box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.dailybtn{margin-top:12px;width:100%;display:flex;align-items:center;gap:12px;border-radius:16px;border:1px solid var(--border);background:var(--surface);padding:14px 16px;text-align:left}
+.dailybtn .ic{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(232,93,4,.15);font-size:24px}
+.dailybtn .t1{font-size:20px;font-weight:600;display:flex;gap:8px;align-items:center}
+.dailybtn .done{border-radius:99px;background:rgba(16,185,129,.15);color:#059669;padding:2px 8px;font-size:12px;font-weight:700}
+.dailybtn .t2{display:block;font-size:14px;color:var(--dim)}
+.dailybtn .streak{margin-left:auto;font-weight:600;color:var(--accent);flex:none}
+h2.sec{margin:28px 0 12px;font-size:24px;font-weight:600}
+.levelgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.levelcard{border-radius:16px;border:1px solid var(--border);background:var(--surface);padding:12px 8px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.levelcard:disabled{background:var(--surface2);color:var(--dim);opacity:.7}
+.levelcard .num{font-size:30px;font-weight:700;line-height:1}
+.levelcard .nm{display:block;margin-top:4px;font-size:12px;font-weight:500;line-height:1.25}
+.levelcard .st{display:block;margin-top:6px;font-size:15px;color:var(--border);letter-spacing:2px}
+.levelcard .st .on{color:var(--gold)}
+.levelcard .gl{display:block;margin-top:4px;font-size:11px;color:var(--dim)}
+.levelcard .best{display:block;font-size:11px;font-weight:600;color:var(--accent)}
+.levelcard .bt{display:block;font-size:11px;font-weight:600;color:var(--dim)}
+.card{margin-top:16px;border-radius:16px;border:1px solid var(--border);background:var(--surface);padding:16px}
+.card h3{margin:0;font-size:20px;font-weight:600}
+.card ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--dim);line-height:1.55}
+.card li{margin:4px 0}
+.times li{display:flex;justify-content:space-between;list-style:none;font-size:14px;padding:2px 0}
+.times ul{padding:0}
+.adslot{margin-top:32px;border-radius:16px;border:1px dashed var(--border);background:var(--surface);padding:16px}
+.adslot .lbl{font-size:11px;font-weight:700;letter-spacing:.18em;color:var(--dim);margin:0}
+.adslot a{color:var(--accent);font-weight:600;text-decoration:none}
+.famgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.famgrid a{display:flex;align-items:center;gap:6px;border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:10px 12px;font-size:14px;font-weight:500;color:var(--text);text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.famtitle{margin:20px 0 8px;font-size:12px;font-weight:700;letter-spacing:.18em;color:var(--dim)}
+footer{max-width:448px;margin:0 auto;padding:0 16px 28px;font-size:13px;color:var(--dim);text-align:center;line-height:1.7}
+footer a{color:var(--accent)}
+/* owner panel */
+.ownerwrap{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:16px}
+.ownerpanel{background:var(--surface);color:var(--text);border-radius:24px;max-width:448px;width:100%;max-height:92dvh;overflow-y:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.ownerpanel h2{margin:0;font-size:24px}
+.ownerpanel dl{margin:12px 0 0}
+.ownerpanel .r{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+.ownerpanel .r b{font-size:19px}
+</style></head><body>
+<div id="app"></div>
+<footer>
+GearMatch™ by Dahle Contracting (Dahle Mechanics™) · Houston, Texas · <a href="privacy.html">Privacy</a> · <a href="tel:+13465465070">Call/text 346-546-5070</a> · <a href="https://tinyurl.com/dahle-mechanics">Website</a> · <a href="https://www.amazon.com/?tag=dahlemechanic-20" rel="sponsored noopener" target="_blank">Tools &amp; parts on Amazon (affiliate link — Dahle Mechanics™ may earn a commission)</a>
+</footer>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+"use strict";
+/* ============ GearMatch™ engine (ported from the Muse space) ============ */
+const SIZE=8,TYPES=6,GEAR=1;
+let nextId=1;
+function makeTile(type,special){return{id:nextId++,type:type,special:special||"none"}}
+function randType(rng){return Math.floor(rng()*TYPES)}
+function seededRng(seed){let a=seed>>>0;return()=>{a|=0;a=(a+0x6d2b79f5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+function seedFromDate(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function createsMatch(b,r,c,type){let n=1;for(let cc=c-1;cc>=0&&b[r]&&b[r][cc]&&b[r][cc].type===type;cc--)n++;for(let cc=c+1;cc<SIZE&&b[r]&&b[r][cc]&&b[r][cc].type===type;cc++)n++;if(n>=3)return true;n=1;for(let rr=r-1;rr>=0&&b[rr]&&b[rr][c]&&b[rr][c].type===type;rr--)n++;for(let rr=r+1;rr<SIZE&&b[rr]&&b[rr][c]&&b[rr][c].type===type;rr++)n++;return n>=3}
+function swapped(b,a,c){const n=b.map(r=>r.slice());const ta=n[a[0]][a[1]],tb=n[c[0]][c[1]];n[a[0]][a[1]]=tb;n[c[0]][c[1]]=ta;return n}
+function findMatches(b){const g=[];for(let r=0;r<SIZE;r++){let c=0;while(c<SIZE){const t=b[r][c];if(!t){c++;continue}let e=c;while(e+1<SIZE&&b[r][e+1]&&b[r][e+1].type===t.type)e++;if(e-c+1>=3){const cells=[];for(let cc=c;cc<=e;cc++)cells.push([r,cc]);g.push({cells:cells,horizontal:true,type:t.type})}c=e+1}}for(let c=0;c<SIZE;c++){let r=0;while(r<SIZE){const t=b[r][c];if(!t){r++;continue}let e=r;while(e+1<SIZE&&b[e+1][c]&&b[e+1][c].type===t.type)e++;if(e-r+1>=3){const cells=[];for(let rr=r;rr<=e;rr++)cells.push([rr,c]);g.push({cells:cells,horizontal:false,type:t.type})}r=e+1}}return g}
+function hasAnyMove(b){for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){const t=b[r][c];if(!t)continue;for(const d of[[0,1],[1,0]]){const r2=r+d[0],c2=c+d[1];if(r2>=SIZE||c2>=SIZE)continue;if(b[r2][c2]&&b[r2][c2].type===t.type)continue;if(findMatches(swapped(b,[r,c],[r2,c2])).length>0)return true}}return false}
+function generateBoard(rng){for(let att=0;att<200;att++){const b=Array.from({length:SIZE},()=>Array.from({length:SIZE},()=>null));for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){let ty=randType(rng),g=0;while(createsMatch(b,r,c,ty)&&g++<50)ty=randType(rng);b[r][c]=makeTile(ty)}if(hasAnyMove(b))return b}return Array.from({length:SIZE},(_,r)=>Array.from({length:SIZE},(_,c)=>makeTile((Math.floor(c/2)+r)%TYPES)))}
+const key=(r,c)=>r*SIZE+c;
+function resolveBoard(start,rng,focus){const steps=[];let board=start.map(r=>r.slice());for(;;){const groups=findMatches(board);if(!groups.length)break;const depth=steps.length+1;const clearedSet=new Set(),spawnAt=new Map();
+for(const g of groups){for(const cell of g.cells)clearedSet.add(key(cell[0],cell[1]));if(g.cells.length>=4){let sc;if(focus&&g.cells.some(cell=>cell[0]===focus[0]&&cell[1]===focus[1]))sc=focus;else sc=g.cells[Math.floor(g.cells.length/2)];if(sc){const kind=g.cells.length>=5?"bomb":g.horizontal?"row":"col";const ex=spawnAt.get(key(sc[0],sc[1]));if(!ex||kind==="bomb")spawnAt.set(key(sc[0],sc[1]),kind)}}}
+for(const k of spawnAt.keys())clearedSet.delete(k);
+const queue=[...clearedSet].map(k=>[Math.floor(k/SIZE),k%SIZE]),blasted=new Set();
+while(queue.length){const cell=queue.pop(),r=cell[0],c=cell[1],tile=board[r][c];if(!tile||tile.special==="none"||blasted.has(key(r,c)))continue;blasted.add(key(r,c));const eff=[];if(tile.special==="row"){for(let cc=0;cc<SIZE;cc++)eff.push([r,cc])}else if(tile.special==="col"){for(let rr=0;rr<SIZE;rr++)eff.push([rr,c])}else{for(let rr=r-1;rr<=r+1;rr++)for(let cc=c-1;cc<=c+1;cc++)if(rr>=0&&rr<SIZE&&cc>=0&&cc<SIZE)eff.push([rr,cc])}for(const e of eff){const ek=key(e[0],e[1]);if(!clearedSet.has(ek)&&!spawnAt.has(ek)){clearedSet.add(ek);queue.push(e)}}}
+const cleared=[],clearedTypes=[];let gearsCleared=0;for(const k of clearedSet){const r=Math.floor(k/SIZE),c=k%SIZE,tile=board[r][c];if(!tile)continue;cleared.push([r,c]);clearedTypes.push(tile.type);if(tile.type===GEAR)gearsCleared++}
+const points=cleared.length*10*depth;
+const next=board.map(r=>r.slice());
+for(const e of spawnAt){const r=Math.floor(e[0]/SIZE),c=e[0]%SIZE;if(next[r][c])next[r][c]=Object.assign({},next[r][c],{special:e[1]})}
+for(const k of clearedSet)next[Math.floor(k/SIZE)][k%SIZE]=null;
+for(let c=0;c<SIZE;c++){let w=SIZE-1;for(let r=SIZE-1;r>=0;r--){const tile=next[r][c];if(tile){next[w][c]=tile;if(w!==r)next[r][c]=null;w--}}for(let r=w;r>=0;r--)next[r][c]=makeTile(randType(rng))}
+steps.push({board:next,cleared:cleared,clearedTypes:clearedTypes,specialsCreated:[...spawnAt.keys()].map(k=>[Math.floor(k/SIZE),k%SIZE]),points:points,gearsCleared:gearsCleared});
+board=next;if(steps.length>30)break}return steps}
+function clearAndCollapse(board,clearedSet,rng){const next=board.map(r=>r.slice()),clearedTypes=[];for(const k of clearedSet){const r=Math.floor(k/SIZE),c=k%SIZE;if(next[r][c])clearedTypes.push(next[r][c].type);next[r][c]=null}for(let c=0;c<SIZE;c++){let w=SIZE-1;for(let r=SIZE-1;r>=0;r--){const tile=next[r][c];if(tile){next[w][c]=tile;if(w!==r)next[r][c]=null;w--}}for(let r=w;r>=0;r--)next[r][c]=makeTile(randType(rng))}return{board:next,clearedTypes:clearedTypes}}
+/* ============ Levels & daily (exact from the space) ============ */
+const LEVELS=[
+{n:1,name:"First Shift",moves:22,goal:{kind:"score",target:800},star2:1400,star3:2200},
+{n:2,name:"Grease Pit",moves:24,goal:{kind:"gears",target:14},star2:1600,star3:2600},
+{n:3,name:"Torque Bay",moves:24,goal:{kind:"score",target:1600},star2:2400,star3:3400},
+{n:4,name:"Spark Alley",moves:26,goal:{kind:"gears",target:22},star2:2400,star3:3600},
+{n:5,name:"Diesel Row",moves:26,goal:{kind:"score",target:2600},star2:3600,star3:5000},
+{n:6,name:"Lift Gate Lane",moves:28,goal:{kind:"gears",target:30},star2:3400,star3:4800},
+{n:7,name:"Hydraulic Heights",moves:28,goal:{kind:"score",target:3800},star2:5000,star3:6800},
+{n:8,name:"Axle Avenue",moves:30,goal:{kind:"gears",target:40},star2:4600,star3:6400},
+{n:9,name:"Overhaul Yard",moves:30,goal:{kind:"score",target:5200},star2:6600,star3:8800},
+{n:10,name:"Midnight Wrench",moves:32,goal:{kind:"gears",target:52},star2:6000,star3:8200},
+{n:11,name:"Full Throttle",moves:32,goal:{kind:"score",target:7000},star2:8600,star3:11200},
+{n:12,name:"Master Tech",moves:34,goal:{kind:"gears",target:68},star2:8000,star3:10800}];
+function starsFor(l,score,met){if(!met)return 0;let s=1;if(score>=l.star2)s=2;if(score>=l.star3)s=3;return s}
+function dailyFor(ds){let h=0;for(let i=0;i<ds.length;i++)h=(h*31+ds.charCodeAt(i))>>>0;const tg=[1500,2000,2500,3000,3500],mv=[24,26,28,30];return{goal:{kind:"score",target:tg[h%tg.length]},moves:mv[Math.floor(h/7)%mv.length]}}
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function yesterdayOf(ds){const d=new Date(ds+"T00:00:00Z");d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
+function fmtTime(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function fmtDur(s){s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;if(h>0)return h+"h "+m+"m "+x+"s";if(m>0)return m+"m "+x+"s";return x+"s"}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* ============ Tile art (original SVG art from the space) ============ */
+const TILE_NAMES=["Wrench","Gear","Bolt","Spark plug","Tire","Oil can"];
+const TILE_COLORS=["#ff7a1a","#2dd4bf","#ffc233","#f4506a","#7d8aa5","#a678f0"];
+function artWrench(){return '<path d="M31 8 L38 15 L33.5 21.5 A10.5 10.5 0 1 0 43 32 L58 47 A6.4 6.4 0 0 0 67 38 L52 23 A10.5 10.5 0 0 0 41.5 12.5 Z" fill="#e8ecf1" stroke="#5b6672" stroke-width="2.4" stroke-linejoin="round"/><circle cx="60.5" cy="41.5" r="3" fill="#5b6672"/>'}
+function artGear(){let s="";for(let i=0;i<8;i++){s+='<rect x="33.5" y="7" width="9" height="15" rx="2.5" fill="#dfe5ea" stroke="#57616d" stroke-width="2" transform="rotate('+(i*45)+' 38 38)"/>'}return s+'<circle cx="38" cy="38" r="19.5" fill="#e8ecf1" stroke="#57616d" stroke-width="2.4"/><circle cx="38" cy="38" r="8" fill="#14181d" stroke="#57616d" stroke-width="2.2"/><circle cx="38" cy="38" r="3" fill="#98a2ad"/>'}
+function artBolt(){return '<polygon points="38,9 62,23 62,53 38,67 14,53 14,23" fill="#e8ecf1" stroke="#5b6672" stroke-width="2.4" stroke-linejoin="round"/><circle cx="38" cy="38" r="12.5" fill="#c8cfd7" stroke="#5b6672" stroke-width="2.2"/><rect x="29" y="35.4" width="18" height="5.2" rx="2.6" fill="#5b6672" transform="rotate(-24 38 38)"/>'}
+function artSpark(){return '<rect x="34.5" y="5" width="7" height="7" rx="2" fill="#c8cfd7" stroke="#5b6672" stroke-width="1.8"/><path d="M30 13 h16 l2.5 9 h-21 Z" fill="#f4f6f8" stroke="#5b6672" stroke-width="2" stroke-linejoin="round"/><path d="M28.5 26 h19 M29.5 31.5 h17" stroke="#b9c1ca" stroke-width="2.4"/><polygon points="26,24 50,24 54,34 50,42 26,42 22,34" fill="#dfe5ea" stroke="#5b6672" stroke-width="2.2" stroke-linejoin="round"/><path d="M29 46 h18 M29.5 51 h17 M30 56 h16" stroke="#78828e" stroke-width="2.6" stroke-linecap="round"/><path d="M47 42 v14 h-9" fill="none" stroke="#5b6672" stroke-width="3.4" stroke-linecap="round"/><rect x="35.4" y="59" width="4.6" height="7" rx="1.6" fill="#98a2ad" stroke="#5b6672" stroke-width="1.6"/><path d="M38 68 l-2.4 4.4 h4 l-2.2 3.6" fill="none" stroke="#ffd23e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'}
+function artTire(){let s='<circle cx="38" cy="38" r="31" fill="#23272e" stroke="#0d0f12" stroke-width="2.5"/>';for(let i=0;i<12;i++){const a=i*Math.PI/6;s+='<line x1="'+(38+26.5*Math.cos(a)).toFixed(1)+'" y1="'+(38+26.5*Math.sin(a)).toFixed(1)+'" x2="'+(38+30*Math.cos(a+0.22)).toFixed(1)+'" y2="'+(38+30*Math.sin(a+0.22)).toFixed(1)+'" stroke="#3a4048" stroke-width="3.4" stroke-linecap="round"/>'}s+='<circle cx="38" cy="38" r="17.5" fill="#dfe5ea" stroke="#5b6672" stroke-width="2.4"/>';for(let i=0;i<5;i++){const a=i*2*Math.PI/5-Math.PI/2;s+='<circle cx="'+(38+10.5*Math.cos(a)).toFixed(1)+'" cy="'+(38+10.5*Math.sin(a)).toFixed(1)+'" r="3" fill="#78828e"/>'}return s+'<circle cx="38" cy="38" r="4.6" fill="#98a2ad" stroke="#5b6672" stroke-width="1.8"/>'}
+function artOil(){return '<path d="M40 34 L63 9 L66.5 12.5 L47 37 Z" fill="#dfe5ea" stroke="#5b6672" stroke-width="2.2" stroke-linejoin="round"/><circle cx="65" cy="10.5" r="3.4" fill="#ffd23e" stroke="#5b6672" stroke-width="1.8"/><path d="M24 30 q-9 3 -8 11" fill="none" stroke="#5b6672" stroke-width="3.6" stroke-linecap="round"/><path d="M26 34 h24 l3.5 12 v18 a6 6 0 0 1 -6 6 h-19 a6 6 0 0 1 -6 -6 v-18 Z" fill="#e8ecf1" stroke="#5b6672" stroke-width="2.4" stroke-linejoin="round"/><rect x="24" y="44" width="31" height="10" fill="#ffd23e" opacity="0.85"/><path d="M39.5 57 c3 3.6 4.4 5.8 4.4 8 a4.4 4.4 0 1 1 -8.8 0 c0 -2.2 1.4 -4.4 4.4 -8 Z" fill="#5b6672"/>'}
+const ART=[artWrench,artGear,artBolt,artSpark,artTire,artOil];
+function tileSVG(type,special){let s='<svg viewBox="0 0 76 76" aria-hidden="true">'+ART[type]();
+if(special==="row")s+='<g><rect x="4" y="59" width="68" height="13" rx="6.5" fill="#14181d" opacity="0.82"/><path d="M14 65.5 h48 M14 65.5 l6 -4.5 M14 65.5 l6 4.5 M62 65.5 l-6 -4.5 M62 65.5 l-6 4.5" stroke="#ffd23e" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>';
+if(special==="col")s+='<g><rect x="59" y="4" width="13" height="68" rx="6.5" fill="#14181d" opacity="0.82"/><path d="M65.5 14 v48 M65.5 14 l-4.5 6 M65.5 14 l4.5 6 M65.5 62 l-4.5 -6 M65.5 62 l4.5 -6" stroke="#ffd23e" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>';
+if(special==="bomb")s+='<g><circle cx="60" cy="16" r="11" fill="#14181d" opacity="0.85"/><path d="M60 10 v12 M54 16 h12 M55.8 11.8 l8.4 8.4 M64.2 11.8 l-8.4 8.4" stroke="#ff5252" stroke-width="2.4" stroke-linecap="round"/></g>';
+return s+"</svg>"}
+/* ============ Progress (localStorage, same shape/semantics as server) ============ */
+const PKEY="gearmatch-progress-v1";
+function loadProgress(){try{const p=JSON.parse(localStorage.getItem(PKEY)||"null");if(p&&typeof p==="object")return{unlockedLevel:p.unlockedLevel||1,stars:p.stars||{},best:p.best||{},bestTimes:p.bestTimes||{},streak:p.streak||0,lastDailyDate:p.lastDailyDate||null,dailyDoneDate:p.dailyDoneDate||null}}catch(e){}return{unlockedLevel:1,stars:{},best:{},bestTimes:{},streak:0,lastDailyDate:null,dailyDoneDate:null}}
+let P=loadProgress();
+function saveProgress(){try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}}
+function saveLevelResult(level,stars,score,timeSeconds){const k=String(level);if(stars>0){P.stars[k]=Math.max(P.stars[k]||0,stars);P.best[k]=Math.max(P.best[k]||0,score);if(timeSeconds!==undefined&&timeSeconds>0){const prev=P.bestTimes[k];P.bestTimes[k]=prev===undefined?timeSeconds:Math.min(prev,timeSeconds)}}P.unlockedLevel=Math.max(P.unlockedLevel,stars>0?Math.min(level+1,12):P.unlockedLevel);saveProgress()}
+function recordDaily(date){if(P.dailyDoneDate===date)return;P.streak=P.lastDailyDate===yesterdayOf(date)?P.streak+1:1;P.lastDailyDate=date;P.dailyDoneDate=date;saveProgress()}
+/* ============ Owner stats (local-only, as in the space) ============ */
+const OKEY="gearmatch-owner-stats-v1";
+function loadOwner(){try{const o=JSON.parse(localStorage.getItem(OKEY)||"null");if(o&&typeof o==="object")return{totalVisits:o.totalVisits||0,totalClicks:o.totalClicks||0,totalSeconds:o.totalSeconds||0,sessionsToday:o.sessionsToday||0,todayDate:o.todayDate||null,lastVisitAt:o.lastVisitAt||null}}catch(e){}return{totalVisits:0,totalClicks:0,totalSeconds:0,sessionsToday:0,todayDate:null,lastVisitAt:null}}
+let OS=loadOwner();
+function saveOwner(){try{localStorage.setItem(OKEY,JSON.stringify(OS))}catch(e){}}
+(function(){const t=todayStr();OS.totalVisits++;OS.sessionsToday=OS.todayDate===t?OS.sessionsToday+1:1;OS.todayDate=t;OS.lastVisitAt=Date.now();saveOwner();
+let lastPD=0;
+document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("[data-owner]"))return;lastPD=Date.now();OS.totalClicks++;saveOwner()},true);
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-owner]"))return;if(Date.now()-lastPD<700)return;OS.totalClicks++;saveOwner()},true);
+setInterval(()=>{if(document.visibilityState==="visible"){OS.totalSeconds++;saveOwner()}},1000);
+window.addEventListener("pagehide",saveOwner)})();
+/* ============ Dahle App Family (from the space) ============ */
+const FAMILY=[["Business Tools",[["BidBoard™","bidboard"],["Booked Solid™","booked-solid-booking-reminders"],["Contractor Job Board — Houston","contractor-job-board-houston"],["CrewChat™","crewchat"],["Dahle Job Cam™","dahle-job-cam"],["DahleDash™","dahledash"],["Easy Trader™","easy-trader-app"],["Instant Quote™","instant-quote-contractor-quotes-invoices"],["Lead Generator™","lead-generator"],["PartsHunt™","partshunt"],["PoolPro Manager™","poolpro-manager"],["Price Book Pro™","price-book-pro-what-should-i-charge"],["QuoteCam™","quotecam"],["Review Rocket™","review-rocket-automatic-review-requests"],["Shirt Order™","shirt-order"]]],["Games",[["A.E. Life Simulator™","a-e-artificial-emotions-life-simulator-2"],["BoltPop™","boltpop"],["CrateStack™","cratestack"],["Creeper Kart™","creeper-kart-tool-edition"],["Dahle Arcade™","dahle-arcade-all-my-games"],["Dahle Valley™","dahle-valley"],["Dragon Ball Z vs Sonic","dragon-ball-z-vs-sonic-clash-of-speed-power"],["DynoRun™","dynorun"],["Engine Removal™","engine-removal-step-by-step-mechanic-game"],["Five Nights at the Shop™","five-nights-at-the-shop"],["God of Torque™","god-of-torque"],["Grand Tool Auto: Houston™","grand-tool-auto-houston"],["HighwayHaul™","highwayhaul"],["Legend of the Master Wrench™","legend-of-the-master-wrench"],["Mall Tycoon™","mall-tycoon"],["Puff Puff Pass™","puff-puff-pass-the-rotation-game"],["Red Wrench Redemption™","red-wrench-redemption"],["Robot Lab™","robot-lab-build-race-bridge"],["The Sims — Today's Era","the-sims-today-s-era"],["The Torque Ring™","the-torque-ring"],["The Wrencher™","the-wrencher"],["Tool Chest Domination™","tool-chest-domination"],["Tool Kombat™","tool-kombat"],["Tool Snap™","tool-snap-tool-hunter-camera-game"],["Tool Warriors™","tool-warriors-dynasty-of-the-shop"],["ToolBox Tycoon™","toolbox-tycoon"],["Toolcraft™","toolcraft"],["ToolCraft Evolve™","toolcraft-evolve-starcraft-tool-edition"],["Toolémon™","toolemon-tool-edition"],["Tooltris™","tooltris"],["TorqueMerge™","torquemerge"],["TowSnake™","towsnake"]]],["Kids & Learning",[["Kids Learning Adventure™","kids-learning-adventure"],["Kids Tool Learning™","kids-tool-learning-app"],["Reading Adventure Game™","reading-adventure-game"],["Scary Maze (Kids)™","scary-maze-tool-edition-kids"],["Tool Kids Arcade™","tool-kids-arcade-top-5-tool-editions"],["ToolMaster Academy™","toolmaster-academy"]]],["Video & Social",[["Before & After Photo Maker™","before-after-trade-photo-maker"],["BlooperTube™","bloopertube"],["DahleTube™","dahletube"],["Neighborhood Video Marketplace™","neighborhood-video-marketplace-houston"],["ShopGram™","shopgram"],["TorqueTunes™","torquetunes"],["WrenchReels™","wrenchreels"]]],["Everyday Tools",[["FindMyThing™","family-locator-stickers"],["Free Money Finder™","free-money-finder"],["YouMaintain™","maintenance-app"],["NearYou™","nearyou-2"],["Three Apps in One™","three-apps-in-one"],["WrenchWord Daily™","wrenchword-daily"]]]];
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]))}
+</script>
+<script>
+"use strict";
+/* ============ Screens ============ */
+const app=document.getElementById("app");
+let screen={kind:"game",level:1}; // hook: Level 1 on screen immediately
+let session=0;
+let ownerOpen=false;
+let titleTaps=[];
+function handleTitleTap(){const now=Date.now();titleTaps=titleTaps.filter(t=>now-t<=800);titleTaps.push(now);if(titleTaps.length>=3){titleTaps=[];ownerOpen=true;render()}}
+if(location.hash.includes("owner-stats"))ownerOpen=true;
+window.addEventListener("hashchange",()=>{if(location.hash.includes("owner-stats")){ownerOpen=true;render()}});
+function totalStars(){return Object.values(P.stars).reduce((a,b)=>a+b,0)}
+function starStr(n){let s="";for(let i=1;i<=3;i++)s+='<span class="'+(i<=n?"on":"")+'">★</span>';return s}
+function render(){if(ownerOpen){renderOwner();return}
+if(screen.kind==="map")renderMap();else startGame(screen.kind==="daily"?dailyConfig():levelConfig(LEVELS[screen.level-1]))}
+function levelConfig(l){return{title:"Level "+l.n+" · "+l.name,subtitle:"Campaign",moves:l.moves,goal:l.goal,star2:l.star2,star3:l.star3,isDaily:false,levelN:l.n}}
+function dailyConfig(){const t=todayStr(),d=dailyFor(t);return{title:"Daily Challenge",subtitle:t,moves:d.moves,goal:d.goal,seed:seedFromDate(t),isDaily:true,levelN:null}}
+function renderOwner(){const avg=OS.totalVisits>0?OS.totalSeconds/OS.totalVisits:0;
+const rows=[["App","GearMatch™"],["Total visits",OS.totalVisits.toLocaleString()],["Total clicks / taps",OS.totalClicks.toLocaleString()],["Total time used",fmtDur(OS.totalSeconds)],["Average session",fmtDur(avg)],["Sessions today",(OS.todayDate===todayStr()?OS.sessionsToday:0).toLocaleString()],["Last visit",OS.lastVisitAt?new Date(OS.lastVisitAt).toLocaleString():"—"]];
+app.innerHTML='<div class="ownerwrap" data-owner="1"><div class="ownerpanel" data-owner="1"><div style="display:flex;justify-content:space-between;align-items:center"><h2 class="disp">Owner stats</h2><button class="iconbtn" id="oclose" aria-label="Close owner stats">✕</button></div><dl>'+rows.map(r=>'<div class="r"><dt style="color:var(--dim)">'+esc(r[0])+'</dt><dd style="margin:0"><b class="disp">'+esc(r[1])+"</b></dd></div>").join("")+'</dl><button class="btn" id="oreset" style="margin-top:16px">Reset counters</button><p style="font-size:12px;color:var(--dim);line-height:1.5">On-device edition: these counters live only in this device\'s local storage. The space\'s server-side audience totals (all visitors) do not exist in the standalone app — true audience and download counts come from Microsoft Partner Center once the app is Store-listed.</p></div></div>';
+document.getElementById("oclose").onclick=()=>{ownerOpen=false;render()};
+document.getElementById("oreset").onclick=()=>{OS={totalVisits:0,totalClicks:0,totalSeconds:0,sessionsToday:0,todayDate:null,lastVisitAt:null};saveOwner();renderOwner()}}
+function renderMap(){const today=todayStr(),unlocked=P.unlockedLevel,daily=dailyFor(today),dailyDone=P.dailyDoneDate===today,ts=totalStars();
+let h='<main><header class="maphead"><p class="kicker disp">DAHLE MECHANICS™ PRESENTS</p><h1 class="disp" id="mtitle">GearMatch<sup>™</sup></h1><p class="tag">Match the tools. Clear the board. Beat the clock on moves.</p></header>';
+h+='<div class="statsrow"><span>★ <strong>'+ts+'</strong> stars</span><span>🔥 <strong>'+P.streak+'</strong> day streak</span><span>🏆 Level <strong>'+unlocked+'</strong> reached</span></div>';
+h+='<button class="continuebtn disp" id="resume">▶ '+(unlocked>1||ts>0?"CONTINUE · LEVEL "+unlocked:"START · LEVEL 1")+"</button>";
+h+='<button class="dailybtn" id="daily"><span class="ic">📅</span><span><span class="t1 disp">DAILY CHALLENGE'+(dailyDone?'<span class="done">DONE ✓</span>':"")+'</span><span class="t2">Score '+daily.goal.target.toLocaleString()+" in "+daily.moves+' moves · keeps your streak alive</span></span><span class="streak">🔥 '+P.streak+"</span></button>";
+h+='<h2 class="sec disp">THE SHOP FLOOR — 12 LEVELS</h2><div class="levelgrid">';
+for(const l of LEVELS){const locked=l.n>unlocked,st=P.stars[String(l.n)]||0,best=P.best[String(l.n)],bt=P.bestTimes[String(l.n)];
+h+='<button class="levelcard" data-level="'+l.n+'" '+(locked?"disabled":"")+' aria-label="'+(locked?"Level "+l.n+" "+esc(l.name)+", locked":"Play level "+l.n+" "+esc(l.name))+'"><span class="num disp">'+(locked?"🔒":l.n)+'</span><span class="nm">'+esc(l.name)+'</span><span class="st">'+starStr(st)+'</span><span class="gl">'+(locked?"Finish level "+(l.n-1):l.goal.kind==="gears"?"Clear "+l.goal.target+" gears · "+l.moves+" moves":l.goal.target.toLocaleString()+" pts · "+l.moves+" moves")+"</span>"+(best!==undefined?'<span class="best">Best '+best.toLocaleString()+"</span>":"")+(bt!==undefined?'<span class="bt">⏱ Best time '+fmtTime(bt)+"</span>":"")+"</button>"}
+h+="</div>";
+h+='<section class="card"><h3 class="disp">🔧 HOW IT PLAYS</h3><ul><li>Tap a tile, then a neighbour — or swipe — to swap. Match 3 or more of a kind.</li><li>Match 4 to forge a <strong>line-clear wrench</strong> that wipes a whole row or column when it fires.</li><li>Match 5 to build a <strong>bomb can</strong> — match it or double-tap it to blow a 3×3 hole in the board.</li><li>Cascades multiply your score: wave 2 pays double, wave 3 triple, and up.</li></ul></section>';
+const timed=LEVELS.filter(l=>P.bestTimes[String(l.n)]!==undefined);
+if(timed.length){h+='<section class="card times"><h3 class="disp">⏱ YOUR BEST TIMES</h3><ul>'+timed.map(l=>"<li><span style='color:var(--dim)'>Level "+l.n+" · "+esc(l.name)+'</span><b class="disp">'+fmtTime(P.bestTimes[String(l.n)])+"</b></li>").join("")+'</ul><p style="font-size:12px;color:var(--dim)">Clear a level faster to beat your time — best times save automatically.</p></section>'}
+h+='<section class="adslot"><p class="lbl">AD · DAHLE APP FAMILY™</p><a href="../dahle-promo-hub/" style="display:block;margin-top:8px"><span class="disp" style="font-size:20px;font-weight:600;color:var(--text)">60+ more Dahle apps — free to play ↗</span><span style="display:block;font-size:14px;color:var(--dim);font-weight:400">Games, shop tools and everyday helpers from Dahle Mechanics™. Browse the whole family in the Promo Hub.</span></a><div style="margin-top:16px;border-top:1px solid var(--border);padding-top:12px"><a href="https://www.amazon.com/?tag=dahlemechanic-20" target="_blank" rel="noopener noreferrer sponsored">Shop tools &amp; parts on Amazon ↗</a><p style="font-size:12px;color:var(--dim);margin:4px 0 0">Affiliate disclosure: this is an Amazon affiliate link — if you buy through it, Dahle Mechanics™ may earn a commission at no extra cost to you.</p></div></section>';
+h+='<section><h2 class="sec disp">▦ DAHLE APP FAMILY™</h2><p style="font-size:14px;color:var(--dim);margin:0">Every other Dahle app, one tap away.</p><a href="../dahle-promo-hub/" style="margin-top:12px;display:flex;align-items:center;gap:12px;border-radius:16px;background:var(--accent);color:var(--on-accent);padding:14px 16px;text-decoration:none;box-shadow:0 6px 14px rgba(0,0,0,.2)"><span style="flex:1"><span class="disp" style="display:block;font-size:20px;font-weight:600">See all apps in one place — Dahle Promo Hub</span><span style="font-size:14px;opacity:.85">The full family lineup, promos and new releases.</span></span><span style="font-size:22px">↗</span></a>';
+for(const g of FAMILY){h+='<h3 class="famtitle">'+esc(g[0].toUpperCase())+'</h3><div class="famgrid">'+g[1].map(a=>'<a href="../'+a[1]+'/"><span style="flex:1;line-height:1.35">'+esc(a[0])+'</span><span style="color:var(--accent)">↗</span></a>').join("")+"</div>"}
+h+='<p style="margin-top:24px;text-align:center;font-size:12px;color:var(--dim)">GearMatch™ is part of the Dahle App Family™ by Dahle Mechanics™.</p></section></main>';
+app.innerHTML=h;
+document.getElementById("mtitle").onclick=handleTitleTap;
+document.getElementById("resume").onclick=()=>{screen={kind:"game",level:Math.min(P.unlockedLevel,12)};session++;render()};
+document.getElementById("daily").onclick=()=>{screen={kind:"daily"};session++;render()};
+app.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>{screen={kind:"game",level:+b.dataset.level};session++;render()})}
+/* ============ Game screen ============ */
+let G=null;
+function startGame(cfg){const rng=cfg.seed!==undefined?seededRng(cfg.seed):Math.random;
+G={cfg:cfg,rng:rng,board:generateBoard(cfg.seed!==undefined?seededRng(cfg.seed+1):Math.random),selected:null,busy:false,clearing:new Set(),spawned:new Set(),floats:[],score:0,gears:0,movesLeft:cfg.moves,result:null,shared:false,startAt:null,elapsed:0,finalTime:null,done:false,floatId:0,touch:null,suppress:false,shake:0,hint:null};
+clearInterval(startGame._timer);
+startGame._timer=setInterval(()=>{if(G&&!G.result&&G.startAt!==null){G.elapsed=Math.floor((Date.now()-G.startAt)/1000);const el=document.getElementById("elapsed");if(el)el.textContent=fmtTime(G.elapsed)}},500);
+renderGame()}
+function goalMet(s,g){return G.cfg.goal.kind==="score"?s>=G.cfg.goal.target:g>=G.cfg.goal.target}
+function renderGame(){const cfg=G.cfg,today=todayStr();
+const goalNow=cfg.goal.kind==="score"?G.score:G.gears,pct=Math.min(100,Math.round(goalNow/cfg.goal.target*100));
+const goalLabel=cfg.goal.kind==="score"?"Score "+cfg.goal.target.toLocaleString():"Clear "+cfg.goal.target+" gears";
+let h='<main><div class="hud"><button class="iconbtn" id="exit" aria-label="Back to level map">‹</button><div class="ttl" id="gtitle"><h1 class="disp">'+esc(cfg.title)+'</h1><p class="sub" style="margin:2px 0 0">'+(cfg.isDaily?"Daily · "+cfg.subtitle+(P.dailyDoneDate===today&&!G.result?" · already banked today — replay for fun":""):"GearMatch™ campaign")+'</p></div><div class="moves"><div class="n disp">'+G.movesLeft+'</div><div class="l">MOVES</div><div class="t">⏱ <span id="elapsed">'+fmtTime(G.elapsed)+"</span></div></div></div>";
+h+='<div class="goalbar"><div class="row"><span class="goal">'+(cfg.goal.kind==="gears"?"⚙ ":"")+goalLabel+'</span><span class="pts disp">'+G.score.toLocaleString()+' <small>PTS</small></span></div><div class="track"><div style="width:'+pct+'%"></div></div>'+(cfg.goal.kind==="score"&&G.gears>0?'<p class="note">Gears cleared so far: '+G.gears+"</p>":"")+(cfg.goal.kind==="gears"?'<p class="note">Gears cleared: '+G.gears+" of "+cfg.goal.target+"</p>":"")+"</div>";
+h+='<div class="boardwrap"><div id="boardshake"><div class="board" id="board" role="grid" aria-label="GearMatch board">';
+for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++){const t=G.board[r][c];if(!t)continue;const k=key(r,c),sel=G.selected&&G.selected[0]===r&&G.selected[1]===c,hinted=G.hint&&G.hint.some(cell=>cell[0]===r&&cell[1]===c);
+h+='<button type="button" class="tile'+(G.clearing.has(k)?" clearing":"")+(sel?" sel":"")+(hinted?" hinted":"")+'" data-r="'+r+'" data-c="'+c+'" role="gridcell" aria-label="'+TILE_NAMES[t.type]+(t.special!=="none"?", special "+t.special:"")+", row "+(r+1)+", column "+(c+1)+'" style="width:'+(100/SIZE)+"%;height:"+(100/SIZE)+"%;left:"+(c*100/SIZE)+"%;top:"+(r*100/SIZE)+'%"><span class="face'+(G.spawned.has(k)?" spawned":"")+(t.special==="bomb"?" bombpulse":"")+'" style="background:linear-gradient(145deg,'+TILE_COLORS[t.type]+"33,"+TILE_COLORS[t.type]+"14);background-color:var(--cell);box-shadow:inset 0 0 0 2px "+TILE_COLORS[t.type]+"55,inset 0 -3px 0 rgba(0,0,0,.25)\">"+tileSVG(t.type,t.special)+"</span></button>"}
+for(const f of G.floats)h+='<span class="float disp" style="left:'+f.x+"%;top:"+f.y+"%;font-size:"+(f.combo?30:22)+"px;color:"+(f.combo?"#ffd23e":"#fff")+'">'+esc(f.text)+"</span>";
+if(G.result)h+=resultHTML(goalLabel);
+h+="</div></div></div>";
+h+='<div class="controls"><button class="btn" id="hint" '+(G.busy||G.result?"disabled":"")+'>💡 Hint</button><button class="btn" id="restart" '+(G.busy?"disabled":"")+'>↻ Restart</button><button class="btn" id="map2">⌂ Map</button></div>';
+h+='<p class="foot-note">'+(cfg.levelN!==null?"Level "+cfg.levelN+" of 12 · ":"")+'Match 4 = line-clear wrench · Match 5 = bomb can · Double-tap a bomb to blow it</p><p class="foot-note"><a href="../dahle-promo-hub/">▦ More apps in the Dahle App Family™ ↗</a></p></main>';
+app.innerHTML=h;
+document.getElementById("gtitle").onclick=handleTitleTap;
+document.getElementById("exit").onclick=()=>{screen={kind:"map"};render()};
+document.getElementById("map2").onclick=()=>{screen={kind:"map"};render()};
+document.getElementById("hint").onclick=showHint;
+document.getElementById("restart").onclick=restartGame;
+const boardEl=document.getElementById("board");
+boardEl.addEventListener("pointerdown",e=>{const rect=boardEl.getBoundingClientRect(),c=Math.floor((e.clientX-rect.left)/rect.width*SIZE),r=Math.floor((e.clientY-rect.top)/rect.height*SIZE);if(r>=0&&r<SIZE&&c>=0&&c<SIZE)G.touch={r:r,c:c,x:e.clientX,y:e.clientY}});
+boardEl.addEventListener("pointerup",e=>{const t=G.touch;G.touch=null;if(!t||G.busy||G.done)return;const dx=e.clientX-t.x,dy=e.clientY-t.y,adx=Math.abs(dx),ady=Math.abs(dy),rect=boardEl.getBoundingClientRect(),th=rect.width/SIZE/3;if(Math.max(adx,ady)<th)return;let dr=0,dc=0;if(adx>ady)dc=dx>0?1:-1;else dr=dy>0?1:-1;const r2=t.r+dr,c2=t.c+dc;if(r2<0||r2>=SIZE||c2<0||c2>=SIZE)return;G.selected=null;G.suppress=true;setTimeout(()=>G.suppress=false,400);trySwap([t.r,t.c],[r2,c2])});
+boardEl.querySelectorAll(".tile").forEach(el=>el.onclick=()=>{if(G.suppress)return;onCellTap(+el.dataset.r,+el.dataset.c)});
+if(G.result)wireResult()}
+function resultHTML(goalLabel){const cfg=G.cfg;let h='<div class="overlay">';
+if(G.result.won){h+='<div class="stars" aria-label="'+G.result.stars+' of 3 stars">'+[1,2,3].map(s=>'<span class="'+(s<=G.result.stars?"on":"off")+'" style="animation-delay:'+((s-1)*160)+'ms">★</span>').join("")+"</div>";
+h+='<h2 class="disp">'+(cfg.isDaily?"DAILY DONE!":"LEVEL CLEAR!")+"</h2><p>"+G.score.toLocaleString()+" points"+(cfg.goal.kind==="gears"?" · "+G.gears+" gears cleared":"")+(G.finalTime!==null?" · cleared in "+fmtTime(G.finalTime):"")+"</p>";
+if(cfg.isDaily)h+='<p style="font-size:14px;color:rgba(255,255,255,.7)">Streak banked — come back tomorrow for the next one.</p>';
+h+='<div class="btns">'+(cfg.levelN!==null&&cfg.levelN<12?'<button class="btn primary disp" id="next">NEXT LEVEL →</button>':"")+'<button class="btn white" id="share">⤴ '+(G.shared?"Copied — paste it anywhere!":"Share my time")+'</button><button class="btn ghostw" id="again">↻ Play again</button><button class="btn plainw" id="tomap">⌂ Level map</button></div>';
+}else{h+='<h2 class="disp">OUT OF MOVES</h2><p style="max-width:280px">You scored '+G.score.toLocaleString()+" — the goal was "+esc(goalLabel.toLowerCase())+"."+(cfg.goal.kind==="gears"?" You cleared "+G.gears+" of "+cfg.goal.target+" gears.":"")+" One more run?</p>";
+h+='<div class="btns"><button class="btn primary disp" id="again">↻ TRY AGAIN</button><button class="btn white" id="share">⤴ '+(G.shared?"Copied — paste it anywhere!":"Share my time")+'</button><button class="btn ghostw" id="tomap">⌂ Level map</button></div>'}
+return h+"</div>"}
+function wireResult(){const cfg=G.cfg;
+const nx=document.getElementById("next");if(nx)nx.onclick=()=>{screen={kind:"game",level:cfg.levelN+1};session++;render()};
+const ag=document.getElementById("again");if(ag)ag.onclick=restartGame;
+const tm=document.getElementById("tomap");if(tm)tm.onclick=()=>{screen={kind:"map"};render()};
+const sh=document.getElementById("share");if(sh)sh.onclick=shareScore}
+async function shareScore(){const cfg=G.cfg,timeBit=G.result&&G.result.won&&G.finalTime!==null?" in "+fmtTime(G.finalTime):"";
+const text=cfg.isDaily?"I scored "+G.score.toLocaleString()+timeBit+" on today's GearMatch™ Daily Challenge! Can you beat my time?":"I just cleared "+cfg.title+" in GearMatch™"+timeBit+" with "+G.score.toLocaleString()+" points"+(G.result&&G.result.stars?" and "+G.result.stars+" star"+(G.result.stars>1?"s":""):"")+"! Can you beat my time?";
+try{if(navigator.share){await navigator.share({title:"GearMatch™",text:text});return}throw new Error("no share")}catch(e){try{await navigator.clipboard.writeText(text);G.shared=true;renderGame();setTimeout(()=>{G.shared=false;if(G.result)renderGame()},2000)}catch(e2){}}}
+function addFloat(text,cells,combo){if(!cells.length)return;const avgR=cells.reduce((a,cell)=>a+cell[0],0)/cells.length,avgC=cells.reduce((a,cell)=>a+cell[1],0)/cells.length,id=++G.floatId;G.floats=[...G.floats.slice(-5),{id:id,x:(avgC+0.5)/SIZE*100,y:(avgR+0.5)/SIZE*100,text:text,combo:combo}];setTimeout(()=>{if(G){G.floats=G.floats.filter(x=>x.id!==id);const b=document.getElementById("board");if(b&&!G.result)renderGame()}},950)}
+function finishIfDone(){if(G.done)return;const cfg=G.cfg;
+if(goalMet(G.score,G.gears)){G.done=true;const stars=cfg.star2!==undefined?starsFor(cfg,G.score,true):G.score>=cfg.goal.target*2?3:G.score>=Math.round(cfg.goal.target*1.4)?2:1;
+const ts=G.startAt!==null?Math.max(1,Math.round((Date.now()-G.startAt)/1000)):0;G.finalTime=ts>0?ts:null;G.result={won:true,stars:stars};
+if(cfg.isDaily)recordDaily(todayStr());else saveLevelResult(cfg.levelN,stars,G.score,ts);
+renderGame()}
+else if(G.movesLeft<=0){G.done=true;G.result={won:false,stars:0};renderGame()}}
+async function runCascade(startBoard,focus){const steps=resolveBoard(startBoard,G.rng,focus);let cur=startBoard;
+for(let i=0;i<steps.length;i++){const step=steps[i];G.clearing=new Set(step.cleared.map(cell=>key(cell[0],cell[1])));if(step.points>0)addFloat(i>0?"+"+step.points+" COMBO ×"+(i+1):"+"+step.points,step.cleared,i>0);renderGame();await sleep(310);G.clearing=new Set();G.board=step.board;G.spawned=new Set(step.specialsCreated.map(cell=>key(cell[0],cell[1])));G.score+=step.points;G.gears+=step.gearsCleared;renderGame();cur=step.board;await sleep(250);G.spawned=new Set()}
+if(!hasAnyMove(cur)){G.board=generateBoard(G.rng);addFloat("No moves — reshuffled!",[[3,3],[4,4]],false);renderGame();await sleep(200)}
+finishIfDone()}
+async function trySwap(a,b){if(G.busy||G.done)return;const ta=G.board[a[0]][a[1]],tb=G.board[b[0]][b[1]];if(!ta||!tb)return;G.busy=true;G.hint=null;const nb=swapped(G.board,a,b);G.board=nb;renderGame();await sleep(180);
+if(findMatches(nb).length===0){G.board=swapped(nb,a,b);renderGame();const sh=document.getElementById("boardshake");if(sh){sh.classList.remove("shake");void sh.offsetWidth;sh.classList.add("shake")}await sleep(200);G.busy=false;renderGame();return}
+if(G.startAt===null)G.startAt=Date.now();G.movesLeft--;await runCascade(nb,b);G.busy=false;if(!G.result)renderGame()}
+/* revert helper: swap back */
+function argumentsBoard(a,b,nb){return swapped(nb,a,b)}
+async function detonate(r,c){if(G.busy||G.done)return;const tile=G.board[r][c];if(!tile||tile.special!=="bomb")return;G.busy=true;G.hint=null;
+const clearedSet=new Set([key(r,c)]),queue=[[r,c]];
+while(queue.length){const cell=queue.pop(),cr=cell[0],cc=cell[1],isOrigin=cr===r&&cc===c,ct=G.board[cr][cc];if(!isOrigin&&(!ct||ct.special==="none"))continue;const eff=[];if(isOrigin||(ct&&ct.special==="bomb")){for(let rr=cr-1;rr<=cr+1;rr++)for(let cc2=cc-1;cc2<=cc+1;cc2++)if(rr>=0&&rr<SIZE&&cc2>=0&&cc2<SIZE)eff.push([rr,cc2])}else if(ct.special==="row"){for(let cc2=0;cc2<SIZE;cc2++)eff.push([cr,cc2])}else if(ct.special==="col"){for(let rr=0;rr<SIZE;rr++)eff.push([rr,cc])}for(const e of eff){const k=key(e[0],e[1]);if(!clearedSet.has(k)){clearedSet.add(k);queue.push(e)}}}
+const cells=[...clearedSet].map(k=>[Math.floor(k/SIZE),k%SIZE]);G.clearing=clearedSet;addFloat("BOOM +"+cells.length*10,cells,true);renderGame();await sleep(320);
+const res=clearAndCollapse(G.board,clearedSet,G.rng);G.clearing=new Set();G.board=res.board;G.score+=cells.length*10;G.gears+=res.clearedTypes.filter(t=>t===GEAR).length;if(G.startAt===null)G.startAt=Date.now();G.movesLeft--;renderGame();await sleep(240);await runCascade(res.board,null);G.busy=false;if(!G.result)renderGame()}
+function onCellTap(r,c){if(G.busy||G.done)return;
+if(G.selected&&G.selected[0]===r&&G.selected[1]===c){const tile=G.board[r][c];G.selected=null;if(tile&&tile.special==="bomb"){renderGame();detonate(r,c);return}renderGame();return}
+if(!G.selected){G.selected=[r,c];renderGame();return}
+const sr=G.selected[0],sc=G.selected[1];
+if(Math.abs(sr-r)+Math.abs(sc-c)===1){G.selected=null;trySwap([sr,sc],[r,c])}else{G.selected=[r,c];renderGame()}}
+function showHint(){if(G.busy||G.done)return;outer:for(let r=0;r<SIZE;r++)for(let c=0;c<SIZE;c++)for(const d of[[0,1],[1,0]]){const r2=r+d[0],c2=c+d[1];if(r2>=SIZE||c2>=SIZE)continue;if(G.board[r][c].type===G.board[r2][c2].type)continue;if(findMatches(swapped(G.board,[r,c],[r2,c2])).length>0){G.hint=[[r,c],[r2,c2]];renderGame();setTimeout(()=>{if(G){G.hint=null;if(!G.result)renderGame()}},2600);break outer}}}
+function restartGame(){if(G&&G.busy)return;const cfg=G.cfg;startGame(cfg)}
+render();
+</script>
+</body></html>
