@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="./icons/icon-192.png"/>
+<link rel="manifest" href="./manifest.webmanifest"/>
+<meta name="theme-color" content="#16130f"/>
+<meta name="description" content="BidBoard™ — contractor bid tracker for Dahle Mechanics™, Houston. Track bids out, follow-ups due, wins and pipeline value. Your board lives on your device."/>
+<title>BidBoard™</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf7f2; --surface:#ffffff; --surface-alt:#f3ede2; --text:#16130f; --dim:#6b6257;
+  --border:#e7e0d4; --accent:#ea580c; --on-accent:#ffffff; --radius:12px;
+  --hero-bg:#16130f; --hero-text:#faf7f2;
+  --green-bg:#dcfce7; --green-text:#166534; --red-bg:#fee2e2; --red-text:#b91c1c;
+  --orange-bg:#ffedd5; --orange-text:#9a3412; --neutral-bg:#e5e5e5; --neutral-text:#525252;
+  --banner-bg:#fef2f2; --danger:#dc2626;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14110d; --surface:#211c16; --surface-alt:#2a241c; --text:#f5efe6; --dim:#a89c8b;
+    --border:#3a332a; --accent:#f97316; --on-accent:#1a0e02;
+    --hero-bg:#211c16; --hero-text:#f5efe6;
+    --green-bg:#14532d; --green-text:#bbf7d0; --red-bg:#450a0a; --red-text:#fca5a5;
+    --orange-bg:#431407; --orange-text:#fdba74; --neutral-bg:#404040; --neutral-text:#d4d4d4;
+    --banner-bg:#450a0a;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Barlow,system-ui,sans-serif}
+body{padding-bottom:env(safe-area-inset-bottom,0px)}
+button{cursor:pointer;font-family:inherit;min-height:40px}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+label{font-size:13px;font-weight:600;color:var(--dim);display:block;margin:0 0 5px}
+.wrap{max-width:48rem;margin:0 auto;padding:14px 16px 7rem}
+.disp{font-family:"Barlow Condensed",Barlow,sans-serif}
+/* ---------- hero ---------- */
+.hero{background:var(--hero-bg);color:var(--hero-text);border-radius:24px;padding:22px 22px 18px;position:relative;overflow:hidden}
+.hero .eyebrow{color:#fb923c;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.hero .total{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:64px;line-height:1;margin:6px 0 2px}
+.hero .sub{opacity:.75;font-size:15px}
+.hero .badge{position:absolute;top:18px;right:18px;background:var(--danger);color:#fff;border-radius:14px;padding:8px 12px;text-align:center;line-height:1.05}
+.hero .badge b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:26px}
+.hero .badge span{font-size:10px;font-weight:700;letter-spacing:.08em}
+.hero .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.hero .tile{background:rgba(255,255,255,.10);border-radius:14px;padding:10px 12px}
+.hero .tile b{font-family:"Barlow Condensed",sans-serif;font-size:22px;display:block;line-height:1.05}
+.hero .tile span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.hero .review{margin-top:14px;width:100%;background:var(--accent);color:var(--on-accent);border:none;border-radius:12px;font-weight:700;font-size:16px;padding:12px}
+@media (prefers-color-scheme: dark){ .hero .tile{background:rgba(255,255,255,.07)} }
+/* ---------- heading / filters ---------- */
+.headrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px}
+h1.board{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;font-size:30px;margin:0;letter-spacing:.02em}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:7px}
+.btn svg{width:16px;height:16px;flex:none}
+.btn.accent{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.btn.green{color:#15803d}
+@media (prefers-color-scheme: dark){ .btn.green{color:#4ade80} }
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.55;cursor:default}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.pill{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:600;min-height:36px}
+.pill.active{background:#16130f;color:#faf7f2;border-color:#16130f}
+@media (prefers-color-scheme: dark){ .pill.active{background:#f5efe6;color:#16130f;border-color:#f5efe6} }
+.pill .n{opacity:.65;font-weight:700}
+/* ---------- cards ---------- */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 3px rgba(20,16,8,.07);padding:16px;margin:0 0 14px}
+.card .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.card .cust{font-size:18px;font-weight:600;line-height:1.25}
+.card .job{font-size:14px;color:var(--dim)}
+.card .loc{font-size:13.5px;color:var(--dim);display:flex;align-items:center;gap:4px;margin-top:2px}
+.card .loc svg{width:13px;height:13px}
+.card .amt{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:30px;line-height:1;text-align:right;white-space:nowrap}
+.star{background:none;border:none;padding:4px;min-height:0;color:#d6cfc2}
+.star.on{color:#f59e0b}
+.star svg{width:22px;height:22px;display:block}
+.count{border-radius:999px;font-size:12.5px;font-weight:700;padding:4px 10px;white-space:nowrap;display:inline-block;margin-top:6px}
+.count.red{background:var(--danger);color:#fff}
+.count.amber{background:#f59e0b;color:#1a0e02}
+.count.green{background:#15803d;color:#fff}
+.count.neutral{background:#737373;color:#fff}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px;font-size:13.5px;color:var(--dim)}
+.meta .m{display:inline-flex;align-items:center;gap:5px}
+.meta svg{width:14px;height:14px}
+.chip{border-radius:999px;font-size:12px;font-weight:700;padding:3px 9px}
+.chip.won{background:var(--green-bg);color:var(--green-text)}
+.chip.follow_up_due{background:var(--red-bg);color:var(--red-text)}
+.chip.sent{background:var(--orange-bg);color:var(--orange-text)}
+.chip.lost,.chip.expired{background:var(--neutral-bg);color:var(--neutral-text)}
+.banner{background:var(--banner-bg);color:var(--red-text);border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:600;margin-top:12px}
+.notes{color:var(--dim);font-size:14px;margin:12px 0 0;line-height:1.45}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.actions .btn{min-height:38px;padding:7px 12px;font-size:13.5px}
+.history{border-top:1px solid var(--border);margin-top:14px;padding-top:10px}
+.history .row{font-size:14px;padding:4px 0;color:var(--text)}
+.history .row b{color:var(--dim);font-weight:600;margin-right:8px}
+.empty{background:var(--surface);border:1px dashed var(--border);border-radius:16px;padding:26px 18px;text-align:center;color:var(--dim)}
+.empty b{color:var(--text);display:block;font-size:16px;margin-bottom:4px}
+.err{color:var(--danger);font-size:13.5px;font-weight:600;margin-top:10px}
+/* ---------- form ---------- */
+.formcard{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;margin:0 0 16px;box-shadow:0 1px 3px rgba(20,16,8,.07)}
+.formcard h2{margin:0 0 14px;font-size:19px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){ .grid2{grid-template-columns:1fr} }
+.field{margin-bottom:12px}
+.formrow{display:flex;gap:10px;margin-top:6px}
+.formrow .accent{flex:1}
+/* ---------- family / ad / footer ---------- */
+.section-h{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:700;margin:26px 0 12px}
+.section-h svg{width:20px;height:20px;color:var(--accent)}
+.featured{display:block;background:var(--hero-bg);color:var(--hero-text);border-radius:16px;padding:16px 18px;text-decoration:none;margin-bottom:14px}
+.featured b{font-size:16.5px;display:block}
+.featured span{opacity:.75;font-size:13.5px}
+.famgroup{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:16px 0 8px}
+.famgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (min-width:640px){ .famgrid{grid-template-columns:repeat(3,1fr)} }
+.famtile{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--text);font-size:13.5px;font-weight:600}
+.famtile svg{width:14px;height:14px;color:var(--dim);flex:none}
+.ad{border:1.5px dashed var(--border);background:var(--surface-alt);border-radius:16px;padding:16px 18px;margin-top:26px}
+.ad .label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.ad a{color:var(--text);text-decoration:none}
+.ad h3{margin:6px 0 4px;font-size:17px}
+.ad p{margin:0;color:var(--dim);font-size:14px}
+.footer{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px 18px;text-align:center;margin-top:22px}
+.footer .fname{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;font-size:20px;letter-spacing:.03em}
+.footer .fsub{color:var(--dim);font-size:14px;margin:3px 0 14px}
+.footer .call{display:inline-block;background:var(--accent);color:var(--on-accent);border-radius:12px;padding:11px 20px;font-weight:700;text-decoration:none;font-size:15.5px}
+.footer .flinks{margin-top:14px;font-size:14px}
+.footer .flinks a{color:var(--accent);font-weight:600;text-decoration:none;display:block;margin-top:7px}
+.footer .disc{color:var(--dim);font-size:12.5px;margin-top:12px;line-height:1.5}
+/* ---------- owner panel ---------- */
+.modal{position:fixed;inset:0;background:rgba(10,8,5,.55);display:none;align-items:flex-start;justify-content:center;padding:22px 14px;z-index:50;overflow:auto}
+.modal.open{display:flex}
+.sheet{background:var(--surface);border-radius:18px;max-width:30rem;width:100%;padding:20px;border:1px solid var(--border)}
+.sheet h2{margin:0 0 4px;font-size:19px}
+.sheet .x{float:right;background:none;border:none;font-size:20px;color:var(--dim);min-height:0;padding:2px 6px}
+.period{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-top:12px}
+.period b{font-size:14px;letter-spacing:.05em;text-transform:uppercase}
+.period .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;text-align:center}
+.period .stats b{font-size:19px;display:block;letter-spacing:0;text-transform:none}
+.period .stats span{font-size:11px;color:var(--dim);font-weight:700;text-transform:uppercase}
+.sheet .note{color:var(--dim);font-size:12.5px;line-height:1.5;margin-top:12px}
+.sheet .rowbtns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <!-- ================= HERO / DASHBOARD ================= -->
+  <section class="hero" id="hero" aria-label="Bid pipeline dashboard">
+    <div class="badge" id="heroBadge" hidden><b id="badgeCount">0</b><span>FOLLOW-UPS<br/>DUE TODAY</span></div>
+    <div class="eyebrow">⊕ Money on the table</div>
+    <div class="total" id="heroTotal">$0</div>
+    <div class="sub" id="heroSub">0 open bids out · $0 won so far</div>
+    <div class="tiles">
+      <div class="tile"><b id="tileStreak">0</b><span>Day streak</span></div>
+      <div class="tile"><b id="tileWin">—</b><span id="tileWinSub">Win rate</span></div>
+      <div class="tile"><b id="tileOverdue">0</b><span>Past deadline</span></div>
+    </div>
+    <button class="review" id="reviewBtn" hidden></button>
+  </section>
+
+  <!-- ================= HEADING + FORM ================= -->
+  <div class="headrow">
+    <h1 class="board">BidBoard™</h1>
+    <button class="btn accent" id="newBidBtn"></button>
+  </div>
+
+  <form class="formcard" id="bidForm" hidden novalidate>
+    <h2 id="formTitle">New bid</h2>
+    <div class="grid2">
+      <div class="field"><label for="fCustomer">Customer *</label><input id="fCustomer" type="text" maxlength="120" placeholder="e.g. Gulf Coast Logistics" autocomplete="off"/></div>
+      <div class="field"><label for="fJob">Job type *</label><input id="fJob" type="text" maxlength="160" placeholder="e.g. DOT brake job — 3 semis" autocomplete="off"/></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="fLocation">Location</label><input id="fLocation" type="text" maxlength="120" placeholder="e.g. Pasadena" autocomplete="off"/></div>
+      <div class="field"><label for="fAmount">Bid amount ($) *</label><input id="fAmount" type="number" min="0" step="0.01" placeholder="0"/></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="fSent">Date sent</label><input id="fSent" type="date"/></div>
+      <div class="field"><label for="fDeadline">Deadline</label><input id="fDeadline" type="date"/></div>
+    </div>
+    <div class="field"><label for="fStatus">Status</label>
+      <select id="fStatus">
+        <option value="sent">Sent</option>
+        <option value="follow_up_due">Follow-up due</option>
+        <option value="won">Won</option>
+        <option value="lost">Lost</option>
+        <option value="expired">Expired</option>
+      </select>
+    </div>
+    <div class="field"><label for="fNotes">Notes</label><textarea id="fNotes" rows="2" maxlength="1000" placeholder="Anything to remember about this bid…"></textarea></div>
+    <div class="err" id="formErr" role="alert" hidden></div>
+    <div class="formrow">
+      <button type="submit" class="btn accent" id="formSubmit">Add bid</button>
+      <button type="button" class="btn" id="formCancel">Cancel</button>
+    </div>
+  </form>
+
+  <!-- ================= FILTERS + BOARD ================= -->
+  <div class="filters" id="filters" role="group" aria-label="Filter bids by status"></div>
+  <div id="board"><div class="empty">Loading bids…</div></div>
+
+  <!-- ================= FAMILY DIRECTORY ================= -->
+  <section id="dahle-app-family">
+    <div class="section-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dahle App Family™</div>
+    <a class="featured" href="../dahle-promo-hub/"><b>Dahle Promo Hub</b><span>See all apps in one place — Dahle Promo Hub</span></a>
+    <div id="famGroups"></div>
+  </section>
+
+  <!-- ================= HOUSE AD ================= -->
+  <aside class="ad" aria-label="Advertisement">
+    <div class="label">AD · Dahle App Family™</div>
+    <a href="../dahle-promo-hub/"><h3>One hub, every Dahle app</h3>
+    <p>Games, business tools, and everyday apps from Dahle Mechanics™ — all in the Dahle Promo Hub.</p></a>
+  </aside>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="fname">Dahle Mechanics™ — Houston</div>
+    <div class="fsub">Gas · diesel · hydraulic — open 24/7</div>
+    <a class="call" href="tel:+13465465070">Call / text 346-546-5070</a>
+    <div class="flinks">
+      <a href="#dahle-app-family">Dahle App Family™ — all my apps in one place</a>
+      <a href="https://www.amazon.com/?tag=dahlemechanic-20" target="_blank" rel="noopener noreferrer sponsored">Shop tools &amp; parts on Amazon</a>
+    </div>
+    <p class="disc">As an Amazon Associate, Dahle Mechanics™ earns a commission on qualifying purchases made through the Amazon link above — at no extra cost to you.</p>
+    <div class="flinks"><a href="./privacy.html">Privacy policy</a></div>
+  </footer>
+</main>
+
+<!-- ================= OWNER PANEL ================= -->
+<div class="modal" id="ownerModal" role="dialog" aria-modal="true" aria-label="Owner stats">
+  <div class="sheet">
+    <button class="x" id="ownerClose" aria-label="Close">✕</button>
+    <h2>BidBoard™ — owner stats</h2>
+    <div style="color:var(--dim);font-size:13px">Audience on this device (standalone edition — counts live in this browser only).</div>
+    <div id="ownerBody"></div>
+    <p class="note">Installs = people who installed this web app (PWA). Store download counts will come from Microsoft Partner Center once the app is listed there.</p>
+    <div class="rowbtns">
+      <button class="btn danger" id="ownerReset">Reset audience stats</button>
+      <button class="btn" id="ownerRefresh">Refresh</button>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   BidBoard™ — standalone (static PWA) edition.
+   Port of the Muse space `bidboard`: every server action is implemented
+   on-device below and all state persists in localStorage key 'bidboard-v1'.
+   See PORT-NOTES.md for the feature-by-feature substitution table.
+   ===================================================================== */
+const KEY = "bidboard-v1";
+const TZ = "America/Chicago";
+const FOLLOW_UP_DAYS = 2;
+
+/* ---------------- icons (inline SVG, Lucide-style paths) ---------------- */
+const I = {
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h5"/><path d="M17.5 17.5 16 16.3V14"/><circle cx="16" cy="16" r="6"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="FILL" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/><path d="M22 8c0-2.3-.7-4.3-2-6"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  pencil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>',
+  hist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+  ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+  flame: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;vertical-align:-2px"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>'
+};
+
+/* ---------------- Dahle App Family™ directory (name -> sibling slug) ---------------- */
+const FAMILY = [
+  ["Business Tools", [
+    ["Before & After Photo Maker™","before-after-trade-photo-maker"],["Booked Solid™","booked-solid-booking-reminders"],
+    ["Contractor Job Board — Houston","contractor-job-board-houston"],["CrewChat™","crewchat"],["Dahle Job Cam™","dahle-job-cam"],
+    ["DahleDash™","dahledash"],["Instant Quote™","instant-quote-contractor-quotes-invoices"],["Lead Generator™","lead-generator"],
+    ["PartsHunt™","partshunt"],["PoolPro Manager™","poolpro-manager"],["Price Book Pro™","price-book-pro"],["QuoteCam™","quotecam"],
+    ["Review Rocket™","review-rocket"],["Shirt Order™","shirt-order"],["YouMaintain™","maintenance-app"]
+  ]],
+  ["Games", [
+    ["A.E. Life Simulator™","ae-life-simulator"],["BoltPop™","boltpop"],["CrateStack™","cratestack"],["Creeper Kart™","creeper-kart-tool-edition"],
+    ["Dahle Arcade™","dahle-arcade-all-my-games"],["Dahle Valley™","dahle-valley"],["Dragon Ball Z vs Sonic","dragon-ball-z-vs-sonic-clash-of-speed-power"],
+    ["DynoRun™","dynorun"],["Engine Removal™","engine-removal"],["Five Nights at the Shop™","five-nights-at-the-shop"],["GearMatch™","gearmatch"],
+    ["God of Torque™","god-of-torque"],["Grand Tool Auto: Houston™","grand-tool-auto-houston"],["HighwayHaul™","highwayhaul"],
+    ["Legend of the Master Wrench™","legend-of-the-master-wrench"],["Mall Tycoon™","mall-tycoon"],["Puff Puff Pass™","puff-puff-pass"],
+    ["Red Wrench Redemption™","red-wrench-redemption"],["Robot Lab™","robot-lab"],["The Sims — Today's Era","the-sims-todays-era"],
+    ["The Torque Ring™","the-torque-ring"],["The Wrencher™","the-wrencher"],["Tool Chest Domination™","tool-chest-domination"],
+    ["Tool Kombat™","tool-kombat"],["Tool Snap™","tool-snap"],["Tool Warriors™","tool-warriors"],["ToolBox Tycoon™","toolbox-tycoon"],
+    ["Toolcraft™","toolcraft"],["ToolCraft Evolve™","toolcraft-evolve-starcraft-tool-edition"],["Toolémon™","toolemon-tool-edition"],
+    ["Tooltris™","tooltris"],["TorqueMerge™","torquemerge"],["TowSnake™","towsnake"]
+  ]],
+  ["Kids & Learning", [
+    ["Kids Learning Adventure™","kids-learning-adventure"],["Kids Tool Learning™","kids-tool-learning"],["Reading Adventure Game™","reading-adventure-game"],
+    ["Scary Maze (Kids)™","scary-maze-tool-edition-kids"],["Tool Kids Arcade™","tool-kids-arcade-top-5-tool-editions"],["ToolMaster Academy™","toolmaster-academy"]
+  ]],
+  ["Video & Social", [
+    ["BlooperTube™","bloopertube"],["DahleTube™","dahletube"],["Neighborhood Video Marketplace™","neighborhood-video-marketplace-houston"],
+    ["ShopGram™","shopgram"],["TorqueTunes™","torquetunes"],["WrenchReels™","wrenchreels"]
+  ]],
+  ["Everyday Tools", [
+    ["Easy Trader™","easy-trader-app"],["FindMyThing™","findmything"],["Free Money Finder™","free-money-finder"],
+    ["NearYou™","nearyou-3"],["Three Apps in One™","three-apps-in-one"],["WrenchWord Daily™","wrenchword-daily"]
+  ]]
+];
+
+/* ---------------- seed data (the space's current board, verbatim) ---------------- */
+const SEED_MS = Date.parse("2026-12-09T12:17:49.133Z");
+function seedState() {
+  const bid = (id, customer, jobType, location, amountCents, dateSent, deadline, status, notes, followUpCount, lastFollowUpAt) => ({
+    id, customer, jobType, location, amountCents, dateSent, deadline, status, notes,
+    watched: false, followUpCount, lastFollowUpAt, createdAt: SEED_MS, updatedAt: SEED_MS
+  });
+  return {
+    bids: [
+      bid(1,"Gulf Coast Logistics","DOT brake inspection & repair — 3 semis","Houston Ship Channel",485000,"2026-12-03","2026-12-11","follow_up_due","Fleet manager asked for per-axle pricing breakdown.",0,null),
+      bid(2,"Martinez Trucking","Trailer axle bushings & roll-up door repair","Humble",564000,"2026-11-30","2026-12-08","follow_up_due","Deadline slipped once already — call, don't just text.",0,null),
+      bid(3,"Bayou City Warehouses","Hydraulic cylinder rebuild — forklift","East Houston",327500,"2026-12-05","2026-12-13","sent","Cylinder already pulled; waiting on their go-ahead.",2,Date.parse("2026-12-08T12:17:49.133Z")),
+      bid(4,"Lone Star Cold Storage","Lift-gate diagnosis & repair","Pasadena",189000,"2026-12-07","2026-12-15","sent","Gate stuck half-up; quoted parts + labor together.",0,null),
+      bid(5,"First Baptist Spring Branch","Parking lot lights & handyman punch list","Spring Branch",125000,"2026-12-08","2026-12-18","sent","Facilities director wants it done before Sunday services.",0,null),
+      bid(6,"River Oaks Property Mgmt","Emergency diesel no-start — box truck","Galleria area",97500,"2026-11-24","2026-12-01","won","Won — job completed same day, invoice sent.",0,null),
+      bid(7,"H-Town Foods Distribution","Fleet PM service — 6 trucks","Aldine",720000,"2026-11-19","2026-11-25","won","Won — recurring monthly PM contract conversation started.",0,null),
+      bid(8,"Cypress Creek HOA","Gate motor replacement & fence repair","Cypress",148000,"2026-11-21","2026-11-29","lost","Lost to a lower bid; they said call them next time.",0,null),
+      bid(9,"Southwest Freight Lines","Hydraulic hose replacement — 2 trailers","Stafford",234000,"2026-11-14","2026-11-21","expired","No reply before the deadline; bid expired.",0,null)
+    ],
+    followUps: [
+      { id: 1, bidId: 3, note: "Texted the warehouse lead a check-in", createdAt: Date.parse("2026-12-07T12:17:49.133Z") },
+      { id: 2, bidId: 3, note: "Called — asked them to confirm the PO", createdAt: Date.parse("2026-12-08T12:17:49.133Z") }
+    ],
+    meta: { starterBidsSeeded: true },
+    audience: { sessions: [], installs: {} },
+    seq: { bid: 10, followUp: 3, session: 1 }
+  };
+}
+
+/* ---------------- state ---------------- */
+let state;
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) { const p = JSON.parse(raw); if (p && Array.isArray(p.bids)) return p; }
+  } catch (e) {}
+  return seedState();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+state = load(); save();
+
+/* ---------------- Chicago date helpers ---------------- */
+function chicagoYMD(d) {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d || new Date());
+  const o = {}; parts.forEach(p => { o[p.type] = p.value; });
+  return o.year + "-" + o.month + "-" + o.day;
+}
+function todayYMD() { return chicagoYMD(new Date()); }
+function parseYMD(ymd) { const [y, m, d] = ymd.split("-").map(Number); return { y, m, d }; }
+function dayDiff(a, b) { // whole calendar days from a to b (b - a), both YYYY-MM-DD
+  const A = parseYMD(a), B = parseYMD(b);
+  return Math.round((Date.UTC(B.y, B.m - 1, B.d) - Date.UTC(A.y, A.m - 1, A.d)) / 86400000);
+}
+function addDays(ymd, n) {
+  const { y, m, d } = parseYMD(ymd);
+  const t = new Date(Date.UTC(y, m - 1, d) + n * 86400000);
+  return t.getUTCFullYear() + "-" + String(t.getUTCMonth() + 1).padStart(2, "0") + "-" + String(t.getUTCDate()).padStart(2, "0");
+}
+function tzOffsetMs(date) {
+  const tzStr = date.toLocaleString("en-US", { timeZone: TZ, hour12: false });
+  const utcStr = date.toLocaleString("en-US", { timeZone: "UTC", hour12: false });
+  return new Date(tzStr) - new Date(utcStr);
+}
+function chicagoDayEndMs(ymd) { // ms at 24:00 Chicago on that date
+  const { y, m, d } = parseYMD(ymd);
+  const utcMid = Date.UTC(y, m - 1, d);
+  let start = utcMid;
+  for (let i = 0; i < 3; i++) start = utcMid - tzOffsetMs(new Date(start));
+  return start + 86400000;
+}
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtDate(ymd) { if (!ymd) return ""; const { m, d } = parseYMD(ymd); return MONTHS[m - 1] + " " + d; }
+function fmtMsDate(ms) { return fmtDate(chicagoYMD(new Date(ms))); }
+function fmtMoney(cents) {
+  const v = cents / 100;
+  return "$" + (Number.isInteger(v) ? v.toLocaleString("en-US") : v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+}
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+/* ---------------- computed bid fields (ports of the server logic) ---------------- */
+const OPEN = ["sent", "follow_up_due"];
+function isOpen(b) { return OPEN.indexOf(b.status) >= 0; }
+function daysToDeadline(b) { return dayDiff(todayYMD(), b.deadline); }
+function followUpBase(b) { return b.lastFollowUpAt ? chicagoYMD(new Date(b.lastFollowUpAt)) : b.dateSent; }
+function nextFollowUpDate(b) { return addDays(followUpBase(b), FOLLOW_UP_DAYS); }
+function followUpDue(b) {
+  if (!isOpen(b)) return false;
+  if (b.status === "follow_up_due") return true;
+  return dayDiff(nextFollowUpDate(b), todayYMD()) >= 0;
+}
+function urgencyRank(b) {
+  const due = followUpDue(b), over = daysToDeadline(b) < 0;
+  if (isOpen(b)) {
+    if (due && over) return 0;
+    if (due) return 1;
+    if (over) return 2;
+    if (daysToDeadline(b) <= 2) return 3;
+    return 4;
+  }
+  if (b.status === "won") return 50;
+  if (b.status === "lost") return 60;
+  return 70;
+}
+function sortedBids(list) {
+  return list.slice().sort((a, b) => (urgencyRank(a) - urgencyRank(b)) || (a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : 0));
+}
+function getDashboard() {
+  const bids = state.bids;
+  const open = bids.filter(isOpen);
+  const won = bids.filter(b => b.status === "won");
+  const lost = bids.filter(b => b.status === "lost");
+  const decided = won.length + lost.length;
+  const fuDays = new Set(state.followUps.map(f => chicagoYMD(new Date(f.createdAt))));
+  let streak = 0;
+  let cursor = fuDays.has(todayYMD()) ? todayYMD() : addDays(todayYMD(), -1);
+  while (fuDays.has(cursor)) { streak++; cursor = addDays(cursor, -1); }
+  return {
+    pipelineCents: open.reduce((s, b) => s + b.amountCents, 0),
+    wonCents: won.reduce((s, b) => s + b.amountCents, 0),
+    openCount: open.length,
+    dueTodayCount: open.filter(followUpDue).length,
+    overdueCount: open.filter(b => daysToDeadline(b) < 0).length,
+    wonCount: won.length, lostCount: lost.length, decidedCount: decided,
+    winRate: decided ? won.length / decided : null,
+    streakDays: streak,
+    nudgesToday: state.followUps.filter(f => chicagoYMD(new Date(f.createdAt)) === todayYMD()).length,
+    totalBids: bids.length
+  };
+}
+
+/* ---------------- actions (local ports of the server actions) ---------------- */
+function createBid(v) {
+  const b = {
+    id: state.seq.bid++, customer: v.customer, jobType: v.jobType, location: v.location || "",
+    amountCents: v.amountCents, dateSent: v.dateSent, deadline: v.deadline, status: v.status || "sent",
+    notes: v.notes || null, watched: false, followUpCount: 0, lastFollowUpAt: null,
+    createdAt: Date.now(), updatedAt: Date.now()
+  };
+  state.bids.push(b); save(); return b;
+}
+function updateBid(id, v) {
+  const b = state.bids.find(x => x.id === id); if (!b) return null;
+  ["customer","jobType","location","amountCents","dateSent","deadline","status","notes"].forEach(k => { if (k in v) b[k] = v[k]; });
+  b.updatedAt = Date.now(); save(); return b;
+}
+function deleteBid(id) {
+  state.bids = state.bids.filter(x => x.id !== id);
+  state.followUps = state.followUps.filter(f => f.bidId !== id);
+  save();
+}
+function setStatus(id, status) { return updateBid(id, { status }); }
+function setWatched(id, watched) {
+  const b = state.bids.find(x => x.id === id); if (!b) return;
+  b.watched = watched; b.updatedAt = Date.now(); save();
+}
+function logFollowUp(bidId, note) {
+  const b = state.bids.find(x => x.id === bidId); if (!b) return null;
+  const f = { id: state.seq.followUp++, bidId, note: note || "Follow-up sent", createdAt: Date.now() };
+  state.followUps.push(f);
+  b.lastFollowUpAt = f.createdAt; b.followUpCount += 1;
+  if (b.status === "follow_up_due") b.status = "sent";
+  b.updatedAt = Date.now(); save(); return f;
+}
+function listFollowUps(bidId) {
+  return state.followUps.filter(f => f.bidId === bidId).sort((a, b) => b.createdAt - a.createdAt).slice(0, 50);
+}
+
+/* ---------------- UI state ---------------- */
+let filter = "all";
+let formOpen = false, editingId = null;
+let expandedId = null, confirmDeleteId = null, pendingNudgeId = null;
+const copiedIds = new Set();
+
+const $ = id => document.getElementById(id);
+const boardEl = $("board"), filtersEl = $("filters");
+
+function countdown(b) {
+  if (b.status === "won") return { label: "Won", cls: "green" };
+  if (b.status === "lost" || b.status === "expired") return { label: b.status === "lost" ? "Lost" : "Expired", cls: "neutral" };
+  const ms = chicagoDayEndMs(b.deadline) - Date.now();
+  const days = daysToDeadline(b);
+  if (ms <= 0) return { label: Math.abs(days) + "d overdue", cls: "red" };
+  const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000);
+  if (ms < 86400000) return { label: h > 0 ? h + "h " + m + "m left" : (m > 0 ? m + "m left" : "Under a minute left"), cls: "red" };
+  if (days <= 3) return { label: days + "d " + (h % 24) + "h left", cls: "amber" };
+  return { label: days + "d " + (h % 24) + "h left", cls: "green" };
+}
+const STATUS_LABEL = { sent: "Sent", follow_up_due: "Follow-up due", won: "Won", lost: "Lost", expired: "Expired" };
+
+function renderHero() {
+  const d = getDashboard();
+  $("heroTotal").textContent = fmtMoney(d.pipelineCents);
+  $("heroSub").textContent = d.openCount + " open bids out · " + fmtMoney(d.wonCents) + " won so far";
+  const badge = $("heroBadge");
+  if (d.dueTodayCount > 0) { badge.hidden = false; $("badgeCount").textContent = d.dueTodayCount; } else badge.hidden = true;
+  $("tileStreak").innerHTML = I.flame + " " + d.streakDays;
+  if (d.winRate == null) { $("tileWin").textContent = "—"; $("tileWinSub").textContent = "Win rate"; }
+  else { $("tileWin").textContent = Math.round(d.winRate * 100) + "%"; $("tileWinSub").textContent = "Win rate · " + d.wonCount + "W / " + d.lostCount + "L"; }
+  $("tileOverdue").textContent = d.overdueCount;
+  const rb = $("reviewBtn");
+  if (d.dueTodayCount > 0) { rb.hidden = false; rb.textContent = "Review " + d.dueTodayCount + " follow-up" + (d.dueTodayCount === 1 ? "" : "s") + " due →"; }
+  else rb.hidden = true;
+}
+
+function renderFilters() {
+  const d = getDashboard();
+  const watchedCount = state.bids.filter(b => b.watched).length;
+  const defs = [
+    ["all", "All bids", null], ["due", "Due today", d.dueTodayCount], ["watched", "Watching", watchedCount],
+    ["sent", "Sent", null], ["follow_up_due", "Follow-up due", null], ["won", "Won", null], ["lost", "Lost", null], ["expired", "Expired", null]
+  ];
+  filtersEl.innerHTML = defs.map(([k, label, n]) =>
+    '<button class="pill' + (filter === k ? " active" : "") + '" data-filter="' + k + '">' + label + (n ? ' <span class="n">(' + n + ")</span>" : "") + "</button>"
+  ).join("");
+  filtersEl.querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => { filter = btn.dataset.filter; renderAll(); }));
+}
+
+function visibleBids() {
+  let list = state.bids;
+  if (filter === "due") list = list.filter(b => isOpen(b) && followUpDue(b));
+  else if (filter === "watched") list = list.filter(b => b.watched);
+  else if (filter !== "all") list = list.filter(b => b.status === filter);
+  return sortedBids(list);
+}
+
+function bidCard(b) {
+  const cd = countdown(b);
+  const open = isOpen(b);
+  const due = followUpDue(b);
+  const starSvg = I.star.replace("FILL", b.watched ? "currentColor" : "none");
+  let h = '<article class="card">';
+  h += '<div class="top"><div><div class="cust">' + esc(b.customer) + '</div><div class="job">' + esc(b.jobType) + "</div>";
+  if (b.location) h += '<div class="loc">' + I.pin + esc(b.location) + "</div>";
+  h += '</div><div style="text-align:right"><button class="star' + (b.watched ? " on" : "") + '" data-act="watch" data-id="' + b.id + '" aria-label="' + (b.watched ? "Stop watching the " + esc(b.customer) + " bid" : "Watch this job — pin the " + esc(b.customer) + " bid to your watchlist") + '" title="' + (b.watched ? "Watching — tap to unpin" : "Watch this job") + '">' + starSvg + '</button>'
+    + '<div class="amt">' + fmtMoney(b.amountCents) + '</div>'
+    + '<span class="count ' + cd.cls + '">' + cd.label + "</span></div></div>";
+  h += '<div class="meta"><span class="chip ' + b.status + '">' + STATUS_LABEL[b.status] + "</span>"
+    + '<span class="m">' + I.clock + "Sent " + fmtDate(b.dateSent) + "</span>"
+    + '<span class="m">' + I.cal + "Deadline " + fmtDate(b.deadline) + "</span>"
+    + (b.followUpCount > 0 ? '<span class="m">' + b.followUpCount + " follow-up" + (b.followUpCount === 1 ? "" : "s") + "</span>" : "")
+    + "</div>";
+  if (open && due) h += '<div class="banner">Follow-up due — last touch ' + (b.lastFollowUpAt ? fmtMsDate(b.lastFollowUpAt) : fmtDate(b.dateSent)) + ". Nudge them today.</div>";
+  if (b.notes) h += '<p class="notes">' + esc(b.notes) + "</p>";
+  h += '<div class="actions">';
+  if (open) {
+    h += '<button class="btn accent" data-act="nudge" data-id="' + b.id + '"' + (pendingNudgeId === b.id ? " disabled" : "") + ">" + I.bell + (pendingNudgeId === b.id ? "Logging…" : "Nudge") + "</button>";
+    h += '<button class="btn green" data-act="won" data-id="' + b.id + '">' + I.trophy + "Won</button>";
+    h += '<button class="btn" data-act="lost" data-id="' + b.id + '">Lost</button>';
+  }
+  if (b.status === "won") h += '<button class="btn" data-act="share" data-id="' + b.id + '">' + (copiedIds.has("s" + b.id) ? I.check + "Copied!" : I.share + "Share win") + "</button>";
+  h += '<button class="btn" data-act="copy" data-id="' + b.id + '">' + (copiedIds.has("c" + b.id) ? I.check + "Copied!" : I.copy + "Copy summary") + "</button>";
+  h += '<button class="btn" data-act="edit" data-id="' + b.id + '">' + I.pencil + "Edit</button>";
+  h += '<button class="btn" data-act="history" data-id="' + b.id + '" aria-expanded="' + (expandedId === b.id) + '">' + I.hist + "History " + I.chev + "</button>";
+  if (confirmDeleteId === b.id) {
+    h += '<button class="btn danger" data-act="delconfirm" data-id="' + b.id + '">Confirm delete</button><button class="btn" data-act="delcancel" data-id="' + b.id + '">Keep</button>';
+  } else {
+    h += '<button class="btn" data-act="del" data-id="' + b.id + '" aria-label="Delete bid">' + I.trash + "</button>";
+  }
+  h += "</div>";
+  if (expandedId === b.id) {
+    const fus = listFollowUps(b.id);
+    h += '<div class="history">' + (fus.length
+      ? fus.map(f => '<div class="row"><b>' + fmtMsDate(f.createdAt) + "</b>" + esc(f.note) + "</div>").join("")
+      : '<div class="row" style="color:var(--dim)">No follow-ups logged yet — tap Nudge after you reach out.</div>') + "</div>";
+  }
+  h += "</article>";
+  return h;
+}
+
+function renderBoard() {
+  const list = visibleBids();
+  if (!state.bids.length) {
+    boardEl.innerHTML = '<div class="empty"><b>No bids yet.</b>Add your first bid and start tracking the money.</div>';
+    return;
+  }
+  if (!list.length) {
+    if (filter === "due") boardEl.innerHTML = '<div class="empty"><b>Nothing due today — you\'re caught up. 🎉</b></div>';
+    else if (filter === "watched") boardEl.innerHTML = '<div class="empty"><b>Your watchlist is empty.</b>Tap the star on any bid to pin it here.</div>';
+    else boardEl.innerHTML = '<div class="empty"><b>No ' + STATUS_LABEL[filter] + ' bids right now.</b><br/><button class="btn" style="margin-top:10px" data-act="viewall">View all bids</button></div>';
+    return;
+  }
+  boardEl.innerHTML = list.map(bidCard).join("");
+}
+
+function renderAll() { renderHero(); renderFilters(); renderBoard(); }
+
+/* ---------------- board events ---------------- */
+function flashCopied(key) { copiedIds.add(key); renderBoard(); setTimeout(() => { copiedIds.delete(key); renderBoard(); }, 1600); }
+function copyText(text, key) {
+  const done = () => flashCopied(key);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
+  else {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand("copy"); } catch (e) {} ta.remove(); done();
+  }
+}
+boardEl.addEventListener("click", e => {
+  const btn = e.target.closest("[data-act]"); if (!btn) return;
+  const id = Number(btn.dataset.id);
+  const b = state.bids.find(x => x.id === id);
+  const act = btn.dataset.act;
+  if (act === "viewall") { filter = "all"; renderAll(); return; }
+  if (!b) return;
+  if (act === "watch") { setWatched(id, !b.watched); renderAll(); }
+  else if (act === "nudge") {
+    pendingNudgeId = id; renderBoard();
+    setTimeout(() => { logFollowUp(id, "Follow-up sent"); pendingNudgeId = null; renderAll(); }, 350);
+  }
+  else if (act === "won") { setStatus(id, "won"); renderAll(); }
+  else if (act === "lost") { setStatus(id, "lost"); renderAll(); }
+  else if (act === "copy") {
+    copyText("Bid summary — Dahle Mechanics™\nJob: " + b.jobType + " for " + b.customer + (b.location ? " (" + b.location + ")" : "") + "\nMy bid: " + fmtMoney(b.amountCents) + "\nDeadline: " + fmtDate(b.deadline), "c" + id);
+  }
+  else if (act === "share") {
+    const text = "🏆 Won job — Dahle Mechanics™\n" + b.jobType + " for " + b.customer + (b.location ? " (" + b.location + ")" : "") + " — " + fmtMoney(b.amountCents) + "\nDahle Mechanics, Houston — open 24/7. Call/text 346-546-5070.";
+    if (navigator.share) navigator.share({ text }).catch(() => {});
+    else copyText(text, "s" + id);
+  }
+  else if (act === "edit") { openForm(b); }
+  else if (act === "history") { expandedId = expandedId === id ? null : id; renderBoard(); }
+  else if (act === "del") { confirmDeleteId = id; renderBoard(); }
+  else if (act === "delcancel") { confirmDeleteId = null; renderBoard(); }
+  else if (act === "delconfirm") { deleteBid(id); confirmDeleteId = null; if (expandedId === id) expandedId = null; renderAll(); }
+});
+$("reviewBtn").addEventListener("click", () => { filter = "due"; renderAll(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+/* ---------------- form ---------------- */
+const form = $("bidForm");
+function setNewBtn() { $("newBidBtn").innerHTML = formOpen ? I.x + "Close" : I.plus + "New bid"; }
+function openForm(bid) {
+  formOpen = true; editingId = bid ? bid.id : null;
+  $("formTitle").textContent = bid ? "Edit bid" : "New bid";
+  $("formSubmit").textContent = bid ? "Save changes" : "Add bid";
+  $("fCustomer").value = bid ? bid.customer : "";
+  $("fJob").value = bid ? bid.jobType : "";
+  $("fLocation").value = bid ? bid.location : "";
+  $("fAmount").value = bid ? (bid.amountCents / 100) : "";
+  $("fSent").value = bid ? bid.dateSent : todayYMD();
+  $("fDeadline").value = bid ? bid.deadline : addDays(todayYMD(), 7);
+  $("fStatus").value = bid ? bid.status : "sent";
+  $("fNotes").value = bid ? (bid.notes || "") : "";
+  $("formErr").hidden = true;
+  form.hidden = false; setNewBtn();
+  form.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function closeForm() { formOpen = false; editingId = null; form.hidden = true; setNewBtn(); }
+$("newBidBtn").addEventListener("click", () => { formOpen ? closeForm() : openForm(null); });
+$("formCancel").addEventListener("click", closeForm);
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const customer = $("fCustomer").value.trim();
+  const jobType = $("fJob").value.trim();
+  const location = $("fLocation").value.trim();
+  const amount = parseFloat($("fAmount").value);
+  const dateSent = $("fSent").value || todayYMD();
+  const deadline = $("fDeadline").value || addDays(todayYMD(), 7);
+  const status = $("fStatus").value;
+  const notes = $("fNotes").value.trim();
+  const err = $("formErr");
+  const fail = msg => { err.textContent = msg; err.hidden = false; };
+  if (!customer) return fail("Customer is required.");
+  if (!jobType) return fail("Job type is required.");
+  if (isNaN(amount) || amount < 0) return fail("Enter a bid amount of $0 or more.");
+  const amountCents = Math.round(amount * 100);
+  if (amountCents > 100000000) return fail("Enter a bid amount of $0 or more.");
+  if (deadline < dateSent) return fail("Deadline can't be before the date sent.");
+  const v = { customer, jobType, location, amountCents, dateSent, deadline, status, notes: notes || null };
+  if (editingId) updateBid(editingId, v); else createBid(v);
+  closeForm(); renderAll();
+});
+setNewBtn();
+
+/* ---------------- family directory ---------------- */
+$("famGroups").innerHTML = FAMILY.map(([group, apps]) =>
+  '<div class="famgroup">' + esc(group) + '</div><div class="famgrid">' +
+  apps.map(([name, slug]) => '<a class="famtile" href="../' + slug + '/">' + esc(name) + I.ext + "</a>").join("") + "</div>"
+).join("");
+
+/* ---------------- audience tracker (on-device port) ---------------- */
+function visitorId() {
+  let v = null;
+  try { v = localStorage.getItem("bidboard-visitor-id"); } catch (e) {}
+  if (!v) {
+    v = (crypto.randomUUID ? crypto.randomUUID() : "v-" + Date.now() + "-" + Math.random().toString(36).slice(2));
+    try { localStorage.setItem("bidboard-visitor-id", v); } catch (e) {}
+  }
+  return v;
+}
+const session = { id: state.seq.session++, visitorId: visitorId(), day: todayYMD(), seconds: 0 };
+state.audience.sessions.push(session); save();
+let visibleSince = document.visibilityState === "visible" ? Date.now() : null;
+function accrue() {
+  if (visibleSince) { session.seconds += Math.floor((Date.now() - visibleSince) / 1000); visibleSince = Date.now(); save(); }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") visibleSince = Date.now();
+  else { accrue(); visibleSince = null; }
+});
+setInterval(() => { if (document.visibilityState === "visible") accrue(); }, 15000);
+window.addEventListener("pagehide", accrue);
+function countInstall() {
+  try {
+    if (localStorage.getItem("bidboard-install-counted")) return;
+    localStorage.setItem("bidboard-install-counted", "1");
+  } catch (e) {}
+  const day = todayYMD();
+  state.audience.installs[day] = (state.audience.installs[day] || 0) + 1; save();
+}
+window.addEventListener("appinstalled", countInstall);
+if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) countInstall();
+
+function audienceStats() {
+  const today = todayYMD();
+  const days = n => { const out = []; for (let i = 0; i < n; i++) out.push(addDays(today, -i)); return out; };
+  const period = dayList => {
+    const ss = state.audience.sessions.filter(s => !dayList || dayList.indexOf(s.day) >= 0);
+    const installs = Object.keys(state.audience.installs).filter(d => !dayList || dayList.indexOf(d) >= 0).reduce((s, d) => s + state.audience.installs[d], 0);
+    const totalSeconds = ss.reduce((s, x) => s + x.seconds, 0);
+    return {
+      visitors: new Set(ss.map(s => s.visitorId)).size,
+      visits: ss.length, installs,
+      totalSeconds, avgSessionSeconds: ss.length ? Math.round(totalSeconds / ss.length) : 0
+    };
+  };
+  return {
+    today: period([today]), yesterday: period([addDays(today, -1)]),
+    last7Days: period(days(7)), allTime: period(null)
+  };
+}
+
+/* ---------------- owner panel ---------------- */
+const modal = $("ownerModal");
+function fmtDur(sec) {
+  if (sec < 60) return sec + "s";
+  if (sec < 3600) return Math.floor(sec / 60) + "m " + (sec % 60) + "s";
+  return Math.floor(sec / 3600) + "h " + Math.floor((sec % 3600) / 60) + "m";
+}
+function renderOwner() {
+  const s = audienceStats();
+  const block = (label, p) => '<div class="period"><b>' + label + '</b><div class="stats">'
+    + "<div><b>" + p.visitors + "</b><span>Visitors</span></div>"
+    + "<div><b>" + p.visits + "</b><span>Visits</span></div>"
+    + "<div><b>" + p.installs + "</b><span>Installs</span></div>"
+    + "<div><b>" + fmtDur(p.avgSessionSeconds) + "</b><span>Avg session</span></div></div></div>";
+  $("ownerBody").innerHTML = block("Today", s.today) + block("Yesterday", s.yesterday) + block("Last 7 days", s.last7Days) + block("All time", s.allTime);
+}
+let ownerArmed = false;
+function openOwner() { renderOwner(); ownerArmed = false; $("ownerReset").textContent = "Reset audience stats"; modal.classList.add("open"); }
+function closeOwner() { modal.classList.remove("open"); }
+$("ownerClose").addEventListener("click", closeOwner);
+modal.addEventListener("click", e => { if (e.target === modal) closeOwner(); });
+$("ownerRefresh").addEventListener("click", renderOwner);
+$("ownerReset").addEventListener("click", () => {
+  if (!ownerArmed) { ownerArmed = true; $("ownerReset").textContent = "Confirm reset"; return; }
+  state.audience.sessions = []; state.audience.installs = {}; save();
+  ownerArmed = false; $("ownerReset").textContent = "Reset audience stats"; renderOwner();
+});
+if (location.hash === "#owner-stats") openOwner();
+window.addEventListener("hashchange", () => { if (location.hash === "#owner-stats") openOwner(); });
+let taps = [];
+$("hero").addEventListener("click", () => {
+  const now = Date.now();
+  taps = taps.filter(t => now - t <= 800); taps.push(now);
+  if (taps.length >= 3) { taps = []; openOwner(); }
+});
+
+/* ---------------- go ---------------- */
+renderAll();
+setInterval(renderAll, 60000);
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+</script>
+</body>
+</html>
