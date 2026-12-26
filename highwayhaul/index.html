@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HighwayHaul™ — Highway Runner by Dahle Mechanics™</title>
+<meta name="description" content="HighwayHaul™ is an endless highway runner: drive a Dahle Mechanics™ service truck, dodge traffic, grab parts, complete missions and daily routes, and unlock paint jobs. Runs entirely on your device — progress saves in local storage.">
+<meta name="theme-color" content="#191b1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#ddd5c2;--surface:#f5f1e6;--text:#1c1c1e;--dim:#6f6a5c;--border:#c9c0aa;--accent:#ffb020;--on-accent:#191b1f;--card:rgba(0,0,0,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#101114;--surface:#1d1f24;--text:#f5f1e6;--dim:#9aa0a8;--border:#33363d;--card:rgba(255,255,255,.09)}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button{font-family:inherit;min-height:2rem;cursor:pointer}
+.font-display{font-family:"Archivo Black","Arial Black",system-ui,sans-serif;letter-spacing:.01em;font-weight:900}
+#stage{position:relative;flex:1;min-height:0;background:#14161a;overflow:hidden}
+#stage canvas{display:block;touch-action:none}
+.hidden{display:none!important}
+/* HUD */
+.hud{position:absolute;inset:0 0 auto 0;pointer-events:none;padding-top:env(safe-area-inset-top)}
+.hudrow{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px 12px 0}
+.chipbox{background:rgba(0,0,0,.55);color:#f5f1e6;border-radius:12px;padding:6px 12px;backdrop-filter:blur(3px)}
+.chipbox .lbl{font-size:10px;font-weight:700;letter-spacing:.12em;color:#ffb020}
+.chipbox .big{font-size:24px;line-height:1}
+.chipbox .sub{font-size:12px;color:rgba(255,255,255,.75);margin-top:2px}
+.speedbox{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.fuelbox{width:144px}
+.fuelbox .frow{display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:.12em;margin-bottom:4px}
+.fuelbar{height:10px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+.fuelbar>div{height:100%;border-radius:99px;background:#ffb020;transition:width .2s}
+.fuelbar>div.low{background:#e63946}
+#pausbtn{position:absolute;right:12px;bottom:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#f5f1e6;font-size:18px;backdrop-filter:blur(3px)}
+/* Menu overlay */
+.menuov{position:absolute;inset:0 0 auto 0;padding-top:env(safe-area-inset-top);pointer-events:none}
+.menuinner{padding:12px 16px 0;text-align:center;max-height:100%;overflow:hidden}
+h1.title{margin:0;font-size:44px;line-height:1;color:#f5f1e6;text-shadow:0 3px 0 rgba(0,0,0,.55);pointer-events:auto;user-select:none;cursor:default}
+h1.title .tm{color:#ffb020}
+.tagline{margin:6px 0 0;font-size:14px;font-weight:500;color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.byline{margin:4px 0 0;font-size:12px;font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.7);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.pills{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.pill{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.55);color:#f5f1e6;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:600}
+.pill.paintpill{color:#191b1f}
+.pill .dot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.3)}
+.menucards{margin:12px auto 0;display:grid;grid-template-columns:1fr;gap:8px;max-width:448px;text-align:left}
+@media(min-width:640px){.menucards{grid-template-columns:1fr 1fr}}
+.mcard{background:rgba(0,0,0,.55);color:#f5f1e6;border-radius:12px;padding:10px 12px;backdrop-filter:blur(3px)}
+.mcard .mlbl{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:.12em;color:#ffb020}
+.mcard .mroute{margin:4px 0 0;font-size:14px;font-weight:700}
+.mcard .mdesc{margin:2px 0 0;font-size:12px;color:rgba(255,255,255,.8)}
+.mcard .done{color:#34d399;font-weight:700}
+.careergrid{margin-top:4px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center}
+.careergrid .num{font-size:16px;line-height:1}
+.careergrid .cap{margin-top:2px;font-size:10px;color:rgba(255,255,255,.7)}
+.mcard .cfoot{margin:4px 0 0;text-align:center;font-size:11px;color:rgba(255,255,255,.7)}
+/* Center overlays */
+.centerov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:16px;z-index:5}
+.centerov.plain{background:rgba(0,0,0,.55)}
+.pausedtxt{font-size:30px;color:#f5f1e6}
+.resultcard{width:100%;max-width:384px;background:var(--surface);border-radius:16px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.5);max-height:100%;overflow-y:auto}
+.resultcard h2{margin:0;font-size:24px}
+.resultcard .rsub{margin:2px 0 0;font-size:14px;color:var(--dim)}
+.rgrid{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rcell{background:var(--card);border-radius:12px;padding:12px}
+.rcell .lbl{font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--dim)}
+.rcell .big{font-size:24px}
+.newbest{display:inline-block;margin-top:4px;background:var(--accent);color:var(--on-accent);border-radius:99px;padding:2px 8px;font-size:11px;font-weight:700}
+.statpills{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;font-size:12px;font-weight:600}
+.statpills span{background:var(--card);border-radius:99px;padding:4px 10px}
+.missiondone{margin-top:12px;border:1px solid var(--accent);background:rgba(255,176,32,.12);border-radius:12px;padding:12px}
+.missiondone .mdlbl{font-size:12px;font-weight:700;letter-spacing:.04em}
+.missiondone p{margin:4px 0 0;font-size:14px}
+.dailynote{margin-top:8px;font-size:14px;font-weight:500}
+.routebox{margin-top:12px;border:1px solid var(--border);border-radius:12px;padding:12px}
+.routebox .rlbl{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
+.routebox p{margin:4px 0 0;font-size:14px}
+.sharebtn{margin-top:8px;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;background:var(--card);padding:6px 12px;font-size:12px;font-weight:700;color:var(--text)}
+.saving{margin-top:8px;font-size:12px;color:var(--dim)}
+.sharenote{margin-top:6px;font-size:12px;font-weight:500;color:var(--dim)}
+/* Modals */
+.modalov{position:absolute;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)}
+@media(min-width:640px){.modalov{align-items:center}}
+.sheet{max-height:100%;width:100%;max-width:448px;overflow-y:auto;background:var(--surface);padding:20px;border-radius:16px 16px 0 0}
+@media(min-width:640px){.sheet{border-radius:16px}}
+.sheethead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sheethead h2{margin:0;font-size:20px}
+.xbtn{width:36px;height:36px;border-radius:50%;border:0;background:var(--card);color:var(--text);font-size:16px}
+.painterr{margin:0 0 12px;background:rgba(230,57,70,.15);color:#e63946;border-radius:8px;padding:8px 12px;font-size:14px;font-weight:500}
+.paintgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.paintcell{display:flex;flex-direction:column;align-items:center;border:1px solid var(--border);border-radius:12px;padding:12px}
+.paintcell.active{border-color:var(--accent);background:rgba(255,176,32,.1)}
+.paintcell .pname{margin-top:6px;font-size:14px;font-weight:700}
+.paintcell .punlock{text-align:center;font-size:11px;line-height:1.3;color:var(--dim)}
+.pstatus{margin-top:8px;border-radius:99px;padding:4px 12px;font-size:12px;font-weight:700}
+.pstatus.on{background:var(--accent);color:var(--on-accent)}
+.pstatus.use{background:var(--text);color:var(--bg);border:0}
+.pstatus.locked{background:var(--card);color:var(--dim)}
+.seclbl{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--dim);margin:0 0 8px}
+.mlist{display:flex;flex-direction:column;gap:10px}
+.mcell{border:1px solid var(--border);border-radius:12px;padding:12px}
+.mcell .mrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mcell .mname{font-size:14px;font-weight:700}
+.mcell .mdone{font-size:12px;font-weight:700;color:#059669}
+.mcell .mcount{font-size:12px;font-weight:600;color:var(--dim)}
+.mcell .mdesc{font-size:12px;color:var(--dim);margin:2px 0 0}
+.mprog{margin-top:8px;display:flex;align-items:center;gap:8px}
+.pbar{height:8px;flex:1;border-radius:99px;background:rgba(0,0,0,.18);overflow:hidden}
+@media (prefers-color-scheme:dark){.pbar{background:rgba(255,255,255,.15)}}
+.pbar>div{height:100%;border-radius:99px;background:var(--accent)}
+.swatchchip{width:24px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.25);flex:none}
+.dlist{display:flex;flex-direction:column;gap:6px}
+.drow{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600}
+.drow.bordered{background:transparent;border:1px solid var(--border)}
+.drow .dchk{color:#059669;font-weight:900}
+.drow .dtgt{color:var(--dim);font-weight:400}
+.drow .dprog{margin-left:auto;font-size:11px;font-weight:700;color:var(--dim);flex:none}
+.drow .dname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Family modal */
+.hublink{display:flex;align-items:center;gap:8px;background:var(--accent);color:var(--on-accent);border-radius:12px;padding:12px 14px;font-weight:700;text-decoration:none;margin-bottom:16px}
+.fgroup{margin-bottom:16px}
+.fgroup .flbl{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--dim);margin:0 0 6px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fgrid a{display:flex;align-items:center;background:var(--card);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600;line-height:1.25;color:var(--text);text-decoration:none}
+.ffoot{text-align:center;font-size:12px;color:var(--dim)}
+/* Bottom bar */
+#bar{border-top:1px solid var(--border);background:var(--surface);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.barinner{margin:0 auto;width:100%;max-width:448px}
+.loadmsg{padding-bottom:8px;text-align:center;font-size:14px;color:var(--dim);margin:0}
+.errmsg{padding-bottom:8px;text-align:center}
+.errmsg p{margin:0;font-size:14px;color:#e63946}
+.startbtn{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;background:var(--accent);color:var(--on-accent);padding:16px;font-size:20px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.startbtn:active{transform:scale(.99)}
+.btnrow3{margin-top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.btnrow2{margin:0 auto;width:100%;max-width:448px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btnrow3b{margin:0 auto;width:100%;max-width:448px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;background:var(--card);padding:10px;font-size:14px;font-weight:700;color:var(--text)}
+.gbtn:disabled{opacity:.5}
+.gbtn.accent{background:var(--accent);color:var(--on-accent)}
+.gbtn.big{border-radius:16px;padding:14px;font-size:18px}
+.fambtn{margin-top:8px;display:flex;width:100%;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border);border-radius:12px;background:transparent;padding:10px;font-size:14px;font-weight:700;color:var(--text)}
+.housead{margin-top:12px;border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.housead .albl{font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--dim);margin:0}
+.housead button{margin-top:4px;display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;background:none;border:0;text-align:left;padding:0;color:var(--text)}
+.housead .atitle{font-size:14px;font-weight:700}
+.housead .abrowse{flex:none;font-size:12px;font-weight:700;color:#e86a1c}
+.amz{margin-top:8px;text-align:center}
+.amz a{display:inline-flex;align-items:center;gap:6px;border-radius:99px;background:var(--card);padding:6px 14px;font-size:12px;font-weight:700;color:var(--text);text-decoration:none}
+.amz p{margin:4px 0 0;font-size:10px;line-height:1.4;color:var(--dim)}
+.hintline{margin:10px 0 0;display:flex;align-items:center;justify-content:center;gap:4px;text-align:center;font-size:12px;color:var(--dim)}
+.playhint{padding-bottom:4px;text-align:center;font-size:14px;font-weight:500;color:var(--dim);margin:0}
+/* Owner panel */
+.ownerov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:16px}
+.ownercard{max-height:100%;width:100%;max-width:384px;overflow-y:auto;background:var(--surface);border-radius:16px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.ownercard h2{margin:0;font-size:20px}
+.ownerrow{display:flex;align-items:center;justify-content:space-between;font-size:14px;padding:3px 0}
+.ownerrow dt{color:var(--dim)}
+.ownerrow dd{margin:0;font-weight:700}
+.resetbtn{margin-top:16px;border:0;border-radius:99px;background:var(--card);padding:6px 14px;font-size:12px;font-weight:700;color:var(--text)}
+.ownernote{margin-top:16px;border-top:1px solid var(--border);padding-top:16px;font-size:12px;line-height:1.6;color:var(--dim)}
+footer.footbar{border-top:1px solid var(--border);background:var(--surface);padding:8px 16px;font-size:12px;color:var(--dim);text-align:center}
+footer.footbar a{color:var(--dim)}
+</style></head><body>
+<div id="stage">
+  <canvas id="cv" aria-label="HighwayHaul game road"></canvas>
+
+  <div id="hud" class="hud hidden">
+    <div class="hudrow">
+      <div class="chipbox"><div class="lbl">SCORE</div><div class="big font-display" id="hud-score">0</div><div class="sub" id="hud-dist">0 m</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+        <div class="chipbox speedbox"><span style="color:#ffb020">◉</span><span id="hud-speed">0 km/h</span></div>
+        <div class="chipbox fuelbox"><div class="frow"><span>⛽ FUEL</span><span id="hud-fuelpct">100%</span></div><div class="fuelbar"><div id="hud-fuelbar" style="width:100%"></div></div></div>
+      </div>
+    </div>
+  </div>
+  <button id="pausbtn" class="hidden" type="button" aria-label="Pause game">❚❚</button>
+
+  <div id="menuov" class="menuov">
+    <div class="menuinner">
+      <h1 class="title font-display" id="apptitle">HighwayHaul<span class="tm">™</span></h1>
+      <p class="tagline">Dodge traffic. Grab parts. Don&rsquo;t run dry.</p>
+      <p class="byline">by Dahle Mechanics™</p>
+      <div class="pills" id="menupills"></div>
+      <div class="menucards" id="menucards"></div>
+    </div>
+  </div>
+
+  <div id="pausedov" class="centerov plain hidden"><p class="pausedtxt font-display">PAUSED</p></div>
+
+  <div id="overov" class="centerov hidden"><div class="resultcard" id="resultcard"></div></div>
+
+  <div id="modalov" class="modalov hidden"><div class="sheet" id="sheet"></div></div>
+</div>
+
+<div id="bar"></div>
+<footer class="footbar">HighwayHaul™ by Dahle Contracting (Dahle Mechanics™) · Houston, Texas · <a href="privacy.html">Privacy</a> · <a href="tel:+13465465070">Call/text 346-546-5070</a> · <a href="https://tinyurl.com/dahle-mechanics">https://tinyurl.com/dahle-mechanics</a> · <a href="https://www.amazon.com/?tag=dahlemechanic-20">Tools &amp; gear I use (Amazon — affiliate link, I may earn a commission)</a></footer>
+
+<div id="ownerov" class="ownerov hidden"><div class="ownercard" id="ownercard"></div></div>
+
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+"use strict";
+/* ============ Game data (ported verbatim from the space's gamedata) ============ */
+const PAINTS=[
+{id:"service-white",name:"Service White",body:"#e9e6dc",accent:"#c8352c",unlock:"Your starter paint"},
+{id:"midnight",name:"Midnight Blue",body:"#274b8f",accent:"#f5f1e6",unlock:"Mission: Wrench Collector"},
+{id:"sunset",name:"Sunset Orange",body:"#e86a1c",accent:"#2b2f36",unlock:"Mission: Close Call King"},
+{id:"lime",name:"Lime Hauler",body:"#7fb52a",accent:"#17301c",unlock:"Mission: Long Hauler"},
+{id:"carbon",name:"Carbon Black",body:"#23262b",accent:"#ffb020",unlock:"Mission: Fuel Runner"},
+{id:"gold",name:"Gold Rush",body:"#d9a521",accent:"#4a3205",unlock:"Mission: High Scorer"},
+{id:"teal",name:"Gulf Teal",body:"#12808a",accent:"#f5f1e6",unlock:"Mission: Tire Baron"},
+{id:"royal",name:"Royal Purple",body:"#5d3a9e",accent:"#ffb020",unlock:"Mission: Master Wrench"}];
+const MISSIONS=[
+{id:"wrench-10",name:"Wrench Collector",desc:"Grab 10 wrenches across all runs",metric:"wrenches",target:10,paintId:"midnight"},
+{id:"nearmiss-25",name:"Close Call King",desc:"Score 25 near misses across all runs",metric:"nearMisses",target:25,paintId:"sunset"},
+{id:"distance-5000",name:"Long Hauler",desc:"Drive 5,000 m in total",metric:"distance",target:5000,paintId:"lime"},
+{id:"gas-30",name:"Fuel Runner",desc:"Grab 30 gas cans across all runs",metric:"gas",target:30,paintId:"carbon"},
+{id:"tires-40",name:"Tire Baron",desc:"Grab 40 tires across all runs",metric:"tires",target:40,paintId:"teal"},
+{id:"score-3000",name:"High Scorer",desc:"Score 3,000 or more in a single run",metric:"bestScore",target:3000,paintId:"gold"},
+{id:"wrench-100",name:"Master Wrench",desc:"Grab 100 wrenches across all runs",metric:"wrenches",target:100,paintId:"royal"}];
+const DAILY_POOL=[
+{id:"d-wrenches",name:"Wrench Run",desc:"Grab 6 wrenches today",metric:"wrenches",target:6},
+{id:"d-nearmiss",name:"Thread the Needle",desc:"Score 4 near misses today",metric:"nearMisses",target:4},
+{id:"d-distance",name:"Mileage",desc:"Drive 1,500 m today",metric:"distance",target:1500},
+{id:"d-score",name:"Big Day",desc:"Score 1,200 in a single run today",metric:"score",target:1200},
+{id:"d-gas",name:"Top Off",desc:"Grab 5 gas cans today",metric:"gas",target:5},
+{id:"d-tires",name:"Fresh Rubber",desc:"Grab 4 tires today",metric:"tires",target:4}];
+const DAILY_ROUTES=[
+{id:"r-beaumont",name:"I-10 East Run",from:"Houston",to:"Beaumont",cargo:"Diesel injectors",targetDistance:1200,bonus:500},
+{id:"r-austin",name:"Hill Country Haul",from:"Houston",to:"Austin",cargo:"Hydraulic pumps",targetDistance:1500,bonus:500},
+{id:"r-dallas",name:"I-45 North Run",from:"Houston",to:"Dallas",cargo:"Brake kits & rotors",targetDistance:1800,bonus:750},
+{id:"r-sanantonio",name:"Alamo Freight",from:"Houston",to:"San Antonio",cargo:"Lift-gate motors",targetDistance:1600,bonus:500},
+{id:"r-corpus",name:"Gulf Coast Run",from:"Houston",to:"Corpus Christi",cargo:"Trailer axles",targetDistance:1400,bonus:500},
+{id:"r-waco",name:"Heart of Texas Haul",from:"Houston",to:"Waco",cargo:"Tool chests",targetDistance:1300,bonus:500},
+{id:"r-lufkin",name:"Piney Woods Run",from:"Houston",to:"Lufkin",cargo:"Air compressors",targetDistance:1100,bonus:400},
+{id:"r-galveston",name:"Island Delivery",from:"Houston",to:"Galveston",cargo:"Marine diesel parts",targetDistance:900,bonus:400}];
+function dailyRouteFor(dateStr){let hash=2166136261;for(let i=0;i<dateStr.length;i++){hash^=dateStr.charCodeAt(i);hash=Math.imul(hash,16777619)}return DAILY_ROUTES[(hash>>>0)%DAILY_ROUTES.length]}
+function chicagoToday(now){now=now||new Date();return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).format(now)}
+function shiftDate(dateStr,days){const p=dateStr.split("-").map(Number);const dt=new Date(Date.UTC(p[0],p[1]-1,p[2]));dt.setUTCDate(dt.getUTCDate()+days);return dt.toISOString().slice(0,10)}
+function dailyMissionsFor(dateStr){let hash=2166136261;for(let i=0;i<dateStr.length;i++){hash^=dateStr.charCodeAt(i);hash=Math.imul(hash,16777619)}const pool=DAILY_POOL.slice();const picked=[];let seed=hash>>>0;while(picked.length<3&&pool.length>0){seed=(Math.imul(seed,1103515245)+12345)>>>0;picked.push(pool.splice(seed%pool.length,1)[0])}return picked}
+function paintById(id){return PAINTS.find(p=>p.id===id)||PAINTS[0]}
+function fmt(n){return Math.floor(n).toLocaleString("en-US")}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+
+/* ============ Profile (was server actions; now localStorage) ============ */
+const PROFILE_KEY="highwayhaul-profile-v1";
+function blankProfile(){return{bestScore:0,bestDistance:0,totalRuns:0,totalDistance:0,totalWrenches:0,totalTires:0,totalGas:0,totalNearMisses:0,unlockedPaints:["service-white"],selectedPaint:"service-white",missionsDone:[],streakCount:0,lastStreakDate:null,dailyDate:null,dailyProgress:{},dailyDone:[],cleanRuns:0,bestHaul:0,dailyRouteDate:null,dailyRouteDone:0}}
+function loadProfile(){const b=blankProfile();try{const raw=localStorage.getItem(PROFILE_KEY);if(!raw)return b;const p=JSON.parse(raw);if(!p||typeof p!=="object")return b;for(const k of Object.keys(b)){if(p[k]!==undefined)b[k]=p[k]}return b}catch(e){return b}}
+function saveProfile(){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile))}catch(e){}}
+let profile=loadProfile();
+function metricValue(row,metric){switch(metric){case "wrenches":return row.totalWrenches;case "tires":return row.totalTires;case "gas":return row.totalGas;case "nearMisses":return row.totalNearMisses;case "distance":return row.totalDistance;case "bestScore":return row.bestScore;case "score":return row.bestScore}return 0}
+function effectiveStreak(row,today){if(!row.lastStreakDate)return 0;if(row.lastStreakDate===today)return row.streakCount;if(row.lastStreakDate===shiftDate(today,-1))return row.streakCount;return 0}
+function buildState(row){
+  const today=chicagoToday();
+  const doneSet=new Set(row.missionsDone);
+  const missions=MISSIONS.map(m=>{const progress=Math.min(metricValue(row,m.metric),m.target);return{id:m.id,progress:progress,target:m.target,done:doneSet.has(m.id)||progress>=m.target}});
+  const isToday=row.dailyDate===today;
+  const progress=isToday?row.dailyProgress:{};
+  const dailyDone=new Set(isToday?row.dailyDone:[]);
+  const dailyMissions=dailyMissionsFor(today).map(d=>{const p=Math.min(progress[d.id]||0,d.target);return{id:d.id,progress:p,target:d.target,done:dailyDone.has(d.id)||p>=d.target}});
+  const route=dailyRouteFor(today);
+  return{bestScore:row.bestScore,bestDistance:row.bestDistance,totalRuns:row.totalRuns,
+    totals:{distance:row.totalDistance,wrenches:row.totalWrenches,tires:row.totalTires,gas:row.totalGas,nearMisses:row.totalNearMisses},
+    unlockedPaints:row.unlockedPaints.slice(),selectedPaint:row.selectedPaint,missions:missions,
+    daily:{date:today,missions:dailyMissions,allDone:dailyMissions.every(m=>m.done)},
+    streak:effectiveStreak(row,today),playedToday:isToday&&row.dailyProgress["__played"]===1,
+    career:{totalMiles:Math.round((row.totalDistance/1609.34)*10)/10,totalRuns:row.totalRuns,cleanRuns:row.cleanRuns,bestHaul:Math.max(row.bestHaul,row.bestScore),bestDistance:row.bestDistance},
+    dailyRoute:{date:today,id:route.id,name:route.name,from:route.from,to:route.to,cargo:route.cargo,targetDistance:route.targetDistance,bonus:route.bonus,done:row.dailyRouteDate===today&&row.dailyRouteDone===1}};
+}
+function rollDaily(){const today=chicagoToday();if(profile.dailyDate!==today){profile.dailyDate=today;profile.dailyProgress={};profile.dailyDone=[];saveProfile()}}
+function recordRun(args){
+  rollDaily();
+  const row=profile,today=chicagoToday();
+  const newBestScore=args.score>row.bestScore,newBestDistance=args.distance>row.bestDistance;
+  row.totalDistance+=args.distance;row.totalWrenches+=args.wrenches;row.totalTires+=args.tires;row.totalGas+=args.gas;row.totalNearMisses+=args.nearMisses;
+  const doneSet=new Set(row.missionsDone),unlockedSet=new Set(row.unlockedPaints);
+  const missionsCompleted=[],paintsUnlocked=[];
+  const probe=Object.assign({},row,{bestScore:Math.max(row.bestScore,args.score)});
+  for(const m of MISSIONS){if(doneSet.has(m.id))continue;if(metricValue(probe,m.metric)>=m.target){doneSet.add(m.id);missionsCompleted.push(m.id);if(!unlockedSet.has(m.paintId)){unlockedSet.add(m.paintId);paintsUnlocked.push(m.paintId)}}}
+  const progress=row.dailyProgress,dailyDoneSet=new Set(row.dailyDone),dailyCompleted=[];
+  const runByMetric={wrenches:args.wrenches,tires:args.tires,gas:args.gas,nearMisses:args.nearMisses,distance:args.distance,bestScore:args.score,score:args.score};
+  for(const d of dailyMissionsFor(today)){if(dailyDoneSet.has(d.id))continue;const add=runByMetric[d.metric];const next=d.metric==="score"?Math.max(progress[d.id]||0,add):(progress[d.id]||0)+add;progress[d.id]=next;if(next>=d.target){dailyDoneSet.add(d.id);dailyCompleted.push(d.id)}}
+  progress["__played"]=1;
+  let streakCount=row.streakCount,lastStreakDate=row.lastStreakDate;
+  if(dailyDoneSet.size>0&&lastStreakDate!==today){streakCount=lastStreakDate===shiftDate(today,-1)?streakCount+1:1;lastStreakDate=today}
+  const cleanRun=args.cause==="fuel";
+  const route=dailyRouteFor(today);
+  const routeAlreadyDone=row.dailyRouteDate===today&&row.dailyRouteDone===1;
+  const dailyRouteCompleted=!routeAlreadyDone&&cleanRun&&args.distance>=route.targetDistance;
+  const dailyRouteBonus=dailyRouteCompleted?route.bonus:0;
+  row.bestScore=Math.max(row.bestScore,args.score);row.bestDistance=Math.max(row.bestDistance,args.distance);
+  row.totalRuns+=1;row.cleanRuns+=cleanRun?1:0;row.bestHaul=Math.max(row.bestHaul,args.score);
+  row.dailyRouteDate=today;row.dailyRouteDone=(routeAlreadyDone||dailyRouteCompleted)?1:0;
+  row.unlockedPaints=[...unlockedSet];row.missionsDone=[...doneSet];
+  row.streakCount=streakCount;row.lastStreakDate=lastStreakDate;row.dailyDate=today;row.dailyDone=[...dailyDoneSet];
+  saveProfile();
+  const state=buildState(row);
+  return{state:state,summary:{newBestScore:newBestScore,newBestDistance:newBestDistance,missionsCompleted:missionsCompleted,paintsUnlocked:paintsUnlocked,dailyCompleted:dailyCompleted,streak:state.streak,cleanRun:cleanRun,dailyRouteCompleted:dailyRouteCompleted,dailyRouteBonus:dailyRouteBonus}};
+}
+function selectPaint(paintId){
+  if(!PAINTS.some(p=>p.id===paintId))throw new Error("Unknown paint job.");
+  if(!profile.unlockedPaints.includes(paintId))throw new Error("That paint job is still locked — finish its mission first.");
+  profile.selectedPaint=paintId;saveProfile();return buildState(profile);
+}
+
+/* ============ Owner stats (on-device only, as in the original) ============ */
+const OWNER_STATS_KEY="highwayhaul-owner-stats-v1";
+function ownerDayKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function blankOwnerStats(){return{totalVisits:0,totalClicks:0,totalSeconds:0,sessionsToday:0,sessionsDate:ownerDayKey(),lastVisitAt:null}}
+function loadOwnerStats(){const blank=blankOwnerStats();try{const raw=localStorage.getItem(OWNER_STATS_KEY);if(!raw)return blank;const p=JSON.parse(raw);if(!p||typeof p!=="object")return blank;const s={totalVisits:p.totalVisits>0?Math.floor(p.totalVisits):0,totalClicks:p.totalClicks>0?Math.floor(p.totalClicks):0,totalSeconds:p.totalSeconds>0?Math.floor(p.totalSeconds):0,sessionsToday:p.sessionsToday>0?Math.floor(p.sessionsToday):0,sessionsDate:typeof p.sessionsDate==="string"?p.sessionsDate:blank.sessionsDate,lastVisitAt:typeof p.lastVisitAt==="number"?p.lastVisitAt:null};if(s.sessionsDate!==blank.sessionsDate){s.sessionsToday=0;s.sessionsDate=blank.sessionsDate}return s}catch(e){return blank}}
+function saveOwnerStats(s){try{localStorage.setItem(OWNER_STATS_KEY,JSON.stringify(s))}catch(e){}}
+function fmtDuration(ts){const s=Math.max(0,Math.floor(ts));const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;if(h>0)return h+"h "+m+"m "+sec+"s";if(m>0)return m+"m "+sec+"s";return sec+"s"}
+
+/* ============ Dahle App Family (ported from family.ts) ============ */
+const PROMO_HUB={name:"Dahle Promo Hub",slug:"dahle-promo-hub",label:"See all apps in one place — Dahle Promo Hub"};
+const FAMILY_GROUPS=[
+{title:"Business Tools",apps:[["Before & After Photo Maker™","before-after-trade-photo-maker"],["BidBoard™","bidboard"],["Booked Solid™","booked-solid-booking-reminders"],["Contractor Job Board — Houston","contractor-job-board-houston"],["CrewChat™","crewchat"],["Dahle Job Cam™","dahle-job-cam"],["Instant Quote™","instant-quote-contractor-quotes-invoices"],["Lead Generator™","lead-generator"],["PoolPro Manager™","poolpro-manager"],["Price Book Pro™","price-book-pro-what-should-i-charge"],["QuoteCam™","quotecam"],["Review Rocket™","review-rocket-automatic-review-requests"],["Shirt Order™","shirt-order"],["YouMaintain™","maintenance-app"]]},
+{title:"Games",apps:[["A.E. Life Simulator™","a-e-artificial-emotions-life-simulator-2"],["BoltPop™","boltpop"],["CrateStack™","cratestack"],["Creeper Kart™","creeper-kart-tool-edition"],["Dahle Arcade™","dahle-arcade-all-my-games"],["Dahle Valley™","dahle-valley"],["DahleDash™","dahledash"],["Dragon Ball Z vs Sonic","dragon-ball-z-vs-sonic-clash-of-speed-power"],["DynoRun™","dynorun"],["Engine Removal™","engine-removal-step-by-step-mechanic-game"],["Five Nights at the Shop™","five-nights-at-the-shop"],["GearMatch™","gearmatch"],["God of Torque™","god-of-torque"],["Grand Tool Auto: Houston™","grand-tool-auto-houston"],["Legend of the Master Wrench™","legend-of-the-master-wrench"],["Mall Tycoon™","mall-tycoon"],["Puff Puff Pass™","puff-puff-pass-the-rotation-game"],["Red Wrench Redemption™","red-wrench-redemption"],["Robot Lab™","robot-lab-build-race-bridge"],["The Sims — Today's Era","the-sims-today-s-era"],["The Torque Ring™","the-torque-ring"],["The Wrencher™","the-wrencher"],["Tool Chest Domination™","tool-chest-domination"],["Tool Kombat™","tool-kombat"],["Tool Warriors™","tool-warriors-dynasty-of-the-shop"],["ToolBox Tycoon™","toolbox-tycoon"],["Toolcraft™","toolcraft"],["ToolCraft Evolve™","toolcraft-evolve-starcraft-tool-edition"],["Toolémon™","toolemon-tool-edition"],["Tooltris™","tooltris"],["TorqueMerge™","torquemerge"],["TowSnake™","towsnake"]]},
+{title:"Kids & Learning",apps:[["Kids Learning Adventure™","kids-learning-adventure"],["Kids Tool Learning™","kids-tool-learning-app"],["Reading Adventure Game™","reading-adventure-game"],["Scary Maze (Kids)™","scary-maze-tool-edition-kids"],["Tool Kids Arcade™","tool-kids-arcade-top-5-tool-editions"],["ToolMaster Academy™","toolmaster-academy"]]},
+{title:"Video & Social",apps:[["BlooperTube™","bloopertube"],["DahleTube™","dahletube"],["Neighborhood Video Marketplace™","neighborhood-video-marketplace-houston"],["ShopGram™","shopgram"],["TorqueTunes™","torquetunes"],["WrenchReels™","wrenchreels"]]},
+{title:"Everyday Tools",apps:[["Easy Trader™","easy-trader-app"],["FindMyThing™","family-locator-stickers"],["Free Money Finder™","free-money-finder"],["NearYou™","nearyou-2"],["PartsHunt™","partshunt"],["Three Apps in One™","three-apps-in-one"],["Tool Snap™","tool-snap-tool-hunter-camera-game"],["WrenchWord Daily™","wrenchword-daily"]]}];
+</script>
+<script>
+"use strict";
+/* ============ Game engine (ported from the space's game.ts) ============ */
+const CAR_COLORS=["#3f6fb5","#7a4fa3","#4fa35a","#b5a13f","#8a8f98","#b55a3f","#3fa3a0","#5b6ee1"];
+function rr(g,x,y,w,h,r){const rad=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+rad,y);g.arcTo(x+w,y,x+w,y+h,rad);g.arcTo(x+w,y+h,x,y+h,rad);g.arcTo(x,y+h,x,y,rad);g.arcTo(x,y,x+w,y,rad);g.closePath()}
+function seeded(seed){const v=Math.sin(seed*127.1+311.7)*43758.5453;return v-Math.floor(v)}
+class Game{
+  constructor(canvas,paint){
+    this.canvas=canvas;this.paint=paint;this.g=canvas.getContext("2d");
+    this.raf=0;this.lastTs=0;this.ro=null;this.destroyed=false;this.W=0;this.H=0;
+    this.mode="attract";this.scroll=0;this.speedPx=0;this.playerLane=1;this.playerX=0;this.tilt=0;
+    this.slideT=0;this.coneT=0;this.dieT=0;this.dieCause="crash";this.shake=0;this.time=0;
+    this.ents=[];this.particles=[];this.popups=[];this.spawnTimer=0;this.entId=1;
+    this.score=0;this.distanceM=0;this.fuel=100;this.wrenches=0;this.tires=0;this.gas=0;this.nearMisses=0;
+    this.lowFuelWarned=false;this.gameOverSent=false;this.hudTimer=0;
+    this.onHud=null;this.onGameOver=null;this.onAutoPause=null;
+    this.onVis=()=>{if(document.hidden&&this.mode==="playing"){this.mode="paused";if(this.onAutoPause)this.onAutoPause()}};
+    this.resize();
+    if(window.ResizeObserver){this.ro=new ResizeObserver(()=>this.resize());if(canvas.parentElement)this.ro.observe(canvas.parentElement)}
+    document.addEventListener("visibilitychange",this.onVis);
+    this.lastTs=performance.now();
+    const loop=(ts)=>{if(this.destroyed)return;const dt=Math.min((ts-this.lastTs)/1000,0.05);this.lastTs=ts;if(this.mode!=="paused"){this.update(dt);this.draw()}this.raf=requestAnimationFrame(loop)};
+    this.raf=requestAnimationFrame(loop);
+  }
+  destroy(){this.destroyed=true;cancelAnimationFrame(this.raf);if(this.ro)this.ro.disconnect();document.removeEventListener("visibilitychange",this.onVis)}
+  setPaint(paint){this.paint=paint}
+  resize(){const parent=this.canvas.parentElement;if(!parent)return;const rect=parent.getBoundingClientRect();const dpr=Math.min(window.devicePixelRatio||1,2);this.W=Math.max(rect.width,280);this.H=Math.max(rect.height,320);this.canvas.width=Math.round(this.W*dpr);this.canvas.height=Math.round(this.H*dpr);this.canvas.style.width=this.W+"px";this.canvas.style.height=this.H+"px";this.g.setTransform(dpr,0,0,dpr,0,0);if(this.playerX===0)this.playerX=this.laneCenter(this.playerLane)}
+  roadW(){return Math.min(this.W*0.94,460)}
+  roadX(){return (this.W-this.roadW())/2}
+  laneCenter(lane){return this.roadX()+(this.roadW()/3)*(lane+0.5)}
+  playerY(){return this.H*0.76}
+  truckW(){return Math.min(this.roadW()/3-14,62)}
+  truckH(){return this.truckW()*1.72}
+  move(dir){if(this.mode!=="playing"||this.slideT>0)return;this.playerLane=Math.max(0,Math.min(2,this.playerLane+dir))}
+  startRun(){this.ents=[];this.particles=[];this.popups=[];this.score=0;this.distanceM=0;this.fuel=100;this.wrenches=0;this.tires=0;this.gas=0;this.nearMisses=0;this.playerLane=1;this.playerX=this.laneCenter(1);this.tilt=0;this.slideT=0;this.coneT=0;this.dieT=0;this.shake=0;this.lowFuelWarned=false;this.gameOverSent=false;this.spawnTimer=1.1;this.mode="playing";this.spawnEnt("wrench",1,this.playerY()-430);this.pushHud()}
+  pause(){if(this.mode==="playing")this.mode="paused"}
+  resume(){if(this.mode==="paused"){this.mode="playing";this.lastTs=performance.now()}}
+  toAttract(){this.mode="attract";this.ents=[];this.popups=[];this.playerLane=1}
+  spawnEnt(kind,lane,y){const tw=this.truckW();const base={kind:kind,lane:lane,y:y,w:tw,h:tw*1.6,color:"#888",relSpeed:1,passed:false,consumed:false,seed:this.entId++*37.7};
+    switch(kind){case "car":base.color=CAR_COLORS[Math.floor(seeded(base.seed)*CAR_COLORS.length)]||"#8a8f98";base.relSpeed=0.78+seeded(base.seed+5)*0.14;break;
+      case "cone":base.w=30;base.h=30;break;
+      case "oil":base.w=Math.min(this.roadW()/3-18,64);base.h=34;break;
+      case "wrench":base.w=34;base.h=34;break;
+      case "tire":base.w=36;base.h=36;break;
+      case "gascan":base.w=32;base.h=38;break}
+    this.ents.push(base)}
+  spawnRandom(){const lane=Math.floor(Math.random()*3);const y=-120;const roll=Math.random();let kind;
+    if(roll<0.4)kind="car";else if(roll<0.53)kind="cone";else if(roll<0.62)kind="oil";else if(roll<0.76)kind="wrench";else if(roll<0.86)kind="tire";else kind="gascan";
+    if(this.fuel<45&&Math.random()<0.45)kind="gascan";
+    if(kind==="car"||kind==="cone"){const blocked=new Set(this.ents.filter(e=>(e.kind==="car"||e.kind==="cone")&&e.y>-320&&e.y<80).map(e=>e.lane));blocked.add(lane);if(blocked.size>=3)kind=Math.random()<0.5?"wrench":"gascan"}
+    this.spawnEnt(kind,lane,y)}
+  update(dt){this.time+=dt;const playing=this.mode==="playing";const dying=this.mode==="dying";
+    let target;if(this.mode==="attract")target=300;else if(dying)target=0;else target=Math.min(430+this.distanceM*0.055,1080);
+    if(this.coneT>0){target*=0.5;this.coneT-=dt}
+    const accel=dying?2.6:0.9;this.speedPx+=(target-this.speedPx)*Math.min(1,dt*accel*2);
+    if(dying){this.dieT+=dt;this.speedPx*=Math.pow(0.12,dt)}
+    this.scroll+=this.speedPx*dt;
+    if(this.slideT>0)this.slideT-=dt;
+    const targetX=this.laneCenter(this.playerLane);const prevX=this.playerX;
+    this.playerX+=(targetX-this.playerX)*Math.min(1,dt*11);
+    const vel=dt>0?(this.playerX-prevX)/dt:0;
+    const targetTilt=Math.max(-0.16,Math.min(0.16,vel/2600))+(this.slideT>0?Math.sin(this.time*22)*0.13:0);
+    this.tilt+=(targetTilt-this.tilt)*Math.min(1,dt*12);
+    if(playing){const meters=this.speedPx*dt*0.0444;this.distanceM+=meters;this.score+=meters;
+      this.fuel-=dt*(1.9+(this.speedPx/1080)*1.7);
+      if(this.fuel<=26&&!this.lowFuelWarned){this.lowFuelWarned=true;this.addPopup(this.playerX,this.playerY()-90,"LOW FUEL!","#e63946")}
+      if(this.fuel<=0){this.fuel=0;this.beginDeath("fuel")}
+      this.spawnTimer-=dt;
+      if(this.spawnTimer<=0){this.spawnRandom();const base=0.82-Math.min(this.distanceM*0.00012,0.34);this.spawnTimer=base*(0.75+Math.random()*0.5)}}
+    if(this.mode==="attract"){this.spawnTimer-=dt;if(this.spawnTimer<=0){const lanes=[0,1,2].filter(l=>l!==this.playerLane);const lane=lanes[Math.floor(Math.random()*lanes.length)];this.spawnEnt("car",lane===undefined?0:lane,-140);this.spawnTimer=1.4+Math.random()*1.6}}
+    const py=this.playerY(),pw=this.truckW(),ph=this.truckH();
+    for(const e of this.ents){e.y+=this.speedPx*e.relSpeed*dt;if(!playing||e.consumed)continue;
+      const ex=this.laneCenter(e.lane);
+      const overlapX=Math.abs(ex-this.playerX)<(e.w+pw)*0.36;
+      const overlapY=Math.abs(e.y-py)<(e.h+ph)*0.38;
+      if(overlapX&&overlapY){this.onHit(e);if(this.mode!=="playing")break;continue}
+      if(!e.passed&&(e.kind==="car"||e.kind==="cone")&&e.y-e.h/2>py+ph/2){e.passed=true;
+        if(Math.abs(e.lane-this.playerLane)===1){this.nearMisses+=1;this.score+=150;this.addPopup(this.playerX,py-ph*0.8,"NEAR MISS +150","#ffb020");this.burst(this.playerX,py-20,"#ffb020",6,130)}}}
+    this.ents=this.ents.filter(e=>e.y<this.H+180&&!e.consumed);
+    for(const p of this.particles){p.x+=p.vx*dt;p.y+=p.vy*dt+this.speedPx*0.35*dt;p.vy+=320*dt;p.life-=dt}
+    this.particles=this.particles.filter(p=>p.life>0);
+    for(const p of this.popups){p.y-=44*dt;p.life-=dt}
+    this.popups=this.popups.filter(p=>p.life>0);
+    if(this.shake>0)this.shake=Math.max(0,this.shake-dt*2.4);
+    if(dying&&this.dieT>1.05&&!this.gameOverSent){this.gameOverSent=true;if(this.onGameOver)this.onGameOver({score:Math.floor(this.score),distance:Math.floor(this.distanceM),wrenches:this.wrenches,tires:this.tires,gas:this.gas,nearMisses:this.nearMisses,cause:this.dieCause})}
+    this.hudTimer-=dt;if(playing&&this.hudTimer<=0){this.hudTimer=0.1;this.pushHud()}}
+  pushHud(){if(this.onHud)this.onHud({score:Math.floor(this.score),distance:Math.floor(this.distanceM),fuel:Math.max(0,Math.round(this.fuel)),speedKmh:Math.round(this.speedPx*0.16),nearMisses:this.nearMisses})}
+  onHit(e){const py=this.playerY();
+    switch(e.kind){
+      case "car":e.consumed=true;this.burst(this.playerX,py-30,"#e63946",26,320);this.burst(this.playerX,py-30,"#ffb020",18,240);this.burst(this.playerX,py-30,"#f5f1e6",10,180);this.beginDeath("crash");break;
+      case "cone":e.consumed=true;this.coneT=0.7;this.shake=0.55;this.score=Math.max(0,this.score-50);this.burst(this.laneCenter(e.lane),e.y,"#e86a1c",8,160);this.addPopup(this.playerX,py-80,"CONE! -50","#e86a1c");break;
+      case "oil":if(this.slideT<=0){e.consumed=true;this.slideT=0.85;const dir=Math.random()<0.5?-1:1;this.playerLane=Math.max(0,Math.min(2,this.playerLane+dir));this.addPopup(this.playerX,py-80,"OIL SLICK!","#9ad1ff")}break;
+      case "wrench":e.consumed=true;this.wrenches+=1;this.score+=100;this.burst(this.laneCenter(e.lane),e.y,"#2dd4bf",7,120);this.addPopup(this.laneCenter(e.lane),e.y-24,"+100","#2dd4bf");break;
+      case "tire":e.consumed=true;this.tires+=1;this.score+=150;this.burst(this.laneCenter(e.lane),e.y,"#f5f1e6",7,120);this.addPopup(this.laneCenter(e.lane),e.y-24,"+150","#f5f1e6");break;
+      case "gascan":e.consumed=true;this.gas+=1;this.score+=50;this.fuel=Math.min(100,this.fuel+28);if(this.fuel>30)this.lowFuelWarned=false;this.burst(this.laneCenter(e.lane),e.y,"#ffb020",7,120);this.addPopup(this.laneCenter(e.lane),e.y-24,"+FUEL","#ffb020");break}
+    this.pushHud()}
+  beginDeath(cause){if(this.mode!=="playing")return;this.dieCause=cause;this.dieT=0;this.mode="dying";if(cause==="crash")this.shake=1;else this.addPopup(this.playerX,this.playerY()-90,"OUT OF FUEL","#e63946")}
+  burst(x,y,color,n,power){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2;const sp=(0.3+Math.random()*0.7)*power;const life=0.35+Math.random()*0.45;this.particles.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-60,life:life,maxLife:life,color:color,size:2+Math.random()*3.5})}}
+  addPopup(x,y,text,color){this.popups.push({x:x,y:y,text:text,color:color,life:0.95});if(this.popups.length>6)this.popups.shift()}
+  draw(){const g=this.g,W=this.W,H=this.H;g.save();
+    if(this.shake>0){const s=this.shake*7;g.translate((Math.random()-0.5)*s,(Math.random()-0.5)*s)}
+    g.fillStyle="#191b1f";g.fillRect(-12,-12,W+24,H+24);
+    g.fillStyle="#23201a";const rx=this.roadX(),rw=this.roadW();
+    g.fillRect(-12,-12,rx+12,H+24);g.fillRect(rx+rw-12,-12,W-rx-rw+24,H+24);
+    g.fillStyle="rgba(214, 186, 130, 0.20)";const speckPeriod=46;const speckOff=this.scroll%speckPeriod;
+    for(let y=-speckPeriod+speckOff;y<H+speckPeriod;y+=speckPeriod){const rowIdx=Math.floor((this.scroll+y)/speckPeriod);for(const sideX of [rx*0.45,rx+rw+(W-rx-rw)*0.55]){const jx=(seeded(rowIdx*3+sideX)-0.5)*14;g.fillRect(sideX+jx,y+seeded(rowIdx+sideX)*18,3,3)}}
+    g.fillStyle="#2b2f36";g.fillRect(rx,-12,rw,H+24);
+    g.fillStyle="#f5f1e6";g.fillRect(rx+5,-12,4,H+24);g.fillRect(rx+rw-9,-12,4,H+24);
+    g.fillStyle="rgba(230, 57, 70, 0.55)";g.fillRect(rx,-12,4,H+24);g.fillRect(rx+rw-4,-12,4,H+24);
+    g.fillStyle="rgba(245, 241, 230, 0.85)";const dashH=44,gap=34,period=dashH+gap,off=this.scroll%period;
+    for(let lane=1;lane<=2;lane++){const x=rx+(rw/3)*lane-3;for(let y=-period+off;y<H+period;y+=period){rr(g,x,y,6,dashH,3);g.fill()}}
+    const markerPeriod=620,mOff=this.scroll%markerPeriod;
+    for(let y=-markerPeriod+mOff;y<H+markerPeriod;y+=markerPeriod){const idx=Math.floor((this.scroll+y)/markerPeriod);const mx=rx+rw+12;
+      if(mx+16<W){g.fillStyle="#3d7a44";rr(g,mx,y,17,24,3);g.fill();g.fillStyle="#f5f1e6";g.font="700 11px system-ui, sans-serif";g.textAlign="center";g.fillText(String(40+Math.abs(idx%60)),mx+8.5,y+16)}}
+    const sorted=this.ents.slice().sort((a,b)=>a.y-b.y);
+    for(const e of sorted)this.drawEnt(e);
+    this.drawTruck(this.playerX,this.playerY(),this.truckW(),this.truckH(),this.paint,this.tilt,true);
+    for(const p of this.particles){g.globalAlpha=Math.max(0,p.life/p.maxLife);g.fillStyle=p.color;g.fillRect(p.x-p.size/2,p.y-p.size/2,p.size,p.size)}
+    g.globalAlpha=1;g.textAlign="center";
+    for(const p of this.popups){g.globalAlpha=Math.min(1,p.life*1.6);g.font="800 17px 'Archivo Black','Arial Black',system-ui,sans-serif";g.lineWidth=4;g.strokeStyle="rgba(10,10,12,0.75)";g.strokeText(p.text,p.x,p.y);g.fillStyle=p.color;g.fillText(p.text,p.x,p.y)}
+    g.globalAlpha=1;g.restore()}
+  drawEnt(e){const x=this.laneCenter(e.lane);
+    switch(e.kind){case "car":this.drawCar(x,e.y,e.w,e.h,e.color);break;case "cone":this.drawCone(x,e.y);break;case "oil":this.drawOil(x,e.y,e.w,e.h,e.seed);break;case "wrench":this.drawWrench(x,e.y+Math.sin(this.time*5+e.seed)*3);break;case "tire":this.drawTire(x,e.y);break;case "gascan":this.drawGasCan(x,e.y+Math.sin(this.time*5+e.seed)*3);break}}
+  drawTruck(cx,cy,w,h,paint,tilt,isPlayer){const g=this.g;g.save();g.translate(cx,cy);g.rotate(tilt);
+    g.fillStyle="rgba(0,0,0,0.35)";rr(g,-w/2+3,-h/2+5,w,h,9);g.fill();
+    g.fillStyle="#101114";const ww=w*0.16,wh=h*0.2;
+    for(const pt of [[-w/2-ww*0.35,-h*0.3],[w/2-ww*0.65,-h*0.3],[-w/2-ww*0.35,h*0.14],[w/2-ww*0.65,h*0.14]]){rr(g,pt[0],pt[1],ww,wh,3);g.fill()}
+    g.fillStyle=paint.body;rr(g,-w/2,-h/2,w,h,9);g.fill();g.strokeStyle="rgba(0,0,0,0.35)";g.lineWidth=1.5;g.stroke();
+    g.fillStyle="rgba(255,255,255,0.13)";rr(g,-w*0.42,-h/2+3,w*0.84,h*0.16,6);g.fill();
+    g.fillStyle="rgba(0,0,0,0.22)";rr(g,-w*0.44,-h*0.31,w*0.88,h*0.24,6);g.fill();
+    g.fillStyle="#a8d4e6";rr(g,-w*0.38,-h*0.285,w*0.76,h*0.13,4);g.fill();
+    g.fillStyle="#ffb020";rr(g,-w*0.3,-h*0.1,w*0.6,h*0.045,3);g.fill();
+    if(isPlayer&&this.mode!=="attract"){g.fillStyle="rgba(255, 214, 120, "+(0.55+Math.sin(this.time*9)*0.35)+")";rr(g,-w*0.3,-h*0.1,w*0.6,h*0.045,3);g.fill()}
+    g.fillStyle=paint.accent;g.fillRect(-w/2,h*0.02,w,h*0.05);
+    g.fillStyle="rgba(0,0,0,0.16)";rr(g,-w*0.44,h*0.1,w*0.88,h*0.34,5);g.fill();
+    g.fillStyle="rgba(255,255,255,0.35)";rr(g,-w*0.36,h*0.15,w*0.3,h*0.2,3);g.fill();rr(g,w*0.06,h*0.15,w*0.3,h*0.2,3);g.fill();
+    g.fillStyle="#e63946";rr(g,-w*0.42,h/2-6,w*0.18,4,2);g.fill();rr(g,w*0.24,h/2-6,w*0.18,4,2);g.fill();
+    g.restore()}
+  drawCar(cx,cy,w,h,color){const g=this.g;g.save();g.translate(cx,cy);
+    g.fillStyle="rgba(0,0,0,0.32)";rr(g,-w/2+3,-h/2+5,w,h,10);g.fill();
+    g.fillStyle="#101114";const ww=w*0.15,wh=h*0.18;
+    for(const pt of [[-w/2-ww*0.3,-h*0.28],[w/2-ww*0.7,-h*0.28],[-w/2-ww*0.3,h*0.12],[w/2-ww*0.7,h*0.12]]){rr(g,pt[0],pt[1],ww,wh,3);g.fill()}
+    g.fillStyle=color;rr(g,-w/2,-h/2,w,h,10);g.fill();g.strokeStyle="rgba(0,0,0,0.3)";g.lineWidth=1.5;g.stroke();
+    g.fillStyle="#a8d4e6";rr(g,-w*0.36,-h*0.16,w*0.72,h*0.2,5);g.fill();
+    g.fillStyle="rgba(0,0,0,0.25)";rr(g,-w*0.4,h*0.12,w*0.8,h*0.16,5);g.fill();
+    g.fillStyle="#ffe9a8";rr(g,-w*0.4,h/2-7,w*0.2,5,2);g.fill();rr(g,w*0.2,h/2-7,w*0.2,5,2);g.fill();
+    g.restore()}
+  drawCone(cx,cy){const g=this.g;g.save();g.translate(cx,cy);
+    g.fillStyle="rgba(0,0,0,0.3)";g.beginPath();g.ellipse(2,12,16,6,0,0,Math.PI*2);g.fill();
+    g.fillStyle="#c24e12";g.fillRect(-15,9,30,6);
+    g.fillStyle="#e86a1c";g.beginPath();g.moveTo(-11,10);g.lineTo(0,-15);g.lineTo(11,10);g.closePath();g.fill();
+    g.fillStyle="#f5f1e6";g.beginPath();g.moveTo(-6.5,-2);g.lineTo(6.5,-2);g.lineTo(8.5,4);g.lineTo(-8.5,4);g.closePath();g.fill();
+    g.restore()}
+  drawOil(cx,cy,w,h,seed){const g=this.g;g.save();g.translate(cx,cy);
+    g.fillStyle="rgba(8, 10, 16, 0.88)";g.beginPath();g.ellipse(0,0,w/2,h/2,0,0,Math.PI*2);g.fill();
+    g.beginPath();g.ellipse((seeded(seed)-0.5)*w*0.4,(seeded(seed+2)-0.5)*h*0.4,w*0.24,h*0.26,0,0,Math.PI*2);g.fill();
+    g.strokeStyle="rgba(120, 160, 255, 0.35)";g.lineWidth=2;g.beginPath();g.ellipse(-w*0.12,-h*0.1,w*0.2,h*0.18,-0.4,0,Math.PI*2);g.stroke();
+    g.restore()}
+  drawWrench(cx,cy){const g=this.g;g.save();g.translate(cx,cy);g.rotate(-0.6);
+    g.fillStyle="rgba(45, 212, 191, 0.16)";g.beginPath();g.arc(0,0,21,0,Math.PI*2);g.fill();
+    g.strokeStyle="#2dd4bf";g.lineWidth=1.5;g.stroke();
+    g.strokeStyle="#e8ecef";g.fillStyle="#c7ccd1";g.lineWidth=5;g.lineCap="round";
+    g.beginPath();g.moveTo(3,4);g.lineTo(11,12);g.stroke();
+    g.beginPath();g.arc(-3,-3,7.5,0.75,Math.PI*1.85);g.stroke();
+    g.restore()}
+  drawTire(cx,cy){const g=this.g;g.save();g.translate(cx,cy);
+    g.fillStyle="rgba(245, 241, 230, 0.14)";g.beginPath();g.arc(0,0,22,0,Math.PI*2);g.fill();
+    g.fillStyle="#15161a";g.beginPath();g.arc(0,0,17,0,Math.PI*2);g.fill();
+    g.strokeStyle="#33363d";g.lineWidth=3;g.beginPath();g.arc(0,0,14.5,0,Math.PI*2);g.stroke();
+    g.fillStyle="#9aa0a8";g.beginPath();g.arc(0,0,8,0,Math.PI*2);g.fill();
+    g.fillStyle="#15161a";for(let i=0;i<5;i++){const a=(i/5)*Math.PI*2;g.beginPath();g.arc(Math.cos(a)*4.6,Math.sin(a)*4.6,1.6,0,Math.PI*2);g.fill()}
+    g.restore()}
+  drawGasCan(cx,cy){const g=this.g;g.save();g.translate(cx,cy);
+    g.fillStyle="rgba(255, 176, 32, 0.15)";rr(g,-21,-23,42,46,10);g.fill();
+    g.fillStyle="#c8352c";rr(g,-13,-10,26,30,4);g.fill();g.strokeStyle="rgba(0,0,0,0.35)";g.lineWidth=1.5;g.stroke();
+    g.fillStyle="#a02318";rr(g,-10,-17,16,7,3);g.fill();
+    g.fillStyle="#ffb020";rr(g,8,-19,6,9,2);g.fill();
+    g.strokeStyle="rgba(255,255,255,0.5)";g.lineWidth=2.5;g.beginPath();g.moveTo(-7,-3);g.lineTo(7,13);g.moveTo(7,-3);g.lineTo(-7,13);g.stroke();
+    g.restore()}
+}
+</script>
+<script>
+"use strict";
+/* ============ UI wiring (ported from the space's App.tsx) ============ */
+const $=id=>document.getElementById(id);
+let state=null,screen="menu",lastStats=null,summary=null,modal=null,shareNote=null,recorded=false;
+let hud={score:0,distance:0,fuel:100,speedKmh:0,nearMisses:0};
+rollDaily();state=buildState(profile);
+const game=new Game($("cv"),paintById(state.selectedPaint));
+game.onHud=h=>{hud=h;renderHud()};
+game.onGameOver=stats=>{lastStats=stats;setScreen("over")};
+game.onAutoPause=()=>{if(screen==="playing")setScreen("paused")};
+function renderHud(){$("hud-score").textContent=fmt(hud.score);$("hud-dist").textContent=fmt(hud.distance)+" m";$("hud-speed").textContent=hud.speedKmh+" km/h";$("hud-fuelpct").textContent=hud.fuel+"%";const fb=$("hud-fuelbar");fb.style.width=hud.fuel+"%";fb.className=hud.fuel<=25?"low":""}
+function truckSwatch(p){return '<svg viewBox="0 0 60 104" width="44" height="76" aria-hidden="true"><rect x="2" y="18" width="7" height="20" rx="3" fill="#101114"/><rect x="51" y="18" width="7" height="20" rx="3" fill="#101114"/><rect x="2" y="62" width="7" height="20" rx="3" fill="#101114"/><rect x="51" y="62" width="7" height="20" rx="3" fill="#101114"/><rect x="8" y="4" width="44" height="96" rx="9" fill="'+p.body+'" stroke="rgba(0,0,0,0.35)"/><rect x="13" y="7" width="34" height="14" rx="5" fill="rgba(255,255,255,0.16)"/><rect x="12" y="26" width="36" height="20" rx="5" fill="rgba(0,0,0,0.22)"/><rect x="16" y="29" width="28" height="10" rx="3" fill="#a8d4e6"/><rect x="18" y="48" width="24" height="4" rx="2" fill="#ffb020"/><rect x="8" y="56" width="44" height="5" fill="'+p.accent+'"/><rect x="13" y="65" width="34" height="30" rx="4" fill="rgba(0,0,0,0.16)"/><rect x="17" y="69" width="11" height="18" rx="2" fill="rgba(255,255,255,0.35)"/><rect x="32" y="69" width="11" height="18" rx="2" fill="rgba(255,255,255,0.35)"/><rect x="12" y="95" width="9" height="4" rx="2" fill="#e63946"/><rect x="39" y="95" width="9" height="4" rx="2" fill="#e63946"/></svg>'}
+function dailyListHTML(compact){return '<div class="dlist">'+state.daily.missions.map(ms=>{const def=DAILY_POOL.find(d=>d.id===ms.id);if(!def)return"";return '<div class="drow'+(compact?"":" bordered")+'">'+(ms.done?'<span class="dchk">✓</span>':'<span style="color:var(--dim)">◎</span>')+'<span class="dname">'+esc(def.desc)+'</span><span class="dprog">'+fmt(ms.progress)+'/'+fmt(ms.target)+'</span></div>'}).join("")+"</div>"}
+function renderMenu(){
+  const sp=paintById(state.selectedPaint),r=state.dailyRoute,c=state.career;
+  $("menupills").innerHTML=
+    '<span class="pill">🏆 Best '+fmt(state.bestScore)+'</span>'+
+    '<span class="pill">'+fmt(state.bestDistance)+' m</span>'+
+    '<span class="pill">🔥 '+state.streak+' day streak</span>'+
+    '<span class="pill paintpill" style="background:'+sp.body+'"><span class="dot" style="background:'+sp.accent+'"></span>'+esc(sp.name)+'</span>';
+  $("menucards").innerHTML=
+    '<div class="mcard"><p class="mlbl" style="margin:0">🛣 DAILY ROUTE — '+esc(r.name)+(r.done?' <span class="done">✓ DONE</span>':"")+'</p><p class="mroute">'+esc(r.from)+' → '+esc(r.to)+'</p><p class="mdesc">📦 Hauling '+esc(r.cargo)+' — reach '+fmt(r.targetDistance)+' m with no wreck for a +'+fmt(r.bonus)+' bonus.</p></div>'+
+    '<div class="mcard"><p class="mlbl" style="margin:0">🏅 CAREER LOG</p><div class="careergrid"><div><p class="num font-display" style="margin:0">'+c.totalMiles.toLocaleString("en-US")+'</p><p class="cap">total miles</p></div><div><p class="num font-display" style="margin:0">'+fmt(c.cleanRuns)+'</p><p class="cap">clean runs</p></div><div><p class="num font-display" style="margin:0">'+fmt(c.bestHaul)+'</p><p class="cap">best haul</p></div></div><p class="cfoot">'+fmt(c.totalRuns)+' runs · best run '+fmt(c.bestDistance)+' m</p></div>';
+}
+function renderBar(){
+  const bar=$("bar");
+  if(screen==="menu"){
+    bar.innerHTML='<div class="barinner">'+
+      '<p class="seclbl" style="display:flex;align-items:center;gap:6px">◎ TODAY&rsquo;S MISSIONS'+(state.daily.allDone?' <span style="color:#059669">— ALL DONE 🔥</span>':"")+'</p>'+dailyListHTML(true)+
+      '<button type="button" id="b-start" class="startbtn font-display" style="margin-top:12px">▶ TAP TO START</button>'+
+      '<div class="btnrow3"><button type="button" id="b-garage" class="gbtn">🎨 Paint</button><button type="button" id="b-missions" class="gbtn">◎ Missions</button><button type="button" id="b-share" class="gbtn">↗ Share best</button></div>'+
+      '<button type="button" id="b-family" class="fambtn">▦ Dahle App Family™ — all my apps</button>'+
+      (shareNote?'<p class="sharenote" style="text-align:center">'+esc(shareNote)+'</p>':"")+
+      '<div class="housead"><p class="albl">AD · Dahle App Family™</p><button type="button" id="b-housead"><span class="atitle">More games &amp; tools from the family</span><span class="abrowse">Browse →</span></button></div>'+
+      '<div class="amz"><a href="https://www.amazon.com/?tag=dahlemechanic-20" target="_blank" rel="noopener noreferrer">Shop tools &amp; parts on Amazon</a><p>As an Amazon Associate, Dahle Mechanics™ earns a commission from qualifying purchases made through this link.</p></div>'+
+      '<p class="hintline">🔧 Swipe, tap the sides, or use ← → arrow keys to change lanes.</p></div>';
+    $("b-start").onclick=startRun;
+    $("b-garage").onclick=()=>openModal("garage");
+    $("b-missions").onclick=()=>openModal("missions");
+    $("b-share").onclick=shareBest;
+    $("b-family").onclick=()=>openModal("family");
+    $("b-housead").onclick=()=>openModal("family");
+  }else if(screen==="playing"){
+    bar.innerHTML='<p class="playhint">Swipe or tap ◀ ▶ to change lanes — grab gas cans before the tank runs dry.</p>';
+  }else if(screen==="paused"){
+    bar.innerHTML='<div class="btnrow3b"><button type="button" id="b-resume" class="gbtn accent font-display">▶ Resume</button><button type="button" id="b-restart" class="gbtn">↻ Restart</button><button type="button" id="b-quit" class="gbtn">⌂ Menu</button></div>';
+    $("b-resume").onclick=resumeRun;$("b-restart").onclick=startRun;$("b-quit").onclick=quitToMenu;
+  }else if(screen==="over"){
+    bar.innerHTML='<div class="btnrow2"><button type="button" id="b-again" class="gbtn accent big font-display">↻ Run it again</button><button type="button" id="b-quit2" class="gbtn big">⌂ Menu</button></div>';
+    $("b-again").onclick=startRun;$("b-quit2").onclick=quitToMenu;
+  }
+}
+function renderOver(){
+  if(!lastStats)return;const s=lastStats,r=state.dailyRoute;
+  let routeMsg;
+  if(summary&&summary.dailyRouteCompleted)routeMsg="Clean run! You delivered the "+esc(r.cargo)+" and banked the +"+fmt(summary.dailyRouteBonus)+" route bonus.";
+  else if(r.done)routeMsg="Route already banked today — the "+esc(r.cargo)+" is delivered. Come back tomorrow for a new route.";
+  else if(summary&&summary.cleanRun)routeMsg="Clean run, no wreck — but the route needs "+fmt(r.targetDistance)+" m. Haul a little farther to bank the +"+fmt(r.bonus)+" bonus.";
+  else routeMsg="The wreck voided today&rsquo;s route bonus. Reach "+fmt(r.targetDistance)+" m without crashing to deliver the "+esc(r.cargo)+".";
+  $("resultcard").innerHTML=
+    '<h2 class="font-display">'+(s.cause==="crash"?"Wrecked!":"Out of fuel")+'</h2><p class="rsub">'+(s.cause==="crash"?"The truck&rsquo;s headed to the shop. The highway isn&rsquo;t done with you though.":"Should&rsquo;ve grabbed that gas can. The highway isn&rsquo;t done with you though.")+'</p>'+
+    '<div class="rgrid"><div class="rcell"><div class="lbl">SCORE</div><div class="big font-display">'+fmt(s.score)+'</div>'+(summary&&summary.newBestScore?'<span class="newbest">NEW BEST</span>':"")+'</div>'+
+    '<div class="rcell"><div class="lbl">DISTANCE</div><div class="big font-display">'+fmt(s.distance)+' m</div>'+(summary&&summary.newBestDistance?'<span class="newbest">NEW BEST</span>':"")+'</div></div>'+
+    '<div class="statpills"><span>🔧 '+s.wrenches+' wrenches</span><span>'+s.tires+' tires</span><span>'+s.gas+' gas cans</span><span>'+s.nearMisses+' near misses</span></div>'+
+    (summary&&summary.missionsCompleted.length?'<div class="missiondone"><p class="mdlbl" style="margin:0">MISSION COMPLETE</p>'+summary.missionsCompleted.map(id=>{const m=MISSIONS.find(x=>x.id===id);return m?'<p>'+esc(m.name)+' — unlocked the <strong>'+esc(paintById(m.paintId).name)+'</strong> paint job</p>':""}).join("")+'</div>':"")+
+    (summary&&summary.dailyCompleted.length?'<p class="dailynote">Daily mission done — streak is now '+summary.streak+(summary.streak===1?" day":" days")+'. 🔥</p>':"")+
+    '<div class="routebox"><p class="rlbl" style="margin:0">🛣 DAILY ROUTE — '+esc(r.from)+' → '+esc(r.to)+'</p><p>'+routeMsg+'</p><button type="button" class="sharebtn" id="r-share">↗ Share route result</button>'+(shareNote?'<p class="sharenote">'+esc(shareNote)+'</p>':"")+'</div>';
+  $("r-share").onclick=shareRoute;
+}
+function openModal(kind){
+  modal=kind;const ov=$("modalov"),sheet=$("sheet");ov.classList.remove("hidden");
+  if(kind==="garage"){
+    sheet.innerHTML='<div class="sheethead"><h2 class="font-display">Paint Shop</h2><button type="button" class="xbtn" id="m-close" aria-label="Close paint shop">✕</button></div><p id="painterr" class="painterr hidden"></p><div class="paintgrid">'+
+      PAINTS.map(p=>{const unlocked=state.unlockedPaints.includes(p.id),active=state.selectedPaint===p.id;
+        return '<div class="paintcell'+(active?" active":"")+'">'+truckSwatch(p)+'<p class="pname">'+esc(p.name)+'</p><p class="punlock" style="margin:0">'+esc(p.unlock)+'</p>'+
+        (active?'<span class="pstatus on">✓ On the truck</span>':unlocked?'<button type="button" class="pstatus use" data-paint="'+p.id+'">Use paint</button>':'<span class="pstatus locked">🔒 Locked</span>')+'</div>'}).join("")+"</div>";
+    sheet.querySelectorAll("[data-paint]").forEach(b=>b.onclick=()=>{try{state=selectPaint(b.dataset.paint);game.setPaint(paintById(state.selectedPaint));renderMenu();openModal("garage")}catch(e){const pe=$("painterr");pe.textContent=e.message;pe.classList.remove("hidden")}});
+  }else if(kind==="missions"){
+    sheet.innerHTML='<div class="sheethead"><h2 class="font-display">Missions</h2><button type="button" class="xbtn" id="m-close" aria-label="Close missions">✕</button></div><p class="seclbl">LIFETIME — EACH ONE UNLOCKS A PAINT JOB</p><div class="mlist">'+
+      state.missions.map(ms=>{const m=MISSIONS.find(x=>x.id===ms.id);const pct=Math.min(100,Math.round((ms.progress/ms.target)*100));
+        return '<div class="mcell"><div class="mrow"><p class="mname" style="margin:0">'+esc(m.name)+'</p>'+(ms.done?'<span class="mdone">✓ Done</span>':'<span class="mcount">'+fmt(ms.progress)+' / '+fmt(ms.target)+'</span>')+'</div><p class="mdesc">'+esc(m.desc)+'</p><div class="mprog"><div class="pbar"><div style="width:'+pct+'%"></div></div><span class="swatchchip" style="background:'+paintById(m.paintId).body+'" title="'+esc(paintById(m.paintId).name)+'"></span></div></div>'}).join("")+
+      '</div><p class="seclbl" style="margin-top:20px">TODAY&rsquo;S MISSIONS</p>'+dailyListHTML(false);
+  }else if(kind==="family"){
+    sheet.innerHTML='<div class="sheethead"><h2 class="font-display">Dahle App Family™</h2><button type="button" class="xbtn" id="m-close" aria-label="Close app family">✕</button></div>'+
+      '<a class="hublink" href="../'+PROMO_HUB.slug+'/">▦ '+esc(PROMO_HUB.label)+'</a>'+
+      FAMILY_GROUPS.map(g=>'<div class="fgroup"><p class="flbl">'+esc(g.title.toUpperCase())+'</p><div class="fgrid">'+g.apps.map(a=>'<a href="../'+a[1]+'/">'+esc(a[0])+'</a>').join("")+"</div></div>").join("")+
+      '<p class="ffoot">HighwayHaul™ by Dahle Mechanics™ — one family of apps, one tap away.</p>';
+  }
+  $("m-close").onclick=closeModal;
+}
+function closeModal(){modal=null;$("modalov").classList.add("hidden")}
+function setScreen(s){
+  screen=s;
+  $("hud").classList.toggle("hidden",!(s==="playing"||s==="paused"));
+  $("pausbtn").classList.toggle("hidden",s!=="playing");
+  $("menuov").classList.toggle("hidden",s!=="menu");
+  $("pausedov").classList.toggle("hidden",s!=="paused");
+  $("overov").classList.toggle("hidden",s!=="over");
+  if(s==="menu")renderMenu();
+  if(s==="over"){if(lastStats&&!recorded){recorded=true;const res=recordRun(lastStats);summary=res.summary;state=res.state;game.setPaint(paintById(state.selectedPaint))}renderOver()}
+  renderBar();
+}
+function startRun(){recorded=false;lastStats=null;summary=null;shareNote=null;hud={score:0,distance:0,fuel:100,speedKmh:0,nearMisses:0};renderHud();closeModal();game.startRun();setScreen("playing")}
+function resumeRun(){game.resume();setScreen("playing")}
+function pauseRun(){game.pause();setScreen("paused")}
+function quitToMenu(){game.toAttract();setScreen("menu")}
+$("pausbtn").onclick=pauseRun;
+async function shareText(text,note){try{if(navigator.share){await navigator.share({title:"HighwayHaul™",text:text});return}throw new Error("no native share")}catch(e){try{await navigator.clipboard.writeText(text);shareNote="Copied — paste it anywhere to brag."}catch(e2){shareNote=text}setTimeout(()=>{shareNote=null;if(screen==="menu")renderBar();if(screen==="over")renderOver()},3200);if(screen==="menu")renderBar();if(screen==="over")renderOver()}}
+function shareBest(){shareText("I hauled "+fmt(state.bestDistance)+" m in HighwayHaul™ with a best score of "+fmt(state.bestScore)+". Think your service truck can beat that?")}
+function shareRoute(){if(!lastStats)return;const r=state.dailyRoute;const done=summary&&summary.dailyRouteCompleted||r.done;
+  shareText(done?"I ran today&rsquo;s Daily Route in HighwayHaul™ — "+r.from+" to "+r.to+" hauling "+r.cargo+" — clean, no wreck, and banked the +"+fmt(r.bonus)+" bonus. Score "+fmt(lastStats.score)+" over "+fmt(lastStats.distance)+" m.":"Today&rsquo;s Daily Route in HighwayHaul™: "+r.from+" to "+r.to+" hauling "+r.cargo+" — reach "+fmt(r.targetDistance)+" m without a wreck for a +"+fmt(r.bonus)+" bonus. My run: "+fmt(lastStats.score)+" points, "+fmt(lastStats.distance)+" m.")}
+/* Keyboard steering */
+window.addEventListener("keydown",e=>{
+  if(screen==="playing"){if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A"){game.move(-1);e.preventDefault()}else if(e.key==="ArrowRight"||e.key==="d"||e.key==="D"){game.move(1);e.preventDefault()}else if(e.key==="p"||e.key==="P"||e.key==="Escape"){pauseRun()}}
+  else if((screen==="menu"||screen==="paused"||screen==="over")&&(e.key===" "||e.key==="Enter")){if(modal)return;e.preventDefault();if(screen==="paused")resumeRun();else startRun()}
+});
+/* Touch / pointer steering: swipe to change lanes, tap a side to move. */
+let ptr=null;const stage=$("stage");
+stage.addEventListener("pointerdown",e=>{if(screen!=="playing")return;ptr={x:e.clientX,moved:false}});
+stage.addEventListener("pointermove",e=>{if(!ptr||screen!=="playing")return;const dx=e.clientX-ptr.x;if(Math.abs(dx)>44){game.move(dx>0?1:-1);ptr.x=e.clientX;ptr.moved=true}});
+stage.addEventListener("pointerup",e=>{const p=ptr;ptr=null;if(!p||p.moved||screen!=="playing")return;const rect=stage.getBoundingClientRect();const rel=(e.clientX-rect.left)/rect.width;if(rel<0.42)game.move(-1);else if(rel>0.58)game.move(1)});
+stage.addEventListener("pointercancel",()=>{ptr=null});
+/* Owner stats tracker (invisible; triple-tap title or #owner-stats) */
+let ownerStats=loadOwnerStats(),ownerOpen=window.location.hash.includes("owner-stats"),titleTaps=[];
+ownerStats.totalVisits+=1;ownerStats.sessionsToday+=1;ownerStats.lastVisitAt=Date.now();saveOwnerStats(ownerStats);
+setInterval(()=>{if(document.visibilityState!=="visible"||document.hidden)return;ownerStats.totalSeconds+=1;saveOwnerStats(ownerStats);if(ownerOpen)renderOwner()},1000);
+let lastPtrAt=0;
+window.addEventListener("pointerdown",e=>{lastPtrAt=Date.now();if($("ownercard").contains(e.target))return;ownerStats.totalClicks+=1;saveOwnerStats(ownerStats);if(ownerOpen)renderOwner()},{capture:true,passive:true});
+window.addEventListener("click",e=>{if($("ownercard").contains(e.target))return;if(Date.now()-lastPtrAt<700)return;ownerStats.totalClicks+=1;saveOwnerStats(ownerStats);if(ownerOpen)renderOwner()},{capture:true});
+window.addEventListener("hashchange",()=>{if(window.location.hash.includes("owner-stats")){ownerOpen=true;renderOwner()}});
+$("apptitle").addEventListener("pointerdown",()=>{const now=Date.now();titleTaps=titleTaps.filter(t=>now-t<800);titleTaps.push(now);if(titleTaps.length>=3){titleTaps=[];ownerOpen=true;renderOwner()}});
+function renderOwner(){
+  $("ownerov").classList.toggle("hidden",!ownerOpen);if(!ownerOpen)return;const s=ownerStats;
+  $("ownercard").innerHTML='<div class="sheethead"><h2 class="font-display">Owner Stats</h2><button type="button" class="xbtn" id="o-close" aria-label="Close owner stats">✕</button></div><p style="margin:0 0 12px;font-size:14px;font-weight:600">HighwayHaul™</p><dl style="margin:0">'+
+  '<div class="ownerrow"><dt>Total visits</dt><dd>'+fmt(s.totalVisits)+'</dd></div>'+
+  '<div class="ownerrow"><dt>Total clicks</dt><dd>'+fmt(s.totalClicks)+'</dd></div>'+
+  '<div class="ownerrow"><dt>Total time used</dt><dd>'+fmtDuration(s.totalSeconds)+'</dd></div>'+
+  '<div class="ownerrow"><dt>Average session</dt><dd>'+fmtDuration(s.totalVisits>0?Math.round(s.totalSeconds/s.totalVisits):0)+'</dd></div>'+
+  '<div class="ownerrow"><dt>Sessions today</dt><dd>'+fmt(s.sessionsToday)+'</dd></div>'+
+  '<div class="ownerrow"><dt>Last visit</dt><dd>'+(s.lastVisitAt?new Date(s.lastVisitAt).toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}):"—")+'</dd></div></dl>'+
+  '<button type="button" class="resetbtn" id="o-reset">Reset counters</button>'+
+  '<p class="ownernote">These counters live only in this device&rsquo;s local storage — the same on-device owner counters the original app kept. The original&rsquo;s server-side audience totals (all visitors) cannot exist in this offline edition; nothing is sent anywhere. True download counts come from Microsoft Partner Center once the app is Store-listed.</p>';
+  $("o-close").onclick=()=>{ownerOpen=false;renderOwner()};
+  $("o-reset").onclick=()=>{ownerStats=blankOwnerStats();saveOwnerStats(ownerStats);renderOwner()};
+}
+renderOwner();
+setScreen("menu");
+</script>
+</body></html>
