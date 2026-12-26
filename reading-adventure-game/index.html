@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#FFC91F">
+<title>Reading Adventure™ — Fun Reading Games for Kids | Learn to Read with Phonics</title>
+<meta name="description" content="Reading Adventure is a fun learn-to-read game for kids: phonics practice, sight words, letter sounds, and story adventures that make reading click. Part of Jack Dahle's kids learning apps — free, no ads.">
+<meta property="og:title" content="Reading Adventure Game — Fun Reading Games for Kids | Learn to Read with Phonics">
+<meta property="og:description" content="Reading Adventure is a fun learn-to-read game for kids: phonics practice, sight words, letter sounds, and story adventures that make reading click. Part of Jack Dahle's kids learning apps — free, no ads.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Reading Adventure Game — Fun Reading Games for Kids | Learn to Read with Phonics">
+<meta name="twitter:description" content="Reading Adventure is a fun learn-to-read game for kids: phonics practice, sight words, letter sounds, and story adventures that make reading click. Part of Jack Dahle's kids learning apps — free, no ads.">
+<style>
+:root{
+  --bg:#FFF6D6; --bg2:#E6F7FF; --card:#fff; --ink:#1E2A3A; --muted:#5B6B82;
+  --yellow:#FFC91F; --orange:#FF7A29; --green:#1DB954; --green-d:#0E9A42; --blue:#1A8FE3; --pink:#FF5A8A; --red:#FF4D4D; --purple:#7C5CFF;
+  --radius:22px; --shadow:0 10px 0 rgba(0,0,0,.08), 0 18px 30px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Nunito","Segoe UI",system-ui,sans-serif;background:linear-gradient(180deg,#8ED8FF 0%,#CDEFFF 22%,#FFF6D6 22.1%,#FFF6D6 100%);color:var(--ink);min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+h1,h2,h3{font-family:"Baloo 2","Comic Sans MS","Segoe UI Rounded",system-ui,sans-serif;line-height:.95;margin:0}
+.topbar{position:sticky;top:0;z-index:30;background:#fff;border-bottom:4px solid #FFE27A;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-badge{width:46px;height:46px;border-radius:14px;background:var(--yellow);display:grid;place-items:center;font-size:28px;border:3px solid #1112}
+.brand b{font-family:"Baloo 2";font-size:22px;line-height:1}
+.brand span{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:900}
+.pills{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.pill{background:#FFF3B0;border:2px solid #FFD93D;border-radius:999px;padding:8px 14px;font-weight:900;display:flex;gap:6px;align-items:center;min-height:44px}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:2px solid #E6EAF0;background:#fff;font-size:20px;display:grid;place-items:center}
+.parent-btn{background:var(--ink);color:#fff;border:none;border-radius:999px;padding:10px 16px;font-weight:900;min-height:44px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 18px 40px}
+.hero{background:#fff;border-radius:28px;overflow:hidden;box-shadow:var(--shadow);display:grid;grid-template-columns:1.05fr .95fr;border:4px solid #fff}
+.hero-copy{padding:28px 28px 24px}
+.kicker{display:inline-flex;background:#E0F2FF;color:#0B6CB8;font-weight:900;font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:7px 10px;border-radius:999px}
+.hero h1{font-size:clamp(42px,6vw,72px);margin:14px 0 10px}
+.hero h1 i{color:var(--orange);font-style:normal}
+.hero h1 u{text-decoration-color:var(--yellow);text-decoration-thickness:8px;text-underline-offset:4px}
+.hero p{font-size:18px;line-height:1.5;color:#334155;font-weight:700;margin:0}
+.age-row{margin:20px 0 14px}
+.age-row label{font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.age-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.age-btn{border:3px solid #E2E8F0;background:#fff;border-radius:999px;padding:10px 16px;font-weight:900;min-height:48px;font-size:15px}
+.age-btn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{border:none;border-radius:16px;padding:14px 20px;font-weight:900;font-size:17px;min-height:56px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn-primary{background:var(--green);color:#fff}
+.btn-yellow{background:var(--yellow);color:#422006}
+.btn-ghost{background:#fff;border:2px solid #E2E8F0;box-shadow:none}
+.hero-img{position:relative;background:#FEF3A6;min-height:320px}
+.hero-img img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+.hero-img .float{position:absolute;bottom:14px;left:14px;right:14px;background:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 20px rgba(0,0,0,.15)}
+.float b{font-size:15px} .float p{font-size:13px;margin:2px 0 0;color:var(--muted);font-weight:700}
+.daily{margin-top:16px;background:linear-gradient(90deg,#FFF7D6,#FFE9F3);border:3px solid #FFD93D;border-radius:22px;padding:16px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 0 rgba(0,0,0,.06)}
+.daily .d-emoji{font-size:44px;line-height:1}
+.daily .d-copy{flex:1;min-width:200px}
+.daily .d-copy b{font-family:"Baloo 2";font-size:22px;display:block}
+.daily .d-copy p{margin:2px 0 0;font-weight:700;color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.stat{background:#fff;border-radius:18px;padding:14px;text-align:center;border:2px solid #FFF0A6}
+.stat strong{font-family:"Baloo 2";font-size:28px;display:block}
+.stat span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:900;color:var(--muted)}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:26px 0 14px}
+.section-head h2{font-size:34px}
+.section-head p{margin:4px 0 0;color:var(--muted);font-weight:700}
+.map-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.land{background:#fff;border-radius:22px;overflow:hidden;border:3px solid transparent;box-shadow:0 6px 0 rgba(0,0,0,.06);text-align:left;padding:0}
+.land:hover{transform:translateY(-2px)}
+.land-top{height:118px;position:relative;overflow:hidden}
+.land-top img{width:100%;height:100%;object-fit:cover;display:block}
+.land-emoji{font-size:52px;position:absolute;inset:0;display:grid;place-items:center;text-shadow:0 4px 0 rgba(0,0,0,.15)}
+.land-body{padding:16px}
+.land-body h3{font-size:22px}
+.land-body p{color:var(--muted);font-weight:700;line-height:1.45;margin:6px 0 12px;font-size:14px}
+.meta{display:flex;justify-content:space-between;align-items:center}
+.badge{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:900;padding:6px 8px;border-radius:999px;background:#ECFDF5;color:#067647;border:1px solid #ABEFC6}
+.badge.lock{background:#FFF1F3;color:#9F1239;border-color:#FECDD3}
+.play-label{font-weight:900;color:var(--blue)}
+.progress{height:10px;background:#EDEFF3;border-radius:999px;overflow:hidden;margin-top:12px}
+.progress i{display:block;height:100%;background:var(--green);border-radius:999px}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.how-card{background:#1E2A3A;color:#fff;border-radius:22px;padding:20px}
+.how-card h3{font-size:22px;color:#FFD93D}
+.how-card ul{margin:10px 0 0;padding-left:18px;line-height:1.7;font-weight:700;color:#E2E8F0}
+kbd{background:#fff;color:#111;border-radius:6px;padding:2px 7px;font-family:inherit;font-weight:900;border-bottom:3px solid #CBD5E1;font-size:13px}
+.how-card.alt{background:#fff;color:var(--ink);border:2px solid #FFE27A}
+.how-card.alt h3{color:var(--ink)} .how-card.alt p{color:var(--muted);font-weight:700;line-height:1.6}
+
+/* GAME */
+.game-shell{background:#fff;border-radius:28px;box-shadow:var(--shadow);overflow:hidden;border:4px solid #fff}
+.game-head{padding:16px 20px;display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:2px dashed #E2E8F0;flex-wrap:wrap}
+.game-head h2{font-size:28px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:50%;background:#E2E8F0;border:2px solid #CBD5E1}
+.dot.done{background:var(--green);border-color:var(--green-d)} .dot.now{background:var(--yellow);border-color:#EAB308;transform:scale(1.25)}
+.game-body{padding:22px}
+.mascot-row{display:flex;gap:14px;align-items:flex-start}
+.mascot-row img{width:92px;height:92px;object-fit:cover;border-radius:50%;border:4px solid var(--yellow);flex-shrink:0}
+.speech{background:#FFFBEB;border:2px solid #FDE68A;border-radius:18px;padding:14px 16px;flex:1;position:relative}
+.speech b{font-size:18px} .speech p{margin:4px 0 0;font-weight:700;color:#475569;line-height:1.5}
+.listen-btn{margin-top:10px;background:var(--blue);color:#fff;border:none;border-radius:999px;padding:10px 14px;font-weight:900;min-height:44px}
+.prompt-big{text-align:center;padding:18px 10px 6px}
+.prompt-big .big-emoji{font-size:76px;line-height:1}
+.prompt-big h3{font-size:clamp(28px,4vw,42px);margin:10px 0 4px}
+.prompt-big p{font-weight:800;color:var(--muted);margin:0}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:720px;margin:18px auto 0}
+.opt{border:3px solid #E2E8F0;background:#fff;border-radius:18px;padding:16px;display:flex;align-items:center;gap:12px;text-align:left;min-height:72px;font-weight:900;font-size:20px;box-shadow:0 4px 0 #E2E8F0}
+.opt:hover{border-color:var(--blue)}
+.opt .key{width:36px;height:36px;border-radius:10px;background:#EFF6FF;color:var(--blue);display:grid;place-items:center;font-size:14px;flex-shrink:0}
+.opt.correct{background:#ECFDF5;border-color:var(--green);color:#065F46}
+.opt.wrong{background:#FFF1F2;border-color:var(--red);animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.feedback{max-width:720px;margin:16px auto 0;border-radius:16px;padding:14px 16px;font-weight:900;text-align:center;display:none}
+.feedback.show{display:block}
+.feedback.good{background:#ECFDF5;color:#065F46;border:2px solid #6EE7B7}
+.feedback.try{background:#FFFBEB;color:#92400E;border:2px solid #FCD34D}
+.tiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.tile{width:62px;height:62px;border-radius:14px;border:3px solid #111827;background:var(--yellow);font-family:"Baloo 2";font-size:32px;font-weight:800;display:grid;place-items:center;box-shadow:0 5px 0 #B45309}
+.tile.used{opacity:.25;pointer-events:none}
+.slots{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.slot{width:58px;height:64px;border-radius:12px;border:3px dashed #94A3B8;background:#F8FAFC;display:grid;place-items:center;font-family:"Baloo 2";font-size:32px}
+.slot.filled{border-style:solid;background:#ECFDF5;border-color:var(--green)}
+.story-box{background:#FFFBEB;border:2px solid #FDE68A;border-radius:18px;padding:20px;max-width:760px;margin:16px auto;line-height:1.8;font-size:19px;font-weight:700}
+.story-box .w{cursor:pointer;border-radius:4px;padding:1px 2px} .story-box .w:hover{background:#FEF08A}
+.win{text-align:center;padding:30px 20px}
+.win h2{font-size:44px} .win p{font-weight:700;color:var(--muted);line-height:1.6}
+.stars-big{font-size:44px;letter-spacing:6px;margin:10px 0}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;padding:16px;z-index:50}
+.modal.open{display:grid}
+.modal-card{background:#fff;border-radius:24px;max-width:560px;width:100%;padding:24px;max-height:90vh;overflow:auto}
+.modal-card h3{font-size:26px;margin-bottom:8px} .modal-card p,.modal-card li{font-weight:700;color:#475569;line-height:1.6}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+footer{text-align:center;padding:10px;color:#64748B;font-weight:700;font-size:13px}
+/* BOOKSHELF */
+.shelf{margin-top:16px;background:#fff;border-radius:22px;border:3px solid #FDE68A;padding:18px 20px 14px;box-shadow:0 6px 0 rgba(0,0,0,.06)}
+.shelf-head{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.shelf-head h2{font-size:26px}
+.shelf-pills{display:flex;gap:8px;flex-wrap:wrap}
+.shelf-pill{background:#FFF3B0;border:2px solid #FFD93D;border-radius:999px;padding:7px 12px;font-weight:900;font-size:14px}
+.shelf-books{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;padding-bottom:10px;border-bottom:10px solid #B45309}
+.book{width:104px;border-radius:10px 10px 4px 4px;padding:12px 8px 10px;text-align:center;color:#fff;box-shadow:inset 4px 0 0 rgba(255,255,255,.35),0 4px 0 rgba(0,0,0,.12)}
+.book .b-emoji{font-size:30px}
+.book b{display:block;font-size:13px;line-height:1.25;margin-top:6px;font-family:"Baloo 2"}
+.book span{display:inline-block;margin-top:6px;font-size:11px;font-weight:900;background:rgba(255,255,255,.9);color:#065F46;border-radius:999px;padding:3px 8px}
+.book span.todo{color:#92400E}
+/* PARENT: WEEKLY SUMMARY + APP FAMILY */
+.week-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}
+.week-stat{background:#FFFBEB;border:2px solid #FDE68A;border-radius:14px;padding:10px 6px;text-align:center}
+.week-stat strong{font-family:"Baloo 2";font-size:24px;display:block}
+.week-stat span{font-size:10px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#92400E}
+.fam-hub{display:flex;gap:12px;align-items:center;background:#1E2A3A;color:#fff;border-radius:16px;padding:14px 16px;text-decoration:none;margin:10px 0 4px}
+.fam-hub b{font-family:"Baloo 2";font-size:18px;display:block;color:#FFD93D}
+.fam-hub p{margin:2px 0 0;color:#E2E8F0;font-size:13px;font-weight:700}
+.fam-group{margin-top:12px}
+.fam-group h4{margin:0 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#64748B;font-weight:900}
+.fam-links{display:flex;flex-wrap:wrap;gap:6px}
+.fam-link{background:#EFF6FF;border:2px solid #BFDBFE;color:#0B6CB8;border-radius:999px;padding:7px 11px;font-weight:800;font-size:13px;text-decoration:none;display:inline-block}
+.fam-link:hover{background:#DBEAFE}
+@media(max-width:820px){
+  .hero{grid-template-columns:1fr} .hero-img{min-height:260px;position:relative;height:260px}
+  .map-grid{grid-template-columns:1fr} .stats{grid-template-columns:1fr 1fr} .how{grid-template-columns:1fr}
+  .options{grid-template-columns:1fr} .brand span{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<header class="topbar">
+  <div class="brand"><div class="brand-badge">🐰</div><div><b>Reading Adventure™</b><span>Read • Play • Explore</span></div></div>
+  <div class="pills">
+    <div class="pill">⭐ <span id="starCount">0</span> Stars</div>
+    <div class="pill">🏅 <span id="badgeCount">0</span>/5 Lands</div>
+    <div class="pill">🔥 <span id="streakCount">1</span>-day streak</div>
+    <button class="icon-btn" id="soundBtn" aria-label="Toggle sound">🔊</button>
+    <button class="parent-btn" id="parentBtn">For Grown-Ups</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- HOME -->
+  <section id="view-home">
+    <div class="hero">
+      <div class="hero-copy">
+        <span class="kicker">✦ Ages 4–8 • Like Reader Rabbit, for PC</span>
+        <h1>Reading Adventure — Learn to Read the Fun Way</h1>
+        <p>Hi! I'm <b>Benny the Bunny</b>. The letters have scattered all over Reading Land — and I need a reading hero to help me find them. These reading games for kids help you learn to read with phonics games, sight word games, letter sounds, and story adventures. Play games, collect stars, and visit Story Castle!</p>
+        <div class="age-row">
+          <label>Pick your reading level</label>
+          <div class="age-btns" id="ageBtns">
+            <button class="age-btn" data-age="starter">🌱 Starter • 4–5</button>
+            <button class="age-btn active" data-age="explorer">🌿 Explorer • 5–7</button>
+            <button class="age-btn" data-age="hero">🚀 Reading Hero • 7–8</button>
+          </div>
+        </div>
+        <div class="cta-row">
+          <button class="btn btn-primary" id="startBtn">▶ Start Adventure</button>
+          <button class="btn btn-yellow" id="storyBtn">📖 Read a Story First</button>
+          <button class="btn btn-ghost" id="howBtn">How to Play ⌨️</button>
+        </div>
+        <p style="font-size:13px;margin-top:12px">💻 Best on PC: use your <b>mouse</b> or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> to answer. Press <kbd>L</kbd> to hear the question again.</p>
+      </div>
+      <div class="hero-img">
+        <img src="assets/bunny.webp" alt="Benny the Bunny waving and holding a big storybook">
+        <div class="float"><span style="font-size:28px">💬</span><div><b>“Let's read together!”</b><p>Tap 🔊 in any game and I'll read the words out loud for you.</p></div></div>
+      </div>
+    </div>
+
+    <div class="daily" id="dailyCard">
+      <div class="d-emoji">📅</div>
+      <div class="d-copy"><b>Story of the Day: <span id="dailyTitle">Pip the Puppy</span></b><p id="dailyNote">A new story every day! Finish today's story questions to earn 2 bonus stars.</p></div>
+      <button class="btn btn-yellow" id="dailyBtn">📖 Read today's story (+2 ⭐)</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><strong id="statStars">0</strong><span>Stars earned</span></div>
+      <div class="stat"><strong id="statWords">0</strong><span>Words learned</span></div>
+      <div class="stat"><strong id="statGames">0</strong><span>Games played</span></div>
+      <div class="stat"><strong>5</strong><span>Lands to explore</span></div>
+    </div>
+
+    <div class="shelf" id="shelfCard">
+      <div class="shelf-head">
+        <h2>📚 My Bookshelf</h2>
+        <div class="shelf-pills">
+          <span class="shelf-pill">🔥 <span id="shelfStreak">1</span>-day reading streak</span>
+          <span class="shelf-pill">📚 <span id="shelfBooks">0</span> books finished</span>
+        </div>
+      </div>
+      <p style="margin:8px 0 0;font-weight:700;color:var(--muted);font-size:14px">Every story you finish in Story Castle lands on your shelf. Read a little every day to keep your streak growing!</p>
+      <div class="shelf-books" id="shelfRow"></div>
+    </div>
+
+    <div class="section-head"><div><h2>🗺️ Choose your land</h2><p>Finish a land to earn its badge. Do them in any order — Story Castle is extra special! A kids reading app made for little readers who are learning to read.</p></div><button class="btn btn-ghost" id="resetBtn" style="min-height:44px;padding:10px 14px">↺ Start Over</button></div>
+    <div class="map-grid" id="mapGrid"></div>
+
+    <div class="how">
+      <div class="how-card" id="howCard">
+        <h3>⌨️ How to play on PC</h3>
+        <ul>
+          <li><b>Mouse:</b> Click a land, then click your answer</li>
+          <li><b>Keyboard:</b> Press <kbd>1</kbd>–<kbd>4</kbd> for answers, <kbd>L</kbd> to listen, <kbd>Enter</kbd> for next</li>
+          <li><b>In Word Forest:</b> Click letter tiles in order to build the word</li>
+          <li><b>In Story Castle:</b> Click any word in the story to hear it</li>
+          <li>No timers, no losing — wrong answers just mean “try again!”</li>
+        </ul>
+      </div>
+      <div class="how-card alt">
+        <h3>🌳 A peek inside Reading Land</h3>
+        <p>From the letter trees of Word Forest to the rainbow library at Story Castle, every land is one of our phonics games and sight word games that teaches a real reading skill: letter sounds, building words, rhyming, sentences, and understanding stories.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+          <img src="assets/forest.webp" alt="Magical forest with smiling trees and floating letters A, B and C" style="width:100%;height:110px;object-fit:cover;border-radius:12px">
+          <img src="assets/castle.webp" alt="Story Castle library with a rainbow, owl and fox reading together" style="width:100%;height:110px;object-fit:cover;border-radius:12px">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="view-game" class="hidden">
+    <button class="btn btn-ghost" id="backBtn" style="margin-bottom:12px">← Back to Map</button>
+    <div class="game-shell">
+      <div class="game-head">
+        <div><h2 id="gameTitle">Letter Lagoon</h2><div style="font-weight:800;color:var(--muted);font-size:13px" id="gameSub">Round 1 of 8</div></div>
+        <div class="dots" id="dots"></div>
+      </div>
+      <div class="game-body" id="gameBody"></div>
+    </div>
+  </section>
+
+  <!-- WIN -->
+  <section id="view-win" class="hidden">
+    <div class="game-shell win">
+      <div style="font-size:64px">🎉🏆🎉</div>
+      <h2 id="winTitle">You did it!</h2>
+      <div class="stars-big" id="winStars">⭐⭐⭐</div>
+      <p id="winText">You finished this land and earned a badge!</p>
+      <img id="winImg" src="assets/castle.webp" alt="Celebration in Reading Land" style="width:100%;max-width:520px;height:220px;object-fit:cover;border-radius:18px;margin:14px auto;display:block">
+      <div class="cta-row" style="justify-content:center">
+        <button class="btn btn-primary" id="winMapBtn">🗺️ Back to Map</button>
+        <button class="btn btn-yellow" id="winAgainBtn">↺ Play Again</button>
+        <button class="btn btn-ghost" id="winNextBtn">Next Land →</button>
+      </div>
+      <div id="certBox" class="hidden" style="margin-top:18px;background:#FFFBEB;border:3px dashed #F59E0B;border-radius:18px;padding:18px;max-width:560px;margin-left:auto;margin-right:auto">
+        <div style="font-size:28px">📜</div><h3 style="font-size:24px">Reading Hero Certificate</h3>
+        <p>You explored <b>all 5 lands</b> of Reading Adventure!<br>Type your name and print this page from your browser to keep it.</p>
+        <input id="certName" placeholder="Your name" style="width:100%;padding:12px;border-radius:10px;border:2px solid #E2E8F0;font-weight:800;font-size:16px;text-align:center" oninput="document.getElementById('certNameOut').textContent=this.value||'Reading Hero'">
+        <p style="font-size:22px;font-family:'Baloo 2','Comic Sans MS',system-ui,sans-serif">Awarded to: <span id="certNameOut">Reading Hero</span> ⭐</p>
+      </div>
+    </div>
+  </section>
+  <div style="margin-top:18px;background:#fff;border:2px dashed #CBD5E1;border-radius:14px;padding:10px 14px;text-align:center;font-size:13px;font-weight:800;color:#64748B">AD · Dahle App Family™ — <a href="../dahle-promo-hub/" style="color:#0B6CB8">See all Dahle apps in the Promo Hub</a></div>
+  <footer>Reading Adventure™ — a kids reading app with fun reading games for kids • A Dahle™ learning game • Made for young readers — no timers, no ads, just encouragement. Sound on for read-aloud 🔊</footer>
+</div>
+
+<!-- PARENT MODAL -->
+<div class="modal" id="parentModal"><div class="modal-card">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h3>For Grown-Ups</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+  <p><b>What your child practices:</b></p>
+  <ul>
+    <li><b>Letter Lagoon</b> — letter names, sounds &amp; phonics</li>
+    <li><b>Word Forest</b> — spelling &amp; building CVC / sight words</li>
+    <li><b>Rhyme River</b> — hearing rhymes &amp; word families (-at, -ig, -op)</li>
+    <li><b>Sentence Bay</b> — choosing the word that completes a sentence</li>
+    <li><b>Story Castle</b> — listening/reading comprehension</li>
+  </ul>
+  <p><b>Tips:</b> Keep sound on so your child hears each question. Sit together for Story Castle and ask “what happened first / next / last?” Play 10–15 minutes at a time and celebrate stars, not scores — there is no failing in this game.</p>
+  <p><b>Levels:</b> Starter (4–5) uses shorter, simpler words. Explorer (5–7) is the default. Reading Hero (7–8) adds longer words and trickier rhymes. Change the level on the home screen anytime.</p>
+  <p><b>Progress is saved</b> on this device automatically — stars, badges, words learned, and the daily reading streak are all here when you come back tomorrow.</p>
+  <p><b>This week's reading summary:</b></p>
+  <div class="week-grid">
+    <div class="week-stat"><strong id="wkMinutes">0</strong><span>Minutes read</span></div>
+    <div class="week-stat"><strong id="wkWords">0</strong><span>New words</span></div>
+    <div class="week-stat"><strong id="wkBooks">0</strong><span>Books finished</span></div>
+    <div class="week-stat"><strong id="wkStreak">1</strong><span>Day streak</span></div>
+  </div>
+  <p style="font-size:13px">The weekly summary resets every Monday. Minutes count time spent playing and reading in the game.</p>
+  <p><b>Share the good news</b> with grandparents and family:</p>
+  <button class="btn btn-yellow" style="width:100%;justify-content:center;margin-bottom:10px" onclick="copyProgress()">📋 Copy a progress note for family</button>
+  <p id="copyMsg" style="display:none;color:#067647;font-weight:900">Copied! Paste it into a message or email to share it.</p>
+  <p><b>Books we love:</b> Find read-aloud favorites on <a href="https://www.amazon.com/?tag=dahlemechanic-20" target="_blank" rel="noopener">Amazon</a> — as an Amazon Associate, the publisher may earn a commission on qualifying purchases made through this link. (Grown-ups only — this link never appears in the child play area.)</p>
+  <p><b>DAHLE APP FAMILY™</b> — more apps from the same family. Every one opens its own app:</p>
+  <a class="fam-hub" href="../dahle-promo-hub/"><span style="font-size:30px">🧭</span><span><b>Dahle Promo Hub</b><p>See all apps in one place — Dahle Promo Hub</p></span></a>
+  <div id="familyBox"></div>
+  <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:16px" onclick="closeModal()">Got it — back to the adventure</button>
+</div></div>
+
+<script>
+// ---------- State (saved in this browser so progress survives a reload) ----------
+var SAVE_KEY='readingAdventureSaveV1';
+var state={stars:0,words:0,games:0,completed:{},age:'explorer',sound:true,currentLand:null,round:0,score:0};
+var streak=1,lastDay='',dailyDone='';
+var minutes=0,books=0,finishedStories={},weekKey='',weekMinutes=0,weekWords=0,weekBooks=0;
+function todayStr(d){ d=d||new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function weekKeyStr(d){ d=d||new Date(); var day=(d.getDay()+6)%7; d.setDate(d.getDate()-day); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function saveGame(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify({stars:state.stars,words:state.words,games:state.games,completed:state.completed,age:state.age,sound:state.sound,streak:streak,lastDay:lastDay,dailyDone:dailyDone,minutes:minutes,books:books,finishedStories:finishedStories,weekKey:weekKey,weekMinutes:weekMinutes,weekWords:weekWords,weekBooks:weekBooks})); }catch(e){} }
+function loadGame(){
+ try{ var s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); if(s){
+   state.stars=s.stars||0; state.words=s.words||0; state.games=s.games||0; state.completed=s.completed||{};
+   if(s.age) state.age=s.age; if(typeof s.sound==='boolean') state.sound=s.sound;
+   streak=s.streak||1; lastDay=s.lastDay||''; dailyDone=s.dailyDone||'';
+   minutes=s.minutes||0; books=s.books||0; finishedStories=s.finishedStories||{};
+   weekKey=s.weekKey||''; weekMinutes=s.weekMinutes||0; weekWords=s.weekWords||0; weekBooks=s.weekBooks||0;
+ } }catch(e){}
+ var wk=weekKeyStr(); if(weekKey!==wk){ weekKey=wk; weekMinutes=0; weekWords=0; weekBooks=0; }
+ var t=todayStr();
+ if(lastDay!==t){ var y=new Date(); y.setDate(y.getDate()-1); streak=(lastDay===todayStr(y))?streak+1:1; lastDay=t; }
+ saveGame();
+}
+function dailyIdx(){ return Math.floor(Date.now()/86400000)%3; }
+var LANDS=[
+ {id:'letters',icon:'🔤',title:'Letter Lagoon',desc:'Hear a letter sound and pop the right letter. Learn A–Z sounds the fun way!',skill:'Phonics • Letter sounds',color:'#0EA5E9',bg:'assets/forest.webp'},
+ {id:'build',icon:'🌳',title:'Word Forest',desc:'Look at the picture, then tap the letter tiles in order to build the word.',skill:'Spelling • Building words',color:'#16A34A',bg:'assets/forest.webp'},
+ {id:'rhyme',icon:'🌈',title:'Rhyme River',desc:'Which word rhymes? Sail down the river by finding words that sound alike.',skill:'Rhyming • Word families',color:'#F59E0B',bg:'assets/castle.webp'},
+ {id:'sentence',icon:'⛵',title:'Sentence Bay',desc:'Pick the missing word that makes the sentence make sense.',skill:'Sentences • Sight words',color:'#EC4899',bg:'assets/castle.webp'},
+ {id:'story',icon:'🏰',title:'Story Castle',desc:'Read (or listen to) a tiny story, tap words to hear them, then answer questions.',skill:'Reading • Comprehension • 3 stories',color:'#7C3AED',bg:'assets/castle.webp'},
+];
+// ---------- Data ----------
+var DATA={
+ letters:{
+  starter:[
+   {q:'Which letter makes the sound “mmm”?',emoji:'🐵',opts:['M','B','S','P'],a:0,say:'M is for Monkey. Mmm!'},
+   {q:'Which letter does APPLE start with?',emoji:'🍎',opts:['E','A','O','I'],a:1,say:'Apple starts with A!'},
+   {q:'Which letter does DOG start with?',emoji:'🐶',opts:['G','C','D','T'],a:2,say:'Dog starts with D!'},
+   {q:'Which letter makes the sound “sss”?',emoji:'🐍',opts:['Z','R','N','S'],a:3,say:'S is for Snake. Sss!'},
+   {q:'Which letter does CAT start with?',emoji:'🐱',opts:['C','K','P','B'],a:0,say:'Cat starts with C!'},
+   {q:'Which letter does FISH start with?',emoji:'🐟',opts:['H','F','J','W'],a:1,say:'Fish starts with F!'},
+   {q:'Which letter does SUN start with?',emoji:'☀️',opts:['M','N','S','L'],a:2,say:'Sun starts with S!'},
+   {q:'Which letter does EGG start with?',emoji:'🥚',opts:['A','I','U','E'],a:3,say:'Egg starts with E!'}],
+  explorer:[
+   {q:'Which letter makes the sound “buh”?',emoji:'🐻',opts:['D','B','P','G'],a:1,say:'B is for Bear. Buh!'},
+   {q:'Which letter does QUEEN start with?',emoji:'👑',opts:['K','C','Q','J'],a:2,say:'Queen starts with Q!'},
+   {q:'Which letter makes the sound “kuh”?',emoji:'🦘',opts:['C','S','T','V'],a:0,say:'C can say kuh, like Cat and Kangaroo!'},
+   {q:'Which letter does ZEBRA start with?',emoji:'🦓',opts:['S','X','Z','J'],a:2,say:'Zebra starts with Z!'},
+   {q:'Which letter makes the sound “tuh”?',emoji:'🐢',opts:['D','N','F','T'],a:3,say:'T is for Turtle. Tuh!'},
+   {q:'Which letter does UMBRELLA start with?',emoji:'☂️',opts:['U','O','A','Y'],a:0,say:'Umbrella starts with U!'},
+   {q:'Which letter does WHALE start with?',emoji:'🐳',opts:['V','W','H','M'],a:1,say:'Whale starts with W!'},
+   {q:'Which letter makes the sound “yuh” at the start?',emoji:'🧶',opts:['J','G','Y','I'],a:2,say:'Y is for Yarn. Yuh!'}],
+  hero:[
+   {q:'Which two letters make “sh” in SHIP?',emoji:'🚢',opts:['S H','C H','T H','P H'],a:0,say:'S and H together say sh — Ship!'},
+   {q:'Which letter is silent in KNEE?',emoji:'🦵',opts:['E','N','K','Y'],a:2,say:'The K in knee is silent!'},
+   {q:'Which letters make “ch” in CHAIR?',emoji:'🪑',opts:['S H','C H','T R','K N'],a:1,say:'C and H say ch — Chair!'},
+   {q:'Which word starts with the same sound as PHONE?',emoji:'📞',opts:['Pig','Fish','Goat','Hat'],a:1,say:'Phone and Fish both start with the F sound — ph says f!'},
+   {q:'Which letter makes the long A sound in CAKE?',emoji:'🎂',opts:['C','K','Silent E','A only'],a:2,say:'The silent E makes A say its name in cake!'},
+   {q:'Which letters make “th” in THREE?',emoji:'3️⃣',opts:['T H','S H','C H','W H'],a:0,say:'T and H say th — Three!'},
+   {q:'Which word has a silent letter?',emoji:'🔕',opts:['Cat','Dog','Lamb','Pig'],a:2,say:'Lamb has a silent B at the end!'},
+   {q:'Which letters make “oo” in MOON?',emoji:'🌙',opts:['O U','O O','E W','A U'],a:1,say:'Double O says oo — Moon!'}]
+ },
+ rhyme:{
+  starter:[
+   {q:'Which word rhymes with CAT?',emoji:'🐱',opts:['Hat','Dog','Sun','Pig'],a:0},{q:'Which word rhymes with PIG?',emoji:'🐷',opts:['Cat','Wig','Bus','Hen'],a:1},
+   {q:'Which word rhymes with SUN?',emoji:'☀️',opts:['Moon','Star','Run','Rain'],a:2},{q:'Which word rhymes with DOG?',emoji:'🐶',opts:['Cat','Bird','Fish','Frog'],a:3},
+   {q:'Which word rhymes with BEE?',emoji:'🐝',opts:['Tree','Ant','Bug','Web'],a:0},{q:'Which word rhymes with CAKE?',emoji:'🎂',opts:['Pie','Lake','Egg','Jam'],a:1},
+   {q:'Which word rhymes with MOP?',emoji:'🧹',opts:['Cup','Pan','Top','Bed'],a:2},{q:'Which word rhymes with BED?',emoji:'🛏️',opts:['Blue','Green','Pink','Red'],a:3}],
+  explorer:[
+   {q:'Which word rhymes with LIGHT?',emoji:'💡',opts:['Night','Lamp','Dark','Sun'],a:0},{q:'Which word rhymes with BOAT?',emoji:'⛵',opts:['Ship','Goat','Sea','Row'],a:1},
+   {q:'Which word rhymes with MOUSE?',emoji:'🐭',opts:['Cheese','Cat','House','Trap'],a:2},{q:'Which word rhymes with KING?',emoji:'👑',opts:['Queen','Crown','Gold','Ring'],a:3},
+   {q:'Which word rhymes with SNAKE?',emoji:'🐍',opts:['Bake','Frog','Bird','Fish'],a:0},{q:'Which word rhymes with SPOON?',emoji:'🥄',opts:['Fork','Moon','Plate','Cup'],a:1},
+   {q:'Which word rhymes with TRAIN?',emoji:'🚂',opts:['Bus','Car','Rain','Road'],a:2},{q:'Which word rhymes with BEAR?',emoji:'🐻',opts:['Lion','Tiger','Wolf','Hair'],a:3}],
+  hero:[
+   {q:'Which word rhymes with WEIGHT?',emoji:'⚖️',opts:['Great','Heavy','Scale','Light'],a:0},{q:'Which word rhymes with THROUGH?',emoji:'➡️',opts:['Though','Blue','Throw','Tough'],a:1},
+   {q:'Which word rhymes with ISLAND?',emoji:'🏝️',opts:['Ocean','Beach','Silent','Sand'],a:2},{q:'Which word rhymes with LAUGH?',emoji:'😂',opts:['Cry','Smile','Giggle','Calf'],a:3},
+   {q:'Which word rhymes with JOURNEY?',emoji:'🧭',opts:['Attorney','Trip','Travel','Map'],a:0},{q:'Which word rhymes with CASTLE?',emoji:'🏰',opts:['King','Hassle','Tower','Moat'],a:1},
+   {q:'Which word rhymes with FEATHER?',emoji:'🪶',opts:['Bird','Wing','Weather','Fly'],a:2},{q:'Which word rhymes with TREASURE?',emoji:'💎',opts:['Gold','Chest','Pirate','Measure'],a:3}]
+ },
+ sentence:{
+  starter:[
+   {q:'The cat is ___ .',emoji:'🐱',opts:['soft','run','blue sky','jump'],a:0,full:'The cat is soft.'},{q:'I can ___ fast.',emoji:'🏃',opts:['sleep','run','eat soup','sit'],a:1,full:'I can run fast.'},
+   {q:'The sun is ___ .',emoji:'☀️',opts:['cold','wet','hot','dark'],a:2,full:'The sun is hot.'},{q:'A fish can ___ .',emoji:'🐟',opts:['fly','sing','bark','swim'],a:3,full:'A fish can swim.'},
+   {q:'I eat an ___ .',emoji:'🍎',opts:['apple','run','happy','blue'],a:0,full:'I eat an apple.'},{q:'The dog says ___ .',emoji:'🐶',opts:['meow','woof','moo','oink'],a:1,full:'The dog says woof!'},
+   {q:'We read a ___ .',emoji:'📖',opts:['run','jump','book','sing'],a:2,full:'We read a book.'},{q:'Birds can ___ .',emoji:'🐦',opts:['swim deep','bark','dig','fly'],a:3,full:'Birds can fly.'}],
+  explorer:[
+   {q:'She ___ to school every day.',emoji:'🎒',opts:['goes','go yesterday','gone tomorrow','going last'],a:0,full:'She goes to school every day.'},{q:'The baby is ___ because he is hungry.',emoji:'👶',opts:['laughing','crying','dancing','reading'],a:1,full:'The baby is crying because he is hungry.'},
+   {q:'We put milk in the ___ to keep it cold.',emoji:'🥛',opts:['oven','closet','fridge','garden'],a:2,full:'We put milk in the fridge to keep it cold.'},{q:'He kicked the ball into the ___ .',emoji:'⚽',opts:['sky forever','big','happy','goal'],a:3,full:'He kicked the ball into the goal.'},
+   {q:'At night, we can see the ___ in the sky.',emoji:'🌙',opts:['moon','ocean','forest','kitchen'],a:0,full:'At night, we can see the moon in the sky.'},{q:'The farmer grows ___ in his garden.',emoji:'🌽',opts:['cars','vegetables','shoes','books'],a:1,full:'The farmer grows vegetables in his garden.'},
+   {q:'Please be ___ in the library.',emoji:'📚',opts:['loud','silly','quiet','fast'],a:2,full:'Please be quiet in the library.'},{q:'Winter is cold, so I wear a warm ___ .',emoji:'🧥',opts:['swimsuit','sandals','shorts','coat'],a:3,full:'In winter I wear a warm coat.'}],
+  hero:[
+   {q:'The astronaut traveled ___ space.',emoji:'🚀',opts:['through','under the bed','behind the door','inside a box'],a:0,full:'The astronaut traveled through space.'},{q:'Because it rained, the game was ___ until tomorrow.',emoji:'🌧️',opts:['played','postponed','won','eaten'],a:1,full:'Because it rained, the game was postponed until tomorrow.'},
+   {q:'The detective looked for clues to ___ the mystery.',emoji:'🔍',opts:['cook','paint','solve','sing'],a:2,full:'The detective looked for clues to solve the mystery.'},{q:'She practiced every day, ___ she won the spelling bee.',emoji:'🐝',opts:['but','because','under','so'],a:3,full:'She practiced every day, so she won the spelling bee.'},
+   {q:'The ancient castle stood on a hill ___ the village.',emoji:'🏰',opts:['above','yesterday','quickly','hungry'],a:0,full:'The ancient castle stood on a hill above the village.'},{q:'If you are curious, you can ___ the librarian a question.',emoji:'❓',opts:['answer','ask','tell a lie to','hide from'],a:1,full:'If you are curious, you can ask the librarian a question.'},
+   {q:'The caterpillar will ___ into a butterfly.',emoji:'🦋',opts:['drive','swim','transform','bark'],a:2,full:'The caterpillar will transform into a butterfly.'},{q:'Although he was tired, he ___ the whole book.',emoji:'📖',opts:['never opened','threw','ate','finished reading'],a:3,full:'Although he was tired, he finished reading the whole book.'}]
+ },
+ build:{
+  starter:[{w:'CAT',e:'🐱',h:'A furry pet that says meow'},{w:'DOG',e:'🐶',h:'A pet that says woof'},{w:'SUN',e:'☀️',h:'It shines in the sky'},{w:'PIG',e:'🐷',h:'A pink farm animal'},{w:'EGG',e:'🥚',h:'A hen lays this'},{w:'BUS',e:'🚌',h:'Kids ride this to school'},{w:'HEN',e:'🐔',h:'A bird on the farm'},{w:'MAP',e:'🗺️',h:'It shows you where to go'}],
+  explorer:[{w:'FROG',e:'🐸',h:'It hops and says ribbit'},{w:'CAKE',e:'🎂',h:'A birthday treat'},{w:'FISH',e:'🐟',h:'It swims in water'},{w:'BIRD',e:'🐦',h:'It flies and sings'},{w:'STAR',e:'⭐',h:'It twinkles at night'},{w:'BOAT',e:'⛵',h:'It sails on water'},{w:'LION',e:'🦁',h:'King of the jungle'},{w:'BOOK',e:'📖',h:'You read this — like right now!'}],
+  hero:[{w:'DRAGON',e:'🐉',h:'A magical fire-breathing creature'},{w:'CASTLE',e:'🏰',h:'Where kings and queens live'},{w:'ROCKET',e:'🚀',h:'It blasts off to space'},{w:'GARDEN',e:'🌻',h:'Where flowers grow'},{w:'PENGUIN',e:'🐧',h:'A bird that swims in cold water'},{w:'RAINBOW',e:'🌈',h:'Colors in the sky after rain'},{w:'TREASURE',e:'💎',h:'Pirates hunt for this'},{w:'BUTTERFLY',e:'🦋',h:'It was once a caterpillar'}]
+ }
+};
+var STORIES=[
+ {title:'Pip the Puppy',pages:['Pip is a small puppy. Pip loves to run in the park.','One day, Pip found a red ball under a tree. Pip barked happily!','Pip carried the ball home. Pip shared the ball with his friend, a kitten named Mo.'],
+  qs:[{q:'What did Pip find under the tree?',opts:['A bone','A red ball','A stick','A hat'],a:1},{q:'Who did Pip share with?',opts:['A bird','A fish','Mo the kitten','A frog'],a:2}]},
+ {title:'The Little Seed',pages:['Mia planted a tiny seed in a pot. She gave it water every day.','The sun shone warmly. A small green sprout popped up!','Weeks later, a tall sunflower bloomed. Mia smiled. “I helped it grow!”'],
+  qs:[{q:'What did Mia plant?',opts:['A rock','A tree','A tiny seed','A flower pot only'],a:2},{q:'What grew at the end?',opts:['A pumpkin','A sunflower','A carrot','Grass'],a:1}]},
+ {title:'Benny Loses a Letter',pages:['Benny the Bunny had a book with the letter B missing! He hopped to the forest to find it.','An owl in a tree said, “Look by the big bush!” Benny found the letter B hiding there.','Benny put B back in his book. Now he could read about Bears, Birds, and Bananas!'],
+  qs:[{q:'Which letter was missing?',opts:['A','B','C','S'],a:1},{q:'Who helped Benny?',opts:['A fox','A bear','An owl','A frog'],a:2}]}
+];
+// ---------- Audio ----------
+var AC=null; function beep(f,d,type){ if(!state.sound) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); var o=AC.createOscillator(),g=AC.createGain(); o.type=type||'sine'; o.frequency.value=f; g.gain.setValueAtTime(.18,AC.currentTime); g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.18)); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+(d||.18)); }catch(e){} }
+function goodSound(){ beep(660,.15); setTimeout(function(){beep(880,.22)},110); }
+function trySound(){ beep(220,.18,'triangle'); }
+function speak(text){ if(!state.sound||!('speechSynthesis' in window)) return; try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(text); u.rate=.92; u.pitch=1.1; speechSynthesis.speak(u);}catch(e){} }
+// Confetti
+function confetti(){ var c=document.getElementById('confetti'),x=c.getContext('2d'); c.width=innerWidth; c.height=innerHeight; var p=[],cols=['#FFC91F','#FF7A29','#1DB954','#1A8FE3','#FF5A8A']; for(var i=0;i<120;i++)p.push({x:Math.random()*c.width,y:-20-Math.random()*200,w:8+Math.random()*8,h:10,s:2+Math.random()*4,r:Math.random()*6,col:cols[i%cols.length]}); var t=0; (function anim(){ x.clearRect(0,0,c.width,c.height); p.forEach(function(o){o.y+=o.s;o.x+=Math.sin(t/20+o.r)*1.2; x.save(); x.translate(o.x,o.y); x.rotate(o.r+t/30); x.fillStyle=o.col; x.fillRect(-o.w/2,-o.h/2,o.w,o.h); x.restore();}); t++; if(t<160)requestAnimationFrame(anim); else x.clearRect(0,0,c.width,c.height); })(); }
+// ---------- Rendering ----------
+function shuffle(a){ var b=a.slice(); for(var i=b.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=b[i];b[i]=b[j];b[j]=t;} return b; }
+function renderMap(){
+ var g=document.getElementById('mapGrid'); g.innerHTML='';
+ LANDS.forEach(function(L,idx){
+  var done=state.completed[L.id]; var btn=document.createElement('button'); btn.className='land'; btn.style.borderColor=done?'#22C55E':'transparent';
+  btn.innerHTML='<div class="land-top"><img src="'+L.bg+'" alt=""><div class="land-emoji">'+L.icon+'</div></div><div class="land-body"><h3>'+L.title+'</h3><p>'+L.desc+'</p><div class="meta"><span class="badge '+(done?'':'lock')+'">'+(done?'✓ Badge earned':'☆ Badge waiting')+'</span><span class="play-label">Play →</span></div><div class="progress"><i style="width:'+(done?100:0)+'%"></i></div><div style="margin-top:8px;font-size:12px;font-weight:900;color:#64748B;letter-spacing:.06em;text-transform:uppercase">'+L.skill+(L.id==='story'?'':' • 8 rounds')+'</div></div>';
+  btn.onclick=function(){ startLand(idx); }; g.appendChild(btn);
+ });
+ document.getElementById('starCount').textContent=state.stars;
+ document.getElementById('badgeCount').textContent=Object.keys(state.completed).length;
+ document.getElementById('statStars').textContent=state.stars;
+ document.getElementById('statWords').textContent=state.words;
+ document.getElementById('statGames').textContent=state.games;
+ document.getElementById('streakCount').textContent=streak;
+ renderDaily();
+ renderShelf();
+ saveGame();
+}
+function renderShelf(){
+ var row=document.getElementById('shelfRow'); if(!row) return;
+ document.getElementById('shelfStreak').textContent=streak;
+ document.getElementById('shelfBooks').textContent=books;
+ var emojis=['🐶','🌱','🐰'], cols=['#7C3AED','#16A34A','#0EA5E9'];
+ row.innerHTML='';
+ STORIES.forEach(function(st,i){
+   var done=!!finishedStories[st.title];
+   var d=document.createElement('div'); d.className='book'; d.style.background=cols[i%cols.length];
+   d.innerHTML='<div class="b-emoji">'+emojis[i%emojis.length]+'</div><b>'+st.title+'</b><span class="'+(done?'':'todo')+'">'+(done?'✓ Finished!':'Not read yet')+'</span>';
+   row.appendChild(d);
+ });
+}
+function renderWeek(){
+ var m=document.getElementById('wkMinutes'); if(!m) return;
+ m.textContent=weekMinutes;
+ document.getElementById('wkWords').textContent=weekWords;
+ document.getElementById('wkBooks').textContent=weekBooks;
+ document.getElementById('wkStreak').textContent=streak;
+}
+function renderDaily(){
+ var t=STORIES[dailyIdx()]; var done=dailyDone===todayStr();
+ document.getElementById('dailyTitle').textContent=t.title;
+ document.getElementById('dailyBtn').textContent=done?"✓ Done today — read it again":"📖 Read today's story (+2 ⭐)";
+ document.getElementById('dailyNote').textContent=done?'Great reading today! A brand-new story arrives tomorrow — keep that streak going! 🔥':'A new story every day! Finish today\'s story questions to earn 2 bonus stars.';
+}
+function startDailyStory(){ state.currentLand=4; state.round=dailyIdx(); state.score=0; state.games++; renderMap(); show('view-game'); renderStory(); }
+function copyProgress(){
+ var lands=Object.keys(state.completed).length;
+ var txt='🌟 Reading Adventure™ progress report: '+state.stars+' stars earned, '+state.words+' words learned, '+lands+' of 5 lands finished, and a '+streak+'-day reading streak! This week: '+weekMinutes+' minutes read, '+weekWords+' new words, '+weekBooks+' books finished. A little reading every day adds up. 📚';
+ function done(){ document.getElementById('copyMsg').style.display='block'; }
+ function fallback(){ var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} document.body.removeChild(ta); done(); }
+ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,fallback); } else { fallback(); }
+}
+function show(id){ ['view-home','view-game','view-win'].forEach(function(v){document.getElementById(v).classList.toggle('hidden',v!==id)}); window.scrollTo({top:0,behavior:'smooth'}); }
+function startLand(idx){ state.currentLand=idx; state.round=0; state.score=0; state.games++; renderMap(); show('view-game'); nextRound(); }
+var currentQ=null, storyIdx=0, storyStep=0, buildState=null;
+function dotsHTML(total){ var d=document.getElementById('dots'); d.innerHTML=''; for(var i=0;i<total;i++){var s=document.createElement('span'); s.className='dot'+(i<state.round?' done':i===state.round?' now':''); d.appendChild(s);} }
+function gameHeader(sub){ var L=LANDS[state.currentLand]; document.getElementById('gameTitle').textContent=L.icon+' '+L.title; document.getElementById('gameSub').textContent=sub; }
+function mascotHTML(title,sub){ return '<div class="mascot-row"><img src="assets/bunny.webp" alt="Benny the Bunny"><div class="speech"><b>'+title+'</b><p>'+sub+'</p><button class="listen-btn" onclick="speak(currentSay)">🔊 Listen — press L</button></div></div>'; }
+var currentSay='';
+function nextRound(){
+ var L=LANDS[state.currentLand]; var body=document.getElementById('gameBody');
+ if(L.id==='story'){ renderStory(); return; }
+ var total=8; if(state.round>=total){ finishLand(); return; }
+ dotsHTML(total); gameHeader('Round '+(state.round+1)+' of '+total+' • ⭐ '+state.score+' this land');
+ if(L.id==='build'){ renderBuild(); return; }
+ var pool=DATA[L.id][state.age]; var item=pool[state.round%pool.length]; currentQ=item;
+ currentSay=item.q+(item.full?'':'');
+ var opts=item.opts.map(function(o,i){return {t:o,i:i}}); // keep order for key mapping clarity but shuffle display? Keep shuffled with tracking
+ opts=shuffle(opts);
+ var html=mascotHTML('Benny says:', L.id==='rhyme'?'Find the rhyming word!':L.id==='sentence'?'Pick the word that finishes the sentence.':'Listen to the clue and pick the right answer!');
+ html+='<div class="prompt-big"><div class="big-emoji">'+item.emoji+'</div><h3>'+item.q+'</h3>'+(item.say?'<p>'+item.say.replace(/^[^.!]*[.!]\s*/,'')+'</p>':'')+'</div>';
+ html+='<div class="options" id="opts">';
+ opts.forEach(function(o,di){ html+='<button class="opt" data-correct="'+(o.i===item.a)+'" data-text="'+o.t.replace(/"/g,'')+'"><span class="key">'+(di+1)+'</span>'+o.t+'</button>'; });
+ html+='</div><div class="feedback" id="fb"></div>';
+ body.innerHTML=html; speak(item.q);
+ document.querySelectorAll('.opt').forEach(function(b){ b.onclick=function(){ answer(b, item); }; });
+}
+function answer(btn,item){
+ var fb=document.getElementById('fb');
+ if(btn.dataset.correct==='true'){
+   btn.classList.add('correct'); goodSound(); state.score++; state.stars++; state.words++; weekWords++;
+   fb.className='feedback show good'; fb.innerHTML='🎉 Yes! Great reading! '+(item.say||item.full||'You got it!')+' &nbsp; <button class="btn btn-primary" style="min-height:44px;padding:8px 14px" onclick="advance()">Next →</button>';
+   speak('Yes! Great reading! '+(item.say||item.full||''));
+   document.querySelectorAll('.opt').forEach(function(b){b.disabled=true;});
+   renderMap();
+ } else {
+   btn.classList.add('wrong'); trySound(); fb.className='feedback show try'; fb.textContent='Good try! Listen again and have another go — you can do it! 💪'; speak('Good try! Try again.');
+   setTimeout(function(){btn.classList.remove('wrong')},400);
+ }
+}
+function advance(){ state.round++; nextRound(); }
+function renderBuild(){
+ var L=LANDS[state.currentLand]; var pool=DATA.build[state.age]; var item=pool[state.round%pool.length]; buildState={item:item,filled:[]};
+ currentSay='Build the word: '+item.w+'. '+item.h;
+ var letters=shuffle(item.w.split('').concat(['X','Q'].slice(0, item.w.length<5?1:0)));
+ var body=document.getElementById('gameBody');
+ var html=mascotHTML('Word Builder!','Look at the picture. Tap the letters in order to spell the word.');
+ html+='<div class="prompt-big"><div class="big-emoji">'+item.e+'</div><h3>'+item.h+'</h3><p>The word has '+item.w.length+' letters</p></div>';
+ html+='<div class="slots" id="slots">'+item.w.split('').map(function(){return '<div class="slot">?</div>'}).join('')+'</div>';
+ html+='<div class="tiles" id="tiles">'+letters.map(function(ch,i){return '<button class="tile" data-ch="'+ch+'" data-i="'+i+'">'+ch+'</button>'}).join('')+'</div>';
+ html+='<div style="text-align:center"><button class="btn btn-ghost" onclick="renderBuild()">↺ Clear & try again</button></div><div class="feedback" id="fb"></div>';
+ body.innerHTML=html; speak(currentSay);
+ document.querySelectorAll('.tile').forEach(function(t){ t.onclick=function(){
+   var need=item.w[buildState.filled.length];
+   if(t.dataset.ch===need){ t.classList.add('used'); buildState.filled.push(t.dataset.ch); var slots=document.querySelectorAll('.slot'); var s=slots[buildState.filled.length-1]; s.textContent=need; s.classList.add('filled'); beep(700,.1);
+     if(buildState.filled.length===item.w.length){ state.score++; state.stars++; state.words+=item.w.length; weekWords+=item.w.length; goodSound(); confetti(); var fb=document.getElementById('fb'); fb.className='feedback show good'; fb.innerHTML='🎉 You built <b>'+item.w+'</b>! Amazing spelling! &nbsp; <button class="btn btn-primary" style="min-height:44px;padding:8px 14px" onclick="advance()">Next →</button>'; speak('You built '+item.w+'! Amazing!'); renderMap(); }
+   } else { trySound(); var fb2=document.getElementById('fb'); fb2.className='feedback show try'; fb2.textContent='Hmm — the next letter should make the sound at position '+(buildState.filled.length+1)+'. Try another tile!'; }
+ };});
+}
+function renderStory(){
+ var total=3; // stories as rounds: use storyIdx progression within land: round 0..2 stories, each with reading + 2 qs handled as steps
+ if(state.round>=3){ finishLand(); return; }
+ dotsHTML(3); var st=STORIES[state.round]; storyStep=0;
+ gameHeader('Story '+(state.round+1)+' of 3 • '+st.title);
+ currentSay=st.title+'. '+st.pages.join(' ');
+ var body=document.getElementById('gameBody');
+ var wordsHTML=st.pages.map(function(p){ return '<p>'+p.split(' ').map(function(w){return '<span class="w" onclick="speak(this.textContent)">'+w+'</span>'}).join(' ')+'</p>'; }).join('');
+ body.innerHTML=mascotHTML('Welcome to Story Castle! 🏰','Read the story — or press Listen and I will read it to you. Click any word to hear just that word!')+'<div class="story-box"><h3 style="font-size:26px;text-align:center">'+st.title+'</h3>'+wordsHTML+'</div><div style="text-align:center"><button class="btn btn-primary" onclick="storyQuestions()">I\'m ready for questions →</button></div>';
+ speak(currentSay);
+}
+function storyQuestions(){
+ var st=STORIES[state.round]; var body=document.getElementById('gameBody'); var qi=storyStep;
+ if(qi>=st.qs.length){
+   books++; weekBooks++; finishedStories[st.title]=true;
+   if(state.round===dailyIdx()&&dailyDone!==todayStr()){ dailyDone=todayStr(); state.stars+=2; confetti(); }
+   state.round++; renderStory(); return;
+ }
+ var item=st.qs[qi]; currentQ=item; currentSay=item.q;
+ var opts=shuffle(item.opts.map(function(o,i){return {t:o,i:i}}));
+ var html=mascotHTML('Story question '+(qi+1)+' of '+st.qs.length,'Think about the story: '+st.title);
+ html+='<div class="prompt-big"><div class="big-emoji">🏰</div><h3>'+item.q+'</h3></div><div class="options">';
+ opts.forEach(function(o,di){ html+='<button class="opt" data-correct="'+(o.i===item.a)+'"><span class="key">'+(di+1)+'</span>'+o.t+'</button>'; });
+ html+='</div><div class="feedback" id="fb"></div>';
+ body.innerHTML=html; speak(item.q);
+ document.querySelectorAll('.opt').forEach(function(b){ b.onclick=function(){
+   var fb=document.getElementById('fb');
+   if(b.dataset.correct==='true'){ b.classList.add('correct'); goodSound(); state.score++; state.stars++; state.words++; weekWords++; fb.className='feedback show good'; fb.innerHTML='🎉 Exactly right! You understood the story! &nbsp; <button class="btn btn-primary" style="min-height:44px;padding:8px 14px" onclick="storyStep++;storyQuestions()">Next →</button>'; document.querySelectorAll('.opt').forEach(function(x){x.disabled=true}); renderMap(); }
+   else { b.classList.add('wrong'); trySound(); fb.className='feedback show try'; fb.textContent='Good try! Think back to the story and pick again.'; }
+ };});
+}
+function finishLand(){
+ var L=LANDS[state.currentLand]; var first=!state.completed[L.id]; state.completed[L.id]=true; if(first) state.stars+=3;
+ document.getElementById('winTitle').textContent=L.title+' — Complete!';
+ document.getElementById('winStars').textContent=state.score>=6?'⭐⭐⭐':state.score>=4?'⭐⭐☆':'⭐☆☆';
+ document.getElementById('winText').innerHTML='You scored <b>'+state.score+'</b> in '+L.title+' and earned the <b>'+L.icon+' '+L.title+' Badge</b>! '+(first?'+3 bonus stars!':'');
+ document.getElementById('winImg').src=L.bg;
+ var all=Object.keys(state.completed).length>=5; document.getElementById('certBox').classList.toggle('hidden',!all);
+ show('view-win'); confetti(); goodSound(); speak('You did it! You finished '+L.title+'!');
+ renderMap();
+}
+// ---------- Dahle App Family (grown-ups area only) ----------
+var FAMILY=[
+ {g:'Business Tools',apps:[
+  ['Before & After Photo Maker™','before-after-trade-photo-maker'],['BidBoard™','bidboard'],['Booked Solid™','booked-solid-booking-reminders'],['Contractor Job Board — Houston','contractor-job-board-houston'],['CrewChat™','crewchat'],['Dahle Job Cam™','dahle-job-cam'],['DahleDash™','dahledash'],['Easy Trader™','easy-trader-app'],['Instant Quote™','instant-quote-contractor-quotes-invoices'],['Lead Generator™','lead-generator'],['NearYou™','nearyou-2'],['PartsHunt™','partshunt'],['PoolPro Manager™','poolpro-manager'],['Price Book Pro™','price-book-pro-what-should-i-charge'],['QuoteCam™','quotecam'],['Review Rocket™','review-rocket-automatic-review-requests'],['Shirt Order™','shirt-order'],['YouMaintain™','maintenance-app']]},
+ {g:'Games',apps:[
+  ['A.E. Life Simulator™','a-e-artificial-emotions-life-simulator-2'],['BoltPop™','boltpop'],['CrateStack™','cratestack'],['Creeper Kart™','creeper-kart-tool-edition'],['Dahle Arcade™','dahle-arcade-all-my-games'],['Dahle Valley™','dahle-valley'],['Dragon Ball Z vs Sonic','dragon-ball-z-vs-sonic-clash-of-speed-power'],['DynoRun™','dynorun'],['Engine Removal™','engine-removal-step-by-step-mechanic-game'],['Five Nights at the Shop™','five-nights-at-the-shop'],['GearMatch™','gearmatch'],['God of Torque™','god-of-torque'],['Grand Tool Auto: Houston™','grand-tool-auto-houston'],['HighwayHaul™','highwayhaul'],['Legend of the Master Wrench™','legend-of-the-master-wrench'],['Mall Tycoon™','mall-tycoon'],['Puff Puff Pass™','puff-puff-pass-the-rotation-game'],['Red Wrench Redemption™','red-wrench-redemption'],['Robot Lab™','robot-lab-build-race-bridge'],['The Sims — Today\'s Era','the-sims-today-s-era'],['The Torque Ring™','the-torque-ring'],['The Wrencher™','the-wrencher'],['Tool Chest Domination™','tool-chest-domination'],['Tool Kombat™','tool-kombat'],['Tool Snap™','tool-snap-tool-hunter-camera-game'],['Tool Warriors™','tool-warriors-dynasty-of-the-shop'],['ToolBox Tycoon™','toolbox-tycoon'],['Toolcraft™','toolcraft'],['ToolCraft Evolve™','toolcraft-evolve-starcraft-tool-edition'],['Toolémon™','toolemon-tool-edition'],['Tooltris™','tooltris'],['TorqueMerge™','torquemerge'],['TowSnake™','towsnake']]},
+ {g:'Kids & Learning',apps:[
+  ['Kids Learning Adventure™','kids-learning-adventure'],['Kids Tool Learning™','kids-tool-learning-app'],['Scary Maze (Kids)™','scary-maze-tool-edition-kids'],['Tool Kids Arcade™','tool-kids-arcade-top-5-tool-editions'],['ToolMaster Academy™','toolmaster-academy'],['WrenchWord Daily™','wrenchword-daily']]},
+ {g:'Video & Social',apps:[
+  ['BlooperTube™','bloopertube'],['DahleTube™','dahletube'],['Neighborhood Video Marketplace™','neighborhood-video-marketplace-houston'],['ShopGram™','shopgram'],['TorqueTunes™','torquetunes'],['WrenchReels™','wrenchreels']]},
+ {g:'Everyday Tools',apps:[
+  ['FindMyThing™','family-locator-stickers'],['Free Money Finder™','free-money-finder'],['Three Apps in One™','three-apps-in-one']]}
+];
+function renderFamily(){
+ var box=document.getElementById('familyBox'); if(!box||box.children.length) return;
+ FAMILY.forEach(function(gr){
+   var wrap=document.createElement('div'); wrap.className='fam-group';
+   var h=document.createElement('h4'); h.textContent=gr.g; wrap.appendChild(h);
+   var links=document.createElement('div'); links.className='fam-links';
+   gr.apps.forEach(function(a){ var l=document.createElement('a'); l.className='fam-link'; l.href='../'+a[1]+'/'; l.textContent=a[0]; links.appendChild(l); });
+   wrap.appendChild(links); box.appendChild(wrap);
+ });
+}
+// Reading minutes: count each minute spent in a game or story
+setInterval(function(){ if(!document.getElementById('view-game').classList.contains('hidden')){ minutes++; weekMinutes++; saveGame(); renderWeek(); } },60000);
+// ---------- Wiring ----------
+document.getElementById('ageBtns').addEventListener('click',function(e){ if(e.target.dataset.age){ state.age=e.target.dataset.age; document.querySelectorAll('.age-btn').forEach(function(b){b.classList.toggle('active',b===e.target)}); saveGame(); speak('Level changed'); }});
+document.getElementById('dailyBtn').onclick=function(){ startDailyStory(); };
+document.getElementById('startBtn').onclick=function(){ startLand(0); };
+document.getElementById('storyBtn').onclick=function(){ startLand(4); };
+document.getElementById('howBtn').onclick=function(){ document.getElementById('howCard').scrollIntoView({behavior:'smooth'}); };
+document.getElementById('backBtn').onclick=function(){ show('view-home'); renderMap(); };
+document.getElementById('resetBtn').onclick=function(){ state.stars=0;state.words=0;state.games=0;state.completed={}; dailyDone=''; books=0;finishedStories={}; minutes=0; weekMinutes=0; weekWords=0; weekBooks=0; renderMap(); };
+document.getElementById('winMapBtn').onclick=function(){ show('view-home'); };
+document.getElementById('winAgainBtn').onclick=function(){ startLand(state.currentLand); };
+document.getElementById('winNextBtn').onclick=function(){ var n=(state.currentLand+1)%LANDS.length; startLand(n); };
+document.getElementById('soundBtn').onclick=function(){ state.sound=!state.sound; this.textContent=state.sound?'🔊':'🔇'; if(!state.sound&&'speechSynthesis' in window)speechSynthesis.cancel(); saveGame(); };
+document.getElementById('parentBtn').onclick=function(){ renderWeek(); renderFamily(); document.getElementById('parentModal').classList.add('open'); };
+function closeModal(){ document.getElementById('parentModal').classList.remove('open'); }
+document.getElementById('parentModal').addEventListener('click',function(e){ if(e.target===this) closeModal(); });
+document.addEventListener('keydown',function(e){
+ if(document.getElementById('view-game').classList.contains('hidden')) return;
+ if(e.key==='l'||e.key==='L'){ speak(currentSay); return; }
+ var n=parseInt(e.key,10); if(n>=1&&n<=4){ var opts=document.querySelectorAll('.opt:not(:disabled)'); if(opts[n-1]) opts[n-1].click(); }
+ if(e.key==='Enter'){ var nx=document.querySelector('#fb .btn'); if(nx) nx.click(); }
+});
+loadGame();
+document.querySelectorAll('.age-btn').forEach(function(b){ b.classList.toggle('active',b.dataset.age===state.age); });
+document.getElementById('soundBtn').textContent=state.sound?'🔊':'🔇';
+renderMap();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body>
+</html>
