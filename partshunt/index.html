@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PartsHunt™ — Find the Right Part Before Time Runs Out</title>
+<meta name="description" content="PartsHunt™ is a scavenger-hunt game from Dahle Mechanics™: a customer names a part, you hunt the shelf and find the exact one before the 60-second clock runs out. 12 aisles, a seeded Daily Challenge, streak multipliers, and look-alike decoys. Progress is saved only on your device.">
+<meta name="theme-color" content="#ea580c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#e9ebee;--surface:#fff;--surface-2:#f3f5f7;--shelf:#d4d9df;--text:#16191d;--dim:#5b6472;--border:#c9cfd8;--accent:#ea580c;--accent-deep:#c2410c;--on-accent:#fff;--ticket:#fffbeb;--ticket-text:#292019;--good:#0f766e;--bad:#dc2626}
+@media (prefers-color-scheme:dark){:root{--bg:#10141a;--surface:#1b222c;--surface-2:#232c38;--shelf:#171d26;--text:#f2f4f7;--dim:#9aa5b1;--border:#333f4f;--accent:#f97316;--accent-deep:#ea580c;--ticket:#fff7dd;--ticket-text:#292019;--good:#2dd4bf;--bad:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Barlow',system-ui,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text)}
+.cond{font-family:'Barlow Condensed','Arial Narrow',system-ui,sans-serif}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+button:active{transform:scale(.99)}
+main{max-width:576px;margin:0 auto;padding:16px 16px 40px}
+.card{background:var(--surface);border-radius:24px;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:16px}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.strip .card{border-radius:16px;padding:12px;text-align:center}
+.big{font-size:26px;font-weight:800;line-height:1}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+h2.sec{font-size:24px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin:0}
+.mut{color:var(--dim)} .small{font-size:12px} .ctr{text-align:center}
+.daily{position:relative;overflow:hidden;border-radius:24px;background:#1c2531;color:#fff;padding:16px;box-shadow:0 4px 10px rgba(0,0,0,.25);margin-top:12px}
+.daily .glow{position:absolute;top:-40px;right:-24px;width:144px;height:144px;border-radius:50%;background:#ea580c;opacity:.25;filter:blur(24px)}
+.btn{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;border-radius:16px;padding:14px;font-size:22px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.btn-acc{background:var(--accent);color:var(--on-accent);box-shadow:0 4px 8px rgba(0,0,0,.2)}
+.btn-surf{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.btn-dark{background:#1c2531;color:#fff}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.lvl{border-radius:16px;padding:10px 4px;text-align:center;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.lvl.sel{background:var(--accent);color:#fff;box-shadow:0 4px 8px rgba(0,0,0,.2)}
+.lvl.locked{background:var(--surface-2);opacity:.45;cursor:not-allowed}
+.lvl .n{font-size:24px;font-weight:700;line-height:1}
+.stars{color:#facc15;font-size:13px;letter-spacing:1px;white-space:nowrap}
+.stars .off{color:var(--dim);opacity:.4}
+.rows{border-radius:24px;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12);overflow:hidden;margin-top:8px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 16px}
+.row+.row{border-top:1px solid var(--border)}
+.pill{background:var(--surface-2);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.famgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.fam{display:flex;align-items:center;gap:6px;border-radius:16px;background:var(--surface);padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,.12);text-decoration:none;color:var(--text);font-size:14px;font-weight:600}
+.hub{display:flex;align-items:center;gap:12px;border-radius:24px;background:#1c2531;color:#fff;padding:16px;text-decoration:none;margin-top:8px;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+/* game */
+#game{display:flex;flex-direction:column;height:100dvh;max-width:576px;margin:0 auto;padding:8px 12px}
+.hud{display:flex;align-items:center;gap:8px}
+.icobtn{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--surface);color:var(--dim);box-shadow:0 1px 3px rgba(0,0,0,.12);font-size:18px}
+.tbar{height:14px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.tfill{height:100%;border-radius:999px;background:var(--accent);transition:width .1s linear}
+.tfill.urgent{background:#dc2626}
+.ticket{position:relative;margin-top:8px;border-radius:12px;background:var(--ticket);color:var(--ticket-text);padding:14px 16px 14px;box-shadow:0 4px 8px rgba(0,0,0,.18);transform:rotate(-1.2deg)}
+.ticket .holes{position:absolute;top:4px;left:12px;right:12px;display:flex;justify-content:space-between}
+.ticket .holes i{width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.15)}
+.ticket .who{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#b45309;margin-top:6px}
+.ticket .ask{font-size:32px;line-height:1.02;font-weight:700;text-transform:uppercase;margin-top:2px}
+.ticket .line{font-size:13px;color:#6b5d4f;font-style:italic;margin-top:2px}
+.floatpts{position:absolute;top:-8px;right:12px;background:var(--good);color:#fff;border-radius:999px;padding:4px 10px;font-size:18px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.shelfwrap{flex:1;padding:10px 0 8px;min-height:0}
+.shelf{display:grid;height:100%;gap:8px;border-radius:16px;background:var(--shelf);padding:8px;box-shadow:inset 0 2px 6px rgba(0,0,0,.15)}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;background:var(--surface);padding:4px;box-shadow:0 1px 3px rgba(0,0,0,.12);min-height:0;overflow:hidden}
+.tile .ic{display:block;width:100%;max-width:54px;max-height:54px;flex:1;min-height:0}
+.tile .ic svg{width:100%;height:100%}
+.tile .tl{width:100%;text-align:center;font-size:11px;line-height:1.15;font-weight:700;overflow-wrap:break-word}
+.tile.ok{background:#ccfbf1;box-shadow:0 0 0 4px var(--good)}
+.tile.bad{background:#fee2e2;box-shadow:0 0 0 4px var(--bad)}
+.streakpill{display:flex;align-items:center;gap:4px;border-radius:999px;padding:4px 10px;font-size:14px;font-weight:700;background:var(--surface-2);color:var(--dim)}
+.streakpill.hot{background:#ffedd5;color:#c2410c}
+/* owner panel */
+.overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5);padding:16px}
+@media(min-width:640px){.overlay{align-items:center}}
+.panel{background:var(--surface);border-radius:24px;padding:20px;width:100%;max-width:400px;max-height:85dvh;overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--border)}
+.ablock{background:var(--surface-2);border-radius:16px;padding:12px 14px;margin-top:8px}
+.hidden{display:none}
+@keyframes ph-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes ph-pop{0%{transform:scale(1)}40%{transform:scale(1.13)}100%{transform:scale(1)}}
+@keyframes ph-float-up{0%{opacity:0;transform:translateY(6px) scale(.9)}18%{opacity:1;transform:translateY(0) scale(1.05)}100%{opacity:0;transform:translateY(-34px) scale(1)}}
+@keyframes ph-flame{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.15) rotate(3deg)}}
+@keyframes ph-ticket-in{from{opacity:0;transform:translateY(-8px) rotate(-1.2deg)}to{opacity:1;transform:translateY(0) rotate(-1.2deg)}}
+@media (prefers-reduced-motion:no-preference){
+ .ph-shake{animation:ph-shake .32s ease-in-out}.ph-pop{animation:ph-pop .25s ease-out}
+ .ph-float-up{animation:ph-float-up .8s ease-out forwards}
+ .ph-flame{display:inline-block;animation:ph-flame .9s ease-in-out infinite;transform-origin:50% 90%}
+ .ph-ticket-in{animation:ph-ticket-in .22s ease-out}}
+a{color:var(--accent-deep)}
+footer{max-width:576px;margin:0 auto;padding:0 16px 28px;font-size:13px;color:var(--dim)}
+</style></head><body>
+<div id="app"></div>
+<div id="ownerroot"></div>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+"use strict";
+/* ================= Parts catalog (from the PartsHunt™ space) ================= */
+const FAMILIES=[
+{key:"socket",name:"Socket",icon:"socket",tint:"#8d99ae",variants:["8mm","10mm","11mm","12mm","13mm","14mm","15mm","17mm","19mm","21mm"]},
+{key:"wrench",name:"Box Wrench",icon:"wrench",tint:"#a8b2c1",variants:["8mm","10mm","12mm","13mm","14mm","17mm","19mm"]},
+{key:"brakepad",name:"Brake Pads",icon:"brakepad",tint:"#c96f2e",variants:["'15 Silverado","'18 F-150","'20 Camry","'19 Wrangler","'17 Civic","'21 Ram 1500","'16 Accord"]},
+{key:"rotor",name:"Brake Rotor",icon:"rotor",tint:"#98a2b3",variants:["'15 Silverado","'18 F-150","'20 Camry","'19 Wrangler","'17 Civic","'21 Ram 1500"]},
+{key:"oilfilter",name:"Oil Filter",icon:"oilfilter",tint:"#2f6fb2",variants:["OF-101","OF-202","OF-303","OF-404","OF-505","OF-606"]},
+{key:"sparkplug",name:"Spark Plug",icon:"sparkplug",tint:"#d8cfc0",variants:["SP-11","SP-22","SP-33","SP-44","SP-55","SP-66"]},
+{key:"battery",name:"Battery",icon:"battery",tint:"#3f4756",variants:["600 CCA","650 CCA","700 CCA","750 CCA","850 CCA","AGM 760"]},
+{key:"belt",name:"Serpentine Belt",icon:"belt",tint:"#2b2f36",variants:["K060841","K060860","K050720","K060930","K040345","K061025"]},
+{key:"bulb",name:"Headlight Bulb",icon:"bulb",tint:"#f2c14e",variants:["H11","9005","9006","H7","9012","H4"]},
+{key:"shock",name:"Shock Absorber",icon:"shock",tint:"#b3402f",variants:["Front · Silverado","Rear · Silverado","Front · F-150","Rear · F-150","Front · Wrangler","Rear · Wrangler"]},
+{key:"alternator",name:"Alternator",icon:"alternator",tint:"#7d8590",variants:["130 Amp","150 Amp","170 Amp","180 Amp","220 Amp"]},
+{key:"pliers",name:"Pliers",icon:"pliers",tint:"#c2402e",variants:["Needle-Nose","Slip-Joint","Locking","Diagonal Cut","Linesman","Snap-Ring"]},
+{key:"drillbit",name:"Drill Bit",icon:"drillbit",tint:"#5b6472",variants:['1/8"','3/16"','1/4"','5/16"','3/8"','1/2"']},
+{key:"fuse",name:"Blade Fuse",icon:"fuse",tint:"#d64541",variants:[{label:"5A",tint:"#e08a3c"},{label:"10A",tint:"#d64541"},{label:"15A",tint:"#3a6fd8"},{label:"20A",tint:"#e9c33b"},{label:"25A",tint:"#cfd4da"},{label:"30A",tint:"#3f9e4d"}]},
+{key:"airfilter",name:"Air Filter",icon:"airfilter",tint:"#e3e6ea",variants:["AF-210","AF-315","AF-420","AF-530","AF-640","AF-755"]},
+{key:"hammer",name:"Hammer",icon:"hammer",tint:"#8a5a33",variants:["Ball-Peen","Dead Blow","Claw","Rubber Mallet","Sledge","Brass"]},
+{key:"clamp",name:"Hose Clamp",icon:"clamp",tint:"#9aa5b1",variants:['1"','1.5"','2"','2.5"','3"','4"']},
+{key:"jack",name:"Floor Jack",icon:"jack",tint:"#31572c",variants:["2 Ton","2.5 Ton","3 Ton","3.5 Ton","4 Ton"]}
+];
+const ALL_PARTS=[];
+FAMILIES.forEach(fam=>{fam.variants.forEach(v=>{const variant=typeof v==="string"?v:v.label;const tint=typeof v==="string"?fam.tint:(v.tint||fam.tint);const label=variant+" "+fam.name;ALL_PARTS.push({id:fam.key+":"+variant,familyKey:fam.key,familyName:fam.name,icon:fam.icon,tint:tint,variant:variant,label:label,ask:label.toLowerCase()})})});
+const CUSTOMERS=[
+{name:"Mike R.",vehicle:"2015 Silverado",line:"Brakes are squealing something awful."},
+{name:"Dana W.",vehicle:"2018 F-150",line:"Doing the whole job in my driveway today."},
+{name:"Priya S.",vehicle:"2020 Camry",line:"My dad said you'd have the right one."},
+{name:"Tom H.",vehicle:"2019 Wrangler",line:"Trail chewed up the last one."},
+{name:"Grace L.",vehicle:"2017 Civic",line:"Light came on again this morning."},
+{name:"Ray D.",vehicle:"2021 Ram 1500",line:"Need it before the shop closes."},
+{name:"Alma G.",vehicle:"2016 Accord",line:"The other store sold me the wrong one."},
+{name:"Chris P.",vehicle:"shop truck",line:"Bay 3 is waiting on this, no pressure."},
+{name:"Jo T.",vehicle:"2013 Tacoma",line:"Swear I lose one of these every month."},
+{name:"Sam K.",vehicle:"2009 Mustang",line:"Show's on Saturday, she's gotta run."}];
+const LEVELS=[
+{level:1,name:"Front Counter",tiles:9,cols:3,finds:4,seconds:60,sameFamilyRatio:0.35},
+{level:2,name:"Aisle 1 · Hand Tools",tiles:12,cols:3,finds:5,seconds:60,sameFamilyRatio:0.45},
+{level:3,name:"Aisle 2 · Brakes",tiles:12,cols:4,finds:6,seconds:60,sameFamilyRatio:0.5},
+{level:4,name:"Aisle 3 · Engine",tiles:16,cols:4,finds:6,seconds:60,sameFamilyRatio:0.55},
+{level:5,name:"Aisle 4 · Electrical",tiles:16,cols:4,finds:7,seconds:60,sameFamilyRatio:0.6},
+{level:6,name:"Aisle 5 · Suspension",tiles:20,cols:4,finds:7,seconds:60,sameFamilyRatio:0.65},
+{level:7,name:"The Back Wall",tiles:20,cols:5,finds:8,seconds:60,sameFamilyRatio:0.7},
+{level:8,name:"Overstock Shelves",tiles:20,cols:5,finds:9,seconds:60,sameFamilyRatio:0.75},
+{level:9,name:"The Parts Cage",tiles:25,cols:5,finds:9,seconds:60,sameFamilyRatio:0.8},
+{level:10,name:"Rush Hour",tiles:25,cols:5,finds:10,seconds:60,sameFamilyRatio:0.85},
+{level:11,name:"Saturday Stampede",tiles:25,cols:5,finds:11,seconds:60,sameFamilyRatio:0.9},
+{level:12,name:"Counter Legend",tiles:30,cols:5,finds:12,seconds:60,sameFamilyRatio:0.9}];
+const DAILY_CONFIG={level:0,name:"Daily Challenge",tiles:20,cols:5,finds:8,seconds:60,sameFamilyRatio:0.7};
+const FAMILY_GROUPS=[
+{title:"Business Tools",apps:[["Before & After Photo Maker™","before-after-trade-photo-maker"],["BidBoard™","bidboard"],["Booked Solid™","booked-solid-booking-reminders"],["Contractor Job Board — Houston","contractor-job-board-houston"],["CrewChat™","crewchat"],["Dahle Job Cam™","dahle-job-cam"],["Instant Quote™","instant-quote-contractor-quotes-invoices"],["Lead Generator™","lead-generator"],["PoolPro Manager™","poolpro-manager"],["Price Book Pro™","price-book-pro-what-should-i-charge"],["QuoteCam™","quotecam"],["Review Rocket™","review-rocket-automatic-review-requests"],["Shirt Order™","shirt-order"]]},
+{title:"Games",apps:[["A.E. Life Simulator™","a-e-artificial-emotions-life-simulator-2"],["BoltPop™","boltpop"],["CrateStack™","cratestack"],["Creeper Kart™","creeper-kart-tool-edition"],["Dahle Arcade™","dahle-arcade-all-my-games"],["Dahle Valley™","dahle-valley"],["DahleDash™","dahledash"],["Dragon Ball Z vs Sonic","dragon-ball-z-vs-sonic-clash-of-speed-power"],["DynoRun™","dynorun"],["Engine Removal™","engine-removal-step-by-step-mechanic-game"],["Five Nights at the Shop™","five-nights-at-the-shop"],["GearMatch™","gearmatch"],["God of Torque™","god-of-torque"],["Grand Tool Auto: Houston™","grand-tool-auto-houston"],["HighwayHaul™","highwayhaul"],["Legend of the Master Wrench™","legend-of-the-master-wrench"],["Mall Tycoon™","mall-tycoon"],["Puff Puff Pass™","puff-puff-pass-the-rotation-game"],["Red Wrench Redemption™","red-wrench-redemption"],["The Sims — Today's Era","the-sims-today-s-era"],["The Torque Ring™","the-torque-ring"],["The Wrencher™","the-wrencher"],["Tool Chest Domination™","tool-chest-domination"],["Tool Kombat™","tool-kombat"],["Tool Snap™","tool-snap-tool-hunter-camera-game"],["Tool Warriors™","tool-warriors-dynasty-of-the-shop"],["ToolBox Tycoon™","toolbox-tycoon"],["Toolcraft™","toolcraft"],["ToolCraft Evolve™","toolcraft-evolve-starcraft-tool-edition"],["Toolémon™","toolemon-tool-edition"],["Tooltris™","tooltris"],["TorqueMerge™","torquemerge"],["TowSnake™","towsnake"],["WrenchWord Daily™","wrenchword-daily"]]},
+{title:"Kids & Learning",apps:[["Kids Learning Adventure™","kids-learning-adventure"],["Kids Tool Learning™","kids-tool-learning-app"],["Reading Adventure Game™","reading-adventure-game"],["Robot Lab™","robot-lab-build-race-bridge"],["Scary Maze (Kids)™","scary-maze-tool-edition-kids"],["Tool Kids Arcade™","tool-kids-arcade-top-5-tool-editions"],["ToolMaster Academy™","toolmaster-academy"]]},
+{title:"Video & Social",apps:[["BlooperTube™","bloopertube"],["DahleTube™","dahletube"],["Neighborhood Video Marketplace™","neighborhood-video-marketplace-houston"],["ShopGram™","shopgram"],["TorqueTunes™","torquetunes"],["WrenchReels™","wrenchreels"]]},
+{title:"Everyday Tools",apps:[["Easy Trader™","easy-trader-app"],["FindMyThing™","family-locator-stickers"],["Free Money Finder™","free-money-finder"],["YouMaintain™","maintenance-app"],["NearYou™","nearyou-2"],["Three Apps in One™","three-apps-in-one"]]}];
+const FAMILY_COUNT=FAMILY_GROUPS.reduce((n,g)=>n+g.apps.length,0);
+
+/* ================= Part illustrations (original SVG, 64x64) ================= */
+const STEEL="#9aa5b1",STEEL_DARK="#5b6472",STEEL_LIGHT="#c7cedb";
+function partIcon(icon,tint){
+ const o='<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">',c="</svg>";
+ switch(icon){
+ case "socket":return o+'<rect x="21" y="20" width="22" height="34" rx="4" fill="'+STEEL+'"/><rect x="21" y="34" width="22" height="5" fill="'+STEEL_DARK+'"/><polygon points="32,6 43,12 43,24 32,30 21,24 21,12" fill="'+STEEL_LIGHT+'" stroke="'+STEEL_DARK+'" stroke-width="2"/><circle cx="32" cy="18" r="5.5" fill="#2b2f36"/><rect x="27" y="45" width="10" height="3" rx="1.5" fill="'+STEEL_DARK+'"/>'+c;
+ case "wrench":return o+'<g transform="rotate(35 32 32)"><path d="M32 4 a9 9 0 1 0 9 9 l-5.5 -2.5 -2 -6 z" fill="'+STEEL+'" stroke="'+STEEL_DARK+'" stroke-width="1.5"/><rect x="28.5" y="14" width="7" height="30" rx="3" fill="'+STEEL+'"/><circle cx="32" cy="52" r="7.5" fill="none" stroke="'+STEEL+'" stroke-width="5"/><circle cx="32" cy="52" r="4" fill="none" stroke="'+STEEL_DARK+'" stroke-width="1.2"/></g>'+c;
+ case "brakepad":return o+'<path d="M10 22 a26 20 0 0 1 44 0 l-4 6 a20 14 0 0 0 -36 0 z" fill="'+STEEL_DARK+'"/><path d="M13 30 a22 16 0 0 1 38 0 l-3 14 a17 10 0 0 0 -32 0 z" fill="'+tint+'"/><path d="M18 34 a17 11 0 0 1 28 0" fill="none" stroke="#00000033" stroke-width="3"/><circle cx="14" cy="20" r="3" fill="'+STEEL+'"/><circle cx="50" cy="20" r="3" fill="'+STEEL+'"/>'+c;
+ case "rotor":{let dots="";[0,72,144,216,288].forEach(deg=>{const r=deg*Math.PI/180;dots+='<circle cx="'+(32+6.5*Math.cos(r)).toFixed(2)+'" cy="'+(32+6.5*Math.sin(r)).toFixed(2)+'" r="1.8" fill="#2b2f36"/>'});return o+'<circle cx="32" cy="32" r="26" fill="'+STEEL+'" stroke="'+STEEL_DARK+'" stroke-width="2"/><circle cx="32" cy="32" r="19" fill="none" stroke="'+STEEL_DARK+'" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="32" cy="32" r="10" fill="'+STEEL_LIGHT+'" stroke="'+STEEL_DARK+'" stroke-width="2"/>'+dots+'<circle cx="32" cy="32" r="2.6" fill="#2b2f36"/>'+c}
+ case "oilfilter":return o+'<path d="M18 16 a14 5 0 0 1 28 0 v32 a14 5 0 0 1 -28 0 z" fill="'+tint+'"/><ellipse cx="32" cy="16" rx="14" ry="5" fill="'+STEEL_LIGHT+'" stroke="'+STEEL_DARK+'" stroke-width="1.5"/><circle cx="32" cy="16" r="3" fill="'+STEEL_DARK+'"/><rect x="18" y="30" width="28" height="9" fill="#ffffff" opacity="0.85"/><rect x="22" y="33" width="20" height="3" rx="1.5" fill="'+tint+'"/>'+c;
+ case "sparkplug":return o+'<rect x="29" y="4" width="6" height="7" rx="2" fill="'+STEEL_DARK+'"/><path d="M24 11 h16 v6 l-3 4 h-10 l-3 -4 z" fill="#f4f1ea" stroke="#b9b2a4" stroke-width="1.5"/><path d="M24 24 h16 M24 29 h16" stroke="#b9b2a4" stroke-width="2"/><polygon points="25,32 39,32 37,40 27,40" fill="'+STEEL+'" stroke="'+STEEL_DARK+'" stroke-width="1.2"/><path d="M28 40 h8 v8 h-3 v-4 h-5 z" fill="'+STEEL_DARK+'"/><path d="M36 48 q6 1 5 6" fill="none" stroke="'+STEEL_DARK+'" stroke-width="2.4"/>'+c;
+ case "battery":return o+'<rect x="8" y="20" width="48" height="34" rx="4" fill="'+tint+'"/><rect x="13" y="14" width="10" height="7" rx="1.5" fill="'+STEEL_DARK+'"/><rect x="41" y="14" width="10" height="7" rx="1.5" fill="'+STEEL_DARK+'"/><rect x="8" y="27" width="48" height="10" fill="'+tint+'" stroke="#00000040" stroke-width="1"/><text x="17" y="35.5" font-size="11" font-weight="800" fill="#ffffff">+</text><text x="43" y="35.5" font-size="11" font-weight="800" fill="#ffffff">−</text><rect x="14" y="43" width="36" height="6" rx="3" fill="#f2c14e"/>'+c;
+ case "belt":return o+'<path d="M32 8 c13 0 20 8 20 16 c0 6 -4 9 -8 13 c-5 5 -7 8 -7 12 c0 4 -2 7 -5 7 c-13 0 -20 -8 -20 -16 c0 -6 4 -9 8 -13 c5 -5 7 -8 7 -12 c0 -4 2 -7 5 -7 z" fill="none" stroke="'+tint+'" stroke-width="7"/><path d="M32 8 c13 0 20 8 20 16 c0 6 -4 9 -8 13 c-5 5 -7 8 -7 12 c0 4 -2 7 -5 7 c-13 0 -20 -8 -20 -16 c0 -6 4 -9 8 -13 c5 -5 7 -8 7 -12 c0 -4 2 -7 5 -7 z" fill="none" stroke="#ffffff2e" stroke-width="2" stroke-dasharray="3 4"/>'+c;
+ case "bulb":return o+'<path d="M32 5 a13 13 0 0 1 8 23 c-2 1.4 -3 3 -3 5 h-10 c0 -2 -1 -3.6 -3 -5 a13 13 0 0 1 8 -23 z" fill="#f7d774" stroke="'+tint+'" stroke-width="2"/><path d="M28 14 q4 10 0 16 M36 14 q-4 10 0 16" fill="none" stroke="'+tint+'" stroke-width="1.6"/><rect x="26" y="35" width="12" height="6" rx="1.5" fill="'+STEEL_DARK+'"/><rect x="24" y="43" width="16" height="9" rx="2" fill="'+STEEL+'"/><rect x="28" y="52" width="3" height="7" fill="'+STEEL_DARK+'"/><rect x="34" y="52" width="3" height="7" fill="'+STEEL_DARK+'"/>'+c;
+ case "shock":return o+'<rect x="29" y="4" width="6" height="16" fill="'+STEEL+'"/><circle cx="32" cy="6" r="3.4" fill="none" stroke="'+STEEL_DARK+'" stroke-width="2.2"/><path d="M22 22 l20 5 l-20 5 l20 5 l-20 5 l20 5" fill="none" stroke="'+tint+'" stroke-width="3.4" stroke-linejoin="round"/><rect x="25" y="24" width="14" height="30" rx="4" fill="'+tint+'" opacity="0.28"/><rect x="25" y="46" width="14" height="10" rx="3" fill="'+tint+'"/><circle cx="32" cy="59" r="3.4" fill="none" stroke="'+STEEL_DARK+'" stroke-width="2.2"/>'+c;
+ case "alternator":{let lines="";[0,60,120,180,240,300].forEach(deg=>{const r=deg*Math.PI/180;lines+='<line x1="'+(32+5*Math.cos(r)).toFixed(2)+'" y1="'+(34+5*Math.sin(r)).toFixed(2)+'" x2="'+(32+16*Math.cos(r)).toFixed(2)+'" y2="'+(34+16*Math.sin(r)).toFixed(2)+'" stroke="'+STEEL_DARK+'" stroke-width="3.4"/>'});return o+'<circle cx="32" cy="34" r="21" fill="'+STEEL+'" stroke="'+STEEL_DARK+'" stroke-width="2"/>'+lines+'<circle cx="32" cy="34" r="6" fill="'+STEEL_DARK+'"/><circle cx="32" cy="13" r="6.5" fill="#2b2f36" stroke="'+STEEL+'" stroke-width="2.4"/><rect x="12" y="46" width="9" height="7" rx="1.5" fill="'+STEEL_DARK+'"/>'+c}
+ case "pliers":return o+'<path d="M26 6 l5 14 -4 3 -6 -14 a4 4 0 0 1 5 -3 z" fill="'+STEEL+'" stroke="'+STEEL_DARK+'" stroke-width="1.2"/><path d="M38 6 l-5 14 4 3 6 -14 a4 4 0 0 0 -5 -3 z" fill="'+STEEL+'" stroke="'+STEEL_DARK+'" stroke-width="1.2"/><circle cx="32" cy="24" r="3.4" fill="'+STEEL_DARK+'"/><path d="M28 26 l-6 26 a4.5 4.5 0 0 0 9 2 l3 -24 z" fill="'+tint+'"/><path d="M36 26 l6 26 a4.5 4.5 0 0 1 -9 2 l-3 -24 z" fill="'+tint+'" opacity="0.82"/>'+c;
+ case "drillbit":return o+'<g transform="rotate(30 32 32)"><rect x="28" y="2" width="8" height="14" fill="'+STEEL_LIGHT+'" stroke="'+STEEL_DARK+'" stroke-width="1.2"/><path d="M28 16 h8 l-1 30 -3 10 -3 -10 z" fill="'+tint+'"/><path d="M28.4 22 l7 -3 M28.6 30 l7 -3 M28.8 38 l7 -3 M29 46 l6.4 -2.6" stroke="#e8ecf1" stroke-width="1.8"/></g>'+c;
+ case "fuse":return o+'<path d="M22 10 h20 v26 a4 4 0 0 1 -4 4 h-12 a4 4 0 0 1 -4 -4 z" fill="'+tint+'" opacity="0.9"/><path d="M27 16 v14 M37 16 v14 M27 23 h10" stroke="#ffffff" stroke-width="2.2" fill="none"/><rect x="24" y="42" width="5" height="14" fill="'+STEEL+'"/><rect x="35" y="42" width="5" height="14" fill="'+STEEL+'"/><circle cx="32" cy="13" r="2" fill="#ffffff" opacity="0.7"/>'+c;
+ case "airfilter":{let ls="";[16,24,32,40,48].forEach(x=>{ls+='<line x1="'+x+'" y1="18" x2="'+x+'" y2="46" stroke="'+STEEL_DARK+'" stroke-width="2" opacity="0.45"/>'});return o+'<rect x="8" y="14" width="48" height="36" rx="5" fill="'+tint+'" stroke="'+STEEL_DARK+'" stroke-width="2"/>'+ls+'<rect x="8" y="14" width="48" height="36" rx="5" fill="none" stroke="#00000022" stroke-width="5"/>'+c}
+ case "hammer":return o+'<g transform="rotate(28 32 32)"><rect x="14" y="8" width="30" height="13" rx="3" fill="'+STEEL_DARK+'"/><rect x="14" y="8" width="9" height="13" rx="3" fill="'+STEEL+'"/><rect x="40" y="10" width="9" height="9" rx="2" fill="'+STEEL+'"/><rect x="27" y="19" width="7" height="38" rx="3" fill="'+tint+'"/></g>'+c;
+ case "clamp":return o+'<circle cx="30" cy="36" r="19" fill="none" stroke="'+STEEL+'" stroke-width="6"/><circle cx="30" cy="36" r="19" fill="none" stroke="'+STEEL_DARK+'" stroke-width="1.6" stroke-dasharray="3 5"/><rect x="40" y="8" width="15" height="12" rx="2" fill="'+STEEL+'" stroke="'+STEEL_DARK+'" stroke-width="1.5"/><circle cx="47.5" cy="14" r="3.4" fill="'+STEEL_DARK+'"/><line x1="44" y1="14" x2="51" y2="14" stroke="'+STEEL_LIGHT+'" stroke-width="1.8"/>'+c;
+ case "jack":return o+'<path d="M10 48 h38 l6 -16 -8 -2 -4 8 h-24 z" fill="'+tint+'"/><rect x="6" y="48" width="48" height="5" rx="2.5" fill="'+STEEL_DARK+'"/><circle cx="14" cy="56" r="4.4" fill="#2b2f36" stroke="'+STEEL+'" stroke-width="1.6"/><circle cx="48" cy="56" r="4.4" fill="#2b2f36" stroke="'+STEEL+'" stroke-width="1.6"/><line x1="44" y1="34" x2="58" y2="12" stroke="'+STEEL_DARK+'" stroke-width="4" stroke-linecap="round"/><rect x="20" y="30" width="14" height="6" rx="2" fill="'+STEEL_DARK+'"/>'+c;
+ default:return o+'<rect x="14" y="14" width="36" height="36" rx="8" fill="'+tint+'"/>'+c;
+ }
+}
+/* ================= Helpers (ported from the space) ================= */
+function mulberry32(seed){let a=seed>>>0;return()=>{a|=0;a=(a+0x6d2b79f5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+function hashString(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function shuffle(arr,rng){const out=[...arr];for(let i=out.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));const t=out[i];out[i]=out[j];out[j]=t}return out}
+function pick(arr,rng){return arr[Math.floor(rng()*arr.length)]}
+function buildShelf(target,config,rng){const sameFamily=ALL_PARTS.filter(p=>p.familyKey===target.familyKey&&p.id!==target.id);const others=ALL_PARTS.filter(p=>p.familyKey!==target.familyKey);const decoyCount=config.tiles-1;const sameCount=Math.min(sameFamily.length,Math.round(decoyCount*config.sameFamilyRatio));const decoys=[...shuffle(sameFamily,rng).slice(0,sameCount),...shuffle(others,rng).slice(0,decoyCount-sameCount)];return shuffle([target,...decoys],rng)}
+function multiplierFor(streak){return Math.min(5,1+Math.floor(streak/3))}
+function starsFor(completed,accuracy,timeLeft){if(!completed)return 0;if(accuracy>=0.8&&timeLeft>=12)return 3;if(accuracy>=0.65)return 2;return 1}
+function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function chicagoToday(){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
+function shiftDay(dateStr,delta){const d=new Date(dateStr+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+delta);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")}
+function yesterdayOf(dateStr){return shiftDay(dateStr,-1)}
+function todayLabel(){return new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function fmtDur(sec){const s=Math.max(0,Math.floor(sec));const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),x=s%60;if(h>0)return h+"h "+m+"m "+x+"s";if(m>0)return m+"m "+x+"s";return x+"s"}
+function fmtLastVisit(iso){if(!iso)return"Never";const d=new Date(iso);if(isNaN(d.getTime()))return"Never";return d.toLocaleString(undefined,{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})}
+function starsHTML(n,size){let s="";for(let i=1;i<=3;i++)s+='<span class="'+(i<=n?"":"off")+'">★</span>';return '<span class="stars" style="font-size:'+(size||15)+'px" aria-label="'+n+' of 3 stars">'+s+"</span>"}
+/* sound: tiny two-note synth, no audio assets */
+let audioCtx=null;
+function beep(freq,dur,type,gain){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();const osc=audioCtx.createOscillator(),g=audioCtx.createGain();osc.type=type;osc.frequency.value=freq;g.gain.setValueAtTime(gain||0.06,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+dur);osc.connect(g);g.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+dur)}catch(e){}}
+
+/* ================= Progress — localStorage replaces the space's server DB =================
+   Mirrors the space's getState / saveLevelResult / saveDailyResult actions exactly. */
+const PROGRESS_KEY="partshunt-progress-v1";
+function emptyProgress(){return{highScore:0,bestStreak:0,dailyStreak:0,lastDailyDate:null,dailyBest:0,gamesPlayed:0,totalFinds:0,levels:[]}}
+function loadProgress(){try{const raw=localStorage.getItem(PROGRESS_KEY);if(!raw)return emptyProgress();const p=JSON.parse(raw);const e=emptyProgress();["highScore","bestStreak","dailyStreak","dailyBest","gamesPlayed","totalFinds"].forEach(k=>{if(typeof p[k]==="number"&&isFinite(p[k])&&p[k]>=0)e[k]=Math.floor(p[k])});e.lastDailyDate=typeof p.lastDailyDate==="string"?p.lastDailyDate:null;if(Array.isArray(p.levels))e.levels=p.levels.filter(l=>l&&typeof l.level==="number").map(l=>({level:l.level,stars:l.stars|0,bestScore:l.bestScore|0,bestTimeLeft:l.bestTimeLeft|0}));return e}catch(e){return emptyProgress()}}
+function saveProgress(){try{localStorage.setItem(PROGRESS_KEY,JSON.stringify(progress))}catch(e){}}
+let progress=loadProgress();
+function unlockedThrough(){let highest=0;progress.levels.forEach(l=>{if(l.stars>0)highest=Math.max(highest,l.level)});return Math.min(12,highest+1)}
+function saveLevelResult(a){progress.highScore=Math.max(progress.highScore,a.score);progress.bestStreak=Math.max(progress.bestStreak,a.bestStreak);progress.gamesPlayed+=1;progress.totalFinds+=a.finds;const ex=progress.levels.find(l=>l.level===a.level);const btl=a.completed?Math.max(ex?ex.bestTimeLeft:0,a.timeLeft):(ex?ex.bestTimeLeft:0);if(ex){ex.stars=Math.max(ex.stars,a.stars);ex.bestScore=Math.max(ex.bestScore,a.score);ex.bestTimeLeft=btl}else{progress.levels.push({level:a.level,stars:a.stars,bestScore:a.score,bestTimeLeft:btl})}progress.levels.sort((x,y)=>x.level-y.level);saveProgress()}
+function saveDailyResult(a){let dailyStreak=progress.dailyStreak,lastDailyDate=progress.lastDailyDate;if(a.completed&&progress.lastDailyDate!==a.date){dailyStreak=progress.lastDailyDate===yesterdayOf(a.date)?progress.dailyStreak+1:1;lastDailyDate=a.date}progress.highScore=Math.max(progress.highScore,a.score);progress.bestStreak=Math.max(progress.bestStreak,a.bestStreak);progress.gamesPlayed+=1;progress.totalFinds+=a.finds;progress.dailyStreak=dailyStreak;progress.lastDailyDate=lastDailyDate;progress.dailyBest=Math.max(progress.dailyBest,a.score);saveProgress();return dailyStreak}
+/* ================= Audience tracker — on-device edition =================
+   In the space this reported to a server; here sessions/installs aggregate in
+   localStorage on this device only, and the owner panel reads the same shapes. */
+const VISITOR_ID_KEY="partshunt-visitor-id",INSTALL_COUNTED_KEY="partshunt-install-counted",AUDIENCE_KEY="partshunt-audience-v1";
+function getVisitorId(){try{let id=localStorage.getItem(VISITOR_ID_KEY);if(!id){id=(crypto.randomUUID?crypto.randomUUID():"v-"+Date.now()+"-"+Math.random());localStorage.setItem(VISITOR_ID_KEY,id)}return id}catch(e){return null}}
+function loadAudience(){try{return JSON.parse(localStorage.getItem(AUDIENCE_KEY)||'{"sessions":[],"installs":{}}')}catch(e){return{sessions:[],installs:{}}}}
+function saveAudience(a){try{localStorage.setItem(AUDIENCE_KEY,JSON.stringify(a))}catch(e){}}
+let audSession=null;
+function startAudienceSession(){const vid=getVisitorId();if(!vid)return;const a=loadAudience();audSession={id:"s-"+Date.now()+"-"+Math.floor(Math.random()*1e6),visitorId:vid,day:chicagoToday(),totalSeconds:0};a.sessions.push(audSession);saveAudience(a)}
+function audienceHeartbeat(seconds){if(!audSession)return;const a=loadAudience();const s=a.sessions.find(x=>x.id===audSession.id);if(s){s.totalSeconds=Math.max(s.totalSeconds,Math.min(86400,seconds));saveAudience(a)}}
+function countInstallOnce(){try{if(localStorage.getItem(INSTALL_COUNTED_KEY))return;localStorage.setItem(INSTALL_COUNTED_KEY,"1")}catch(e){return}const a=loadAudience();const day=chicagoToday();a.installs[day]=(a.installs[day]||0)+1;saveAudience(a)}
+function audienceAgg(){const a=loadAudience();const byDay={};const ensure=d=>byDay[d]||(byDay[d]={visitors:new Set(),visits:0,totalSeconds:0,installs:0});a.sessions.forEach(s=>{const g=ensure(s.day);g.visitors.add(s.visitorId);g.visits+=1;g.totalSeconds+=s.totalSeconds});Object.keys(a.installs).forEach(d=>{ensure(d).installs+=a.installs[d]});return byDay}
+function audienceBlockFor(byDay,days){const visitors=new Set();let visits=0,installs=0,totalSeconds=0;const collect=g=>{g.visitors.forEach(v=>visitors.add(v));visits+=g.visits;installs+=g.installs;totalSeconds+=g.totalSeconds};if(days===null){Object.values(byDay).forEach(collect)}else{days.forEach(d=>{if(byDay[d])collect(byDay[d])})}return{visitors:visitors.size,visits:visits,installs:installs,totalSeconds:totalSeconds,avgSessionSeconds:visits>0?totalSeconds/visits:0}}
+function audienceStats(){const byDay=audienceAgg();const today=chicagoToday();const last7=[];for(let i=6;i>=0;i--)last7.push(shiftDay(today,-i));return{today:audienceBlockFor(byDay,[today]),yesterday:audienceBlockFor(byDay,[shiftDay(today,-1)]),last7Days:audienceBlockFor(byDay,last7),allTime:audienceBlockFor(byDay,null)}}
+function resetAudience(){saveAudience({sessions:[],installs:{}});audSession=null;startAudienceSession()}
+/* ================= Owner stats (same localStorage key as the space) ================= */
+const OWNER_STATS_KEY="partshunt-owner-stats-v1";
+const EMPTY_OWNER={totalVisits:0,totalClicks:0,totalTimeSeconds:0,sessionsToday:0,sessionsTodayDate:null,lastVisitAt:null};
+function loadOwnerStats(){try{const raw=localStorage.getItem(OWNER_STATS_KEY);if(!raw)return{...EMPTY_OWNER};const p=JSON.parse(raw);const num=v=>(typeof v==="number"&&isFinite(v)&&v>=0)?Math.floor(v):0;return{totalVisits:num(p.totalVisits),totalClicks:num(p.totalClicks),totalTimeSeconds:num(p.totalTimeSeconds),sessionsToday:num(p.sessionsToday),sessionsTodayDate:typeof p.sessionsTodayDate==="string"?p.sessionsTodayDate:null,lastVisitAt:typeof p.lastVisitAt==="string"?p.lastVisitAt:null}}catch(e){return{...EMPTY_OWNER}}}
+function saveOwnerStats(){try{localStorage.setItem(OWNER_STATS_KEY,JSON.stringify(ownerStats))}catch(e){}}
+let ownerStats=(()=>{const today=todayKey();const s=loadOwnerStats();s.totalVisits+=1;s.sessionsToday=s.sessionsTodayDate===today?s.sessionsToday+1:1;s.sessionsTodayDate=today;s.lastVisitAt=new Date().toISOString();return s})();
+saveOwnerStats();
+let lastPointerdownAt=0;
+document.addEventListener("pointerdown",e=>{lastPointerdownAt=Date.now();if(e.target.closest&&e.target.closest("[data-owner-panel]"))return;ownerStats.totalClicks+=1;saveOwnerStats();if(ownerOpen)renderOwner()},true);
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-owner-panel]"))return;if(Date.now()-lastPointerdownAt<700)return;ownerStats.totalClicks+=1;saveOwnerStats();if(ownerOpen)renderOwner()},true);
+setInterval(()=>{if(document.visibilityState==="visible"&&!document.hidden){ownerStats.totalTimeSeconds+=1;saveOwnerStats();if(ownerOpen)renderOwner()}},1000);
+document.addEventListener("visibilitychange",saveOwnerStats);window.addEventListener("pagehide",saveOwnerStats);window.addEventListener("beforeunload",saveOwnerStats);
+/* audience session lifecycle */
+startAudienceSession();
+let audBanked=0,audVisibleSince=document.visibilityState==="visible"?Date.now():null;
+function audElapsed(){return Math.min(86400,Math.floor(audBanked+(audVisibleSince!==null?(Date.now()-audVisibleSince)/1000:0)))}
+setInterval(()=>audienceHeartbeat(audElapsed()),15000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(audVisibleSince!==null){audBanked+=(Date.now()-audVisibleSince)/1000;audVisibleSince=null}audienceHeartbeat(audElapsed())}else if(audVisibleSince===null){audVisibleSince=Date.now()}});
+window.addEventListener("pagehide",()=>audienceHeartbeat(audElapsed()));
+window.addEventListener("appinstalled",countInstallOnce);
+if(window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)countInstallOnce();
+
+/* ================= Views ================= */
+const app=document.getElementById("app");
+let view="home",selectedLevel=1,muted=false,result=null,ownerOpen=location.hash==="#owner-stats",audResetArmed=false,shareNote=null;
+let titleTaps=[];
+window.addEventListener("hashchange",()=>{if(location.hash==="#owner-stats"){ownerOpen=true;renderOwner()}});
+function handleTitleTap(){const now=Date.now();titleTaps=[...titleTaps.filter(t=>now-t<800),now];if(titleTaps.length>=3){titleTaps=[];ownerOpen=true;renderOwner()}}
+function totalStars(){return progress.levels.reduce((s,l)=>s+l.stars,0)}
+function render(){if(view==="home")renderHome();else if(view==="results")renderResults()}
+function renderHome(){
+ const today=todayKey(),dailyDone=progress.lastDailyDate===today,ut=unlockedThrough();
+ selectedLevel=Math.min(selectedLevel,ut);
+ const sel=LEVELS.find(l=>l.level===selectedLevel)||LEVELS[0];
+ const selP=progress.levels.find(l=>l.level===sel.level);
+ let lvlBtns=LEVELS.map(cfg=>{const lp=progress.levels.find(l=>l.level===cfg.level);const locked=cfg.level>ut;const isSel=cfg.level===selectedLevel;
+  return '<button type="button" class="lvl cond'+(locked?" locked":isSel?" sel":"")+'" '+(locked?"disabled":"")+' data-lvl="'+cfg.level+'" aria-label="'+(locked?"Level "+cfg.level+", locked":"Level "+cfg.level+", "+esc(cfg.name)+", "+(lp?lp.stars:0)+" stars")+'"><span class="n">'+cfg.level+'</span><br>'+(locked?'<span style="font-size:10px;font-weight:700;letter-spacing:.06em">LOCKED</span>':starsHTML(lp?lp.stars:0,11))+"</button>"}).join("");
+ let bestRows=LEVELS.map((cfg,i)=>{const lp=progress.levels.find(l=>l.level===cfg.level);const played=lp&&lp.bestScore>0;const fastest=lp&&lp.bestTimeLeft>0?cfg.seconds-lp.bestTimeLeft:null;
+  return '<div class="row"><span class="cond" style="width:24px;text-align:center;font-size:20px;font-weight:700">'+cfg.level+'</span><span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(cfg.name)+'</span><span class="small mut" style="display:block">'+(played?"Best "+lp.bestScore.toLocaleString()+" pts":"Not hunted yet")+'</span></span>'+(fastest!==null?'<span class="pill">⏱ '+fastest+'s</span>':('<span class="small mut" style="font-weight:600">'+(played?"No finish yet":"—")+"</span>"))+starsHTML(lp?lp.stars:0,12)+"</div>"}).join("");
+ let fam=FAMILY_GROUPS.map(g=>'<div style="margin-top:16px"><h3 class="lbl" style="font-size:11px;letter-spacing:.14em;padding:0 4px">'+esc(g.title)+'</h3><div class="famgrid">'+g.apps.map(a=>'<a class="fam" href="../'+a[1]+'/"><span style="flex:1;min-width:0;line-height:1.3">'+esc(a[0])+'</span><span class="mut">›</span></a>').join("")+"</div></div>").join("");
+ app.innerHTML='<main>'
+ +'<section class="strip" aria-label="Your records">'
+ +'<div class="card"><div style="font-size:17px">🏆</div><p class="big cond" style="margin:4px 0 0">'+progress.highScore.toLocaleString()+'</p><p class="lbl">High score</p></div>'
+ +'<div class="card"><div style="font-size:17px;color:var(--accent)">⚡</div><p class="big cond" style="margin:4px 0 0">x'+progress.bestStreak+'</p><p class="lbl">Best streak</p></div>'
+ +'<div class="card"><div style="font-size:17px">🔥</div><p class="big cond" style="margin:4px 0 0">'+progress.dailyStreak+" "+(progress.dailyStreak===1?"day":"days")+'</p><p class="lbl">Daily flame</p></div></section>'
+ +'<a href="#dahle-app-family" class="card" style="margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;padding:12px;text-decoration:none;color:var(--text)"><span class="cond" style="font-size:18px;font-weight:700;letter-spacing:.03em;text-transform:uppercase">▦ Dahle App Family™ — all '+(FAMILY_COUNT+1)+' apps</span><span class="mut">⌄</span></a>'
+ +'<section class="daily" aria-label="Daily challenge"><div class="glow"></div><div style="position:relative;display:flex;justify-content:space-between;gap:12px"><div><p style="margin:0;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#fdba74">📅 '+esc(todayLabel())+'</p><h2 class="cond" style="margin:4px 0 0;font-size:30px;text-transform:uppercase">Daily Challenge</h2><p style="margin:6px 0 0;font-size:14px;color:#cbd5e1;max-width:26ch">One seeded shelf, same for every hunter today. Find 8 parts in 60 seconds to feed the flame.</p></div><div style="flex:none;background:rgba(255,255,255,.1);border-radius:16px;padding:8px 12px;text-align:center"><div style="font-size:22px">🔥</div><p class="cond" style="margin:2px 0 0;font-size:18px;font-weight:700">'+progress.dailyStreak+'</p></div></div>'
+ +'<button type="button" id="dailybtn" class="btn cond" style="position:relative;margin-top:12px;background:#ea580c;color:#fff">'+(dailyDone?"↻ Run it again":"▶ Hunt today's shelf")+'</button>'
+ +'<p class="ctr small" style="position:relative;margin:8px 0 0;color:#94a3b8">'+(dailyDone?"Done today — best "+progress.dailyBest.toLocaleString()+" pts. Replays are for pride; the flame is already fed.":progress.dailyBest>0?"Your daily best: "+progress.dailyBest.toLocaleString()+" pts":"First daily hunt — start the flame.")+'</p></section>'
+ +'<section aria-label="Levels" style="margin-top:20px"><div style="display:flex;align-items:flex-end;justify-content:space-between;padding:0 4px"><h2 class="sec cond">The Aisles</h2><p class="small" style="margin:0;font-weight:600" ><span style="color:#facc15">★</span> <span class="mut">'+totalStars()+'/36</span></p></div><div class="levels">'+lvlBtns+'</div>'
+ +'<div class="card" style="margin-top:12px;border-radius:24px"><div style="display:flex;justify-content:space-between;gap:12px"><div><p style="margin:0;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)">Level '+sel.level+'</p><h3 class="cond" style="margin:2px 0 0;font-size:30px;text-transform:uppercase">'+esc(sel.name)+'</h3><p class="small mut" style="margin:4px 0 0">Find '+sel.finds+' parts on a '+sel.tiles+'-part shelf in '+sel.seconds+' seconds. Wrong taps cost 3 seconds.</p></div><div style="flex:none;text-align:right">'+starsHTML(selP?selP.stars:0,17)+'<p class="small mut" style="margin:4px 0 0;font-weight:600">Best '+(selP?selP.bestScore:0).toLocaleString()+'</p></div></div>'
+ +'<button type="button" id="playbtn" class="btn btn-acc cond" style="margin-top:12px;font-size:24px">▶ Start hunting</button>'
+ +'<p class="ctr small mut" style="margin:8px 0 0">🔧 First ticket is already at the counter — no warm-up, no waiting.</p></div></section>'
+ +'<section aria-label="Personal bests" style="margin-top:24px"><div style="display:flex;align-items:flex-end;justify-content:space-between;padding:0 4px"><h2 class="sec cond">Personal Bests</h2><p class="small mut" style="margin:0;font-weight:600">🔧 '+progress.totalFinds.toLocaleString()+' parts found</p></div><div class="rows">'+bestRows+'</div><p class="ctr small mut" style="margin:8px 4px 0">Fastest finish per aisle, timed from the first ticket to the last find. Beat your own clock.</p></section>'
+ +'<section id="dahle-app-family" aria-label="Dahle App Family" style="margin-top:24px;scroll-margin-top:16px"><div style="display:flex;align-items:flex-end;justify-content:space-between;padding:0 4px"><h2 class="sec cond">Dahle App Family™</h2><p class="small mut" style="margin:0;font-weight:600">'+FAMILY_COUNT+' more apps</p></div>'
+ +'<a class="hub" href="../dahle-promo-hub/"><span style="flex:none;width:44px;height:44px;border-radius:16px;background:#ea580c;display:flex;align-items:center;justify-content:center;font-size:22px">▦</span><span style="flex:1;min-width:0"><span class="cond" style="display:block;font-size:20px;font-weight:700;text-transform:uppercase;line-height:1.15">See all apps in one place — Dahle Promo Hub</span><span style="display:block;font-size:14px;color:#cbd5e1">Every Dahle app, one tap away.</span></span><span style="color:#fdba74;font-size:22px">›</span></a>'+fam+'</section>'
+ +'<aside aria-label="Advertisement for the Dahle App Family" class="card" style="margin-top:24px;border:1px dashed var(--border);border-radius:24px"><p class="ctr" style="margin:0;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase" ><span class="mut">AD · Dahle App Family™</span></p><p class="ctr cond" style="margin:8px 0 0;font-size:24px;font-weight:700;text-transform:uppercase">'+(FAMILY_COUNT+1)+' apps. One family.</p><p class="ctr small mut" style="margin:4px 0 0">Games, business tools, and everyday helpers from Dahle Mechanics™ — all in the Dahle Promo Hub.</p><a href="../dahle-promo-hub/" class="btn btn-acc cond" style="margin-top:12px;font-size:20px;text-decoration:none">▦ Browse the family</a></aside>'
+ +'<section aria-label="Shop on Amazon" class="card" style="margin-top:16px;border-radius:24px"><h2 class="ctr cond" style="margin:0;font-size:24px;font-weight:700;letter-spacing:.03em;text-transform:uppercase">Stock your own shelf</h2><p class="ctr small mut" style="margin:4px 0 0">Tools, parts, and shop gear — the real stuff behind the counter.</p><a href="https://www.amazon.com/?tag=dahlemechanic-20" target="_blank" rel="noopener noreferrer sponsored" class="btn btn-dark cond" style="margin-top:12px;font-size:20px;text-decoration:none">Shop on Amazon</a><p class="ctr small mut" style="margin:10px 4px 0;line-height:1.5">As an Amazon Associate, Dahle Mechanics™ earns a commission on qualifying purchases made through this link — it costs you nothing extra and helps keep the counter open.</p></section>'
+ +'<p class="ctr small mut" style="margin:20px 4px 0">'+(progress.gamesPlayed>0?progress.gamesPlayed+" rounds played · "+progress.totalFinds+" parts found all-time":"Streaks raise your multiplier — three finds in a row doubles every point.")+'</p>'
+ +'<p id="titletap" class="ctr" style="margin:4px 0 0;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;user-select:none"><span class="mut">PartsHunt™</span></p>'
+ +'<p class="ctr small mut" style="margin:6px 4px 0">From the counter at Dahle Mechanics™ · Houston, TX · <a href="tel:+13465465070" style="font-weight:600;color:var(--text)">346-546-5070</a></p>'
+ +'</main><footer>PartsHunt™ by Dahle Contracting (Dahle Mechanics™) · <a href="privacy.html">Privacy</a> · <a href="tel:+13465465070">Call 346-546-5070</a> · <a href="sms:+13465465070?&amp;body=Hi%2C%20I%27d%20like%20a%20quote%20from%20Dahle%20Mechanics.">Text for Quote</a> · <a href="https://tinyurl.com/dahle-mechanics">Prices / Website</a> · <a href="https://www.amazon.com/?tag=dahlemechanic-20">Tools &amp; gear I use (Amazon — affiliate link, I may earn a commission)</a></footer>';
+ app.querySelectorAll("[data-lvl]").forEach(b=>b.onclick=()=>{selectedLevel=+b.dataset.lvl;renderHome()});
+ document.getElementById("playbtn").onclick=()=>startSession("level",sel);
+ document.getElementById("dailybtn").onclick=()=>startSession("daily",DAILY_CONFIG);
+ document.getElementById("titletap").onclick=handleTitleTap;
+}
+/* ================= Game ================= */
+let G=null,timerIv=null;
+function startSession(mode,config){view="playing";G={mode:mode,config:config,rng:mode==="daily"?mulberry32(hashString("partshunt-"+todayKey())):Math.random,ticket:null,shelf:[],timeLeft:config.seconds,score:0,streak:0,bestStreak:0,finds:0,mistakes:0,flash:null,floatPts:null,ended:false};nextTicket(true);renderGame();clearInterval(timerIv);timerIv=setInterval(()=>{if(!G||G.ended)return;G.timeLeft=Math.max(0,G.timeLeft-0.1);if(G.timeLeft<=0){clearInterval(timerIv);setTimeout(()=>endRound(0),60)}paintGame()},100)}
+function nextTicket(first){let next=pick(ALL_PARTS,G.rng);if(!first&&G.ticket&&next.id===G.ticket.part.id)next=pick(ALL_PARTS,G.rng);G.ticket={part:next,customer:pick(CUSTOMERS,G.rng)};G.shelf=buildShelf(next,G.config,G.rng);G.flash=null}
+function renderGame(){
+ const cfg=G.config,holes=Array.from({length:14},()=>"<i></i>").join("");
+ app.innerHTML='<div id="game">'
+ +'<div class="hud"><button type="button" class="icobtn" id="quitbtn" aria-label="Quit round">✕</button>'
+ +'<div style="flex:1;min-width:0"><div class="tbar" role="progressbar" aria-label="Time remaining"><div class="tfill" id="tfill"></div></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-top:4px"><span id="ttext"></span><span class="mut" id="ftext"></span></div></div>'
+ +'<button type="button" class="icobtn" id="mutebtn" aria-label="Toggle sound">'+(muted?"🔇":"🔊")+'</button></div>'
+ +'<div style="display:flex;align-items:center;justify-content:space-between;padding:2px 4px 0"><p class="cond" style="margin:0;font-size:30px;font-weight:700"><span id="scoretext">0</span><span class="small mut" style="margin-left:6px;font-weight:600;letter-spacing:.08em">PTS</span></p><div class="streakpill" id="streakpill">🔥 <span id="streaktext"></span></div></div>'
+ +'<div class="ticket ph-ticket-in" id="ticketbox"><div class="holes">'+holes+'</div><p class="who" id="twho"></p><p class="ask cond" id="task"></p><p class="line" id="tline"></p><span class="floatpts ph-float-up hidden" id="floatpts"></span></div>'
+ +'<div class="shelfwrap"><div class="shelf" id="shelf" role="group"></div></div>'
+ +'<p class="ctr" style="margin:0;padding-bottom:8px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase"><span class="mut" id="modefoot"></span></p></div>';
+ document.getElementById("quitbtn").onclick=()=>{clearInterval(timerIv);G=null;view="home";render()};
+ document.getElementById("mutebtn").onclick=()=>{muted=!muted;document.getElementById("mutebtn").textContent=muted?"🔇":"🔊"};
+ document.getElementById("modefoot").textContent=(G.mode==="daily"?"Daily Challenge":"Level "+cfg.level+" · "+cfg.name)+" · wrong tap −3s";
+ paintGame();paintShelf();
+}
+function paintGame(){if(!G||view!=="playing")return;const cfg=G.config;const urgent=G.timeLeft<=10;
+ const tf=document.getElementById("tfill");if(!tf)return;tf.style.width=Math.max(0,Math.min(100,G.timeLeft/cfg.seconds*100))+"%";tf.className="tfill"+(urgent?" urgent":"");
+ document.getElementById("ttext").innerHTML='<span style="color:'+(urgent?"#dc2626":"var(--text)")+'">'+Math.ceil(G.timeLeft)+"s"+(urgent?" — hurry!":"")+"</span>";
+ document.getElementById("ftext").textContent="Found "+G.finds+"/"+cfg.finds;
+ document.getElementById("scoretext").textContent=G.score.toLocaleString();
+ const mult=multiplierFor(G.streak);document.getElementById("streaktext").textContent=G.streak+" · x"+mult;
+ document.getElementById("streakpill").className="streakpill"+(G.streak>=3?" hot":"")}
+function paintShelf(){if(!G)return;const cfg=G.config;const shelf=document.getElementById("shelf");if(!shelf)return;
+ document.getElementById("twho").textContent="Customer ticket · "+G.ticket.customer.name+" · "+G.ticket.customer.vehicle;
+ document.getElementById("task").textContent="“Find me a "+G.ticket.part.ask+"”";
+ document.getElementById("tline").textContent="“"+G.ticket.customer.line+"”";
+ const tb=document.getElementById("ticketbox");tb.classList.remove("ph-ticket-in");void tb.offsetWidth;tb.classList.add("ph-ticket-in");
+ const fp=document.getElementById("floatpts");if(G.floatPts){fp.textContent="+"+G.floatPts.pts;fp.classList.remove("hidden")}else{fp.classList.add("hidden")}
+ shelf.style.gridTemplateColumns="repeat("+cfg.cols+", minmax(0, 1fr))";shelf.style.gridAutoRows="1fr";
+ shelf.setAttribute("aria-label","Shelf of parts. Find the "+G.ticket.part.label+".");
+ shelf.innerHTML=G.shelf.map(p=>{const isF=G.flash&&G.flash.id===p.id;return '<button type="button" class="tile'+(isF?(G.flash.ok?" ok ph-pop":" bad ph-shake"):"")+'" data-pid="'+esc(p.id)+'" aria-label="'+esc(p.label)+'"><span class="ic">'+partIcon(p.icon,p.tint)+'</span><span class="tl">'+esc(p.label)+"</span></button>"}).join("");
+ shelf.querySelectorAll("[data-pid]").forEach(b=>b.onclick=()=>tapPart(b.dataset.pid))}
+function tapPart(pid){if(!G||G.ended)return;const part=G.shelf.find(p=>p.id===pid);if(!part)return;const cfg=G.config;
+ if(part.id===G.ticket.part.id){const mult=multiplierFor(G.streak);const pts=100*mult;G.streak+=1;G.finds+=1;G.score+=pts;G.bestStreak=Math.max(G.bestStreak,G.streak);G.flash={id:part.id,ok:true};G.floatPts={pts:pts};if(!muted)beep(520+Math.min(G.streak,8)*40,0.09,"triangle");paintGame();paintShelf();
+  if(G.finds>=cfg.finds){G.ended=true;setTimeout(()=>endRound(G.timeLeft),280)}else{setTimeout(()=>{if(!G||view!=="playing")return;G.floatPts=null;nextTicket(false);paintGame();paintShelf()},250)}
+ }else{G.mistakes+=1;G.streak=0;G.flash={id:part.id,ok:false};if(!muted)beep(160,0.16,"sawtooth",0.05);G.timeLeft=Math.max(0,G.timeLeft-3);paintGame();paintShelf();if(G.timeLeft<=0){clearInterval(timerIv);setTimeout(()=>endRound(0),60)}}}
+function endRound(finalTimeLeft){if(!G)return;clearInterval(timerIv);const g=G;G=null;const completed=g.finds>=g.config.finds;const totalTaps=g.finds+g.mistakes;const accuracy=totalTaps===0?0:g.finds/totalTaps;const timeBonus=completed?Math.round(finalTimeLeft)*10:0;
+ if(!muted){if(completed){beep(660,0.12,"triangle");setTimeout(()=>beep(880,0.18,"triangle"),110)}else{beep(220,0.25,"sawtooth",0.04)}}
+ const prevHigh=progress.highScore;
+ result={mode:g.mode,config:g.config,score:g.score+timeBonus,finds:g.finds,bestStreak:g.bestStreak,mistakes:g.mistakes,timeLeft:Math.max(0,Math.round(finalTimeLeft)),completed:completed,stars:g.mode==="level"?starsFor(completed,accuracy,finalTimeLeft):0,isHighScore:g.score+timeBonus>prevHigh&&g.score+timeBonus>0,savedDailyStreak:null};
+ shareNote=null;
+ if(g.mode==="level"){saveLevelResult({level:g.config.level,score:result.score,stars:result.stars,bestStreak:result.bestStreak,finds:result.finds,completed:completed,timeLeft:result.timeLeft})}
+ else{result.savedDailyStreak=saveDailyResult({date:todayKey(),score:result.score,bestStreak:result.bestStreak,finds:result.finds,completed:completed})}
+ view="results";renderResults()}
+/* ================= Results ================= */
+function renderResults(){if(!result){view="home";renderHome();return}const r=result;const totalTaps=r.finds+r.mistakes;const accuracy=totalTaps===0?0:Math.round(r.finds/totalTaps*100);const ut=unlockedThrough();
+ const hasNext=r.mode==="level"&&r.completed&&r.config.level<LEVELS.length&&r.config.level+1<=ut;
+ const streakShown=r.savedDailyStreak!==null&&r.savedDailyStreak!==undefined?r.savedDailyStreak:progress.dailyStreak;
+ app.innerHTML='<main style="padding-top:24px">'
+ +'<p class="ctr" style="margin:0;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)">'+(r.mode==="daily"?"Daily Challenge":"Level "+r.config.level+" · "+esc(r.config.name))+'</p>'
+ +'<h2 class="ctr cond" style="margin:4px 0 0;font-size:48px;text-transform:uppercase">'+(r.completed?"Ticket closed!":"Time's up!")+"</h2>"
+ +(r.mode==="level"?'<div class="ctr" style="margin-top:12px">'+starsHTML(r.stars,34)+"</div>":"")
+ +(r.mode==="level"&&!r.completed?'<p class="ctr small mut" style="margin-top:8px">Find all '+r.config.finds+' parts before the clock to earn stars and unlock the next aisle.</p>':"")
+ +(r.mode==="daily"?'<p class="ctr" style="margin-top:8px;font-size:14px;font-weight:600">🔥 '+(r.completed?"Flame fed — "+streakShown+" day"+(streakShown===1?"":"s")+" running.":"Finish all 8 finds to feed today's flame.")+"</p>":"")
+ +'<div class="card" style="margin-top:16px;border-radius:24px;padding:20px;text-align:center"><p class="cond" style="margin:0;font-size:60px;line-height:1;font-weight:700">'+r.score.toLocaleString()+'</p><p class="lbl" style="letter-spacing:.14em">points</p>'
+ +(r.isHighScore?'<p style="display:inline-block;margin:8px 0 0;background:#fef3c7;color:#92400e;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700">🏆 New high score!</p>':"")
+ +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--border);margin-top:16px;padding-top:16px">'
+ +'<div><p class="cond" style="margin:0;font-size:24px;font-weight:700">'+r.finds+'</p><p class="lbl">Parts found</p></div>'
+ +'<div><p class="cond" style="margin:0;font-size:24px;font-weight:700">x'+r.bestStreak+'</p><p class="lbl">Best streak</p></div>'
+ +'<div><p class="cond" style="margin:0;font-size:24px;font-weight:700">'+accuracy+'%</p><p class="lbl">Accuracy</p></div></div>'
+ +(r.completed&&r.timeLeft>0?'<p class="small mut" style="margin:12px 0 0">✓ Includes a '+(r.timeLeft*10)+'-pt speed bonus for '+r.timeLeft+'s left on the clock.</p>':"")
+ +"</div>"
+ +'<div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">'
+ +(hasNext?'<button type="button" id="nextbtn" class="btn btn-acc cond">Next level ›</button>':"")
+ +'<button type="button" id="replaybtn" class="btn cond '+(hasNext?"btn-surf":"btn-acc")+'">↻ Play again</button>'
+ +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" id="homebtn" class="btn btn-surf cond" style="font-size:18px;padding:12px">⌂ Aisles</button><button type="button" id="sharebtn" class="btn btn-surf cond" style="font-size:18px;padding:12px">↗ Share my hunt</button></div>'
+ +(shareNote?'<p class="small" role="status" style="background:var(--surface-2);border-radius:12px;padding:8px 12px;text-align:center;margin:0">'+esc(shareNote)+"</p>":"")
+ +"</div>"
+ +'<p class="ctr small mut" style="margin-top:16px">Career best: '+progress.highScore.toLocaleString()+' pts · Best streak x'+progress.bestStreak+' · Flame '+progress.dailyStreak+" day"+(progress.dailyStreak===1?"":"s")+"</p>"
+ +'<p class="ctr small" style="margin-top:12px"><a href="../dahle-promo-hub/" style="font-weight:600;color:var(--text)">▦ Dahle App Family™ — see all apps in one place</a></p>'
+ +"</main>";
+ const nb=document.getElementById("nextbtn");if(nb)nb.onclick=()=>{const next=LEVELS.find(l=>l.level===r.config.level+1);if(next){selectedLevel=next.level;startSession("level",next)}};
+ document.getElementById("replaybtn").onclick=()=>startSession(r.mode,r.config);
+ document.getElementById("homebtn").onclick=()=>{view="home";renderHome()};
+ document.getElementById("sharebtn").onclick=shareScore}
+async function shareScore(){const r=result;if(!r)return;const text=r.completed?("I just scored "+r.score.toLocaleString()+" pts in PartsHunt™ — found "+r.finds+" parts with a x"+r.bestStreak+" best streak"+(r.mode==="daily"?" on today's Daily Challenge":" on Level "+r.config.level+" ("+r.config.name+")")+". Think you can beat that at the counter?"):("I scored "+r.score.toLocaleString()+" pts in PartsHunt™ ("+r.finds+" parts found, best streak x"+r.bestStreak+"). The shelf almost won. Almost.");
+ try{if(navigator.share){await navigator.share({title:"PartsHunt™",text:text});return}throw new Error("no native share")}catch(e){try{await navigator.clipboard.writeText(text);shareNote="Score copied — paste it anywhere."}catch(e2){shareNote=text}renderResults()}}
+/* ================= Owner panel ================= */
+function audBlockHTML(title,b){const rows=[["Visitors",b.visitors],["Visits",b.visits],["Installs",b.installs],["Avg session",fmtDur(b.avgSessionSeconds)]];return '<div class="ablock"><h3 class="cond" style="margin:0;font-size:18px;text-transform:uppercase">'+title+"</h3>"+rows.map(x=>'<div style="display:flex;justify-content:space-between;margin-top:6px"><span class="small mut">'+x[0]+'</span><span class="small" style="font-weight:700">'+(typeof x[1]==="number"?x[1].toLocaleString():x[1])+"</span></div>").join("")+"</div>"}
+function renderOwner(){const root=document.getElementById("ownerroot");if(!ownerOpen){root.innerHTML="";return}
+ const avg=ownerStats.totalVisits>0?Math.round(ownerStats.totalTimeSeconds/ownerStats.totalVisits):0;
+ const rows=[["Total visits",ownerStats.totalVisits.toLocaleString()],["Total clicks",ownerStats.totalClicks.toLocaleString()],["Total time used",fmtDur(ownerStats.totalTimeSeconds)],["Average session length",fmtDur(avg)],["Sessions today",ownerStats.sessionsTodayDate===todayKey()?ownerStats.sessionsToday.toLocaleString():"0"],["Last visit",fmtLastVisit(ownerStats.lastVisitAt)]];
+ const st=audienceStats();
+ root.innerHTML='<div class="overlay" data-owner-panel id="ovl"><div class="panel" role="dialog" aria-modal="true" aria-label="Owner stats">'
+ +'<div style="display:flex;justify-content:space-between;gap:12px"><div><h2 class="cond" style="margin:0;font-size:24px;text-transform:uppercase">Owner Stats</h2><p class="small mut" style="margin:2px 0 0;font-weight:600">PartsHunt™</p></div><button type="button" class="icobtn" id="ownerclose" aria-label="Close owner stats">✕</button></div>'
+ +"<dl style='margin:8px 0 0'>"+rows.map(x=>'<div class="kv"><dt class="small mut">'+x[0]+'</dt><dd class="small" style="margin:0;font-weight:700;text-align:right">'+x[1]+"</dd></div>").join("")+"</dl>"
+ +'<section aria-label="Audience stats" style="margin-top:20px"><h3 class="cond" style="margin:0;font-size:20px;text-transform:uppercase">Audience</h3>'
+ +audBlockHTML("Today",st.today)+audBlockHTML("Yesterday",st.yesterday)+audBlockHTML("Last 7 days",st.last7Days)+audBlockHTML("All time",st.allTime)
+ +'<p class="small mut" style="margin-top:12px;line-height:1.5">Installs are PWA installs counted once per browser. True download counts come from Microsoft Partner Center once the app is Store-listed. On this device-only edition, audience counts cover this device only.</p>'
+ +'<button type="button" id="audreset" style="border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;'+(audResetArmed?"background:var(--bad);color:#fff":"background:var(--surface-2);color:var(--text)")+'">'+(audResetArmed?"Tap again to confirm reset":"Reset audience stats")+"</button></section>"
+ +'<button type="button" id="ownerreset" style="margin-top:16px;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;background:var(--surface-2);color:var(--text)">Reset counters</button>'
+ +"</div></div>";
+ document.getElementById("ownerclose").onclick=()=>{ownerOpen=false;audResetArmed=false;renderOwner()};
+ document.getElementById("ovl").onclick=e=>{if(e.target.id==="ovl"){ownerOpen=false;audResetArmed=false;renderOwner()}};
+ document.getElementById("ownerreset").onclick=()=>{const keep={...EMPTY_OWNER,sessionsTodayDate:todayKey()};Object.keys(keep).forEach(k=>ownerStats[k]=keep[k]);saveOwnerStats();renderOwner()};
+ document.getElementById("audreset").onclick=()=>{if(audResetArmed){resetAudience();audResetArmed=false;renderOwner()}else{audResetArmed=true;renderOwner();setTimeout(()=>{audResetArmed=false;if(ownerOpen)renderOwner()},4000)}}}
+render();
+renderOwner();
+</script></body></html>
