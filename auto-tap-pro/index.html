@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoTap Pro — by Dahle</title>
+<meta name="description" content="AutoTap Pro — a manual auto clicker for your phone browser by Dahle. Set the click rate, run single-point or multi-point tap sequences, test your click speed (CPS), and train your reaction time. A Dahle App Family utility app.">
+<meta name="theme-color" content="#e85d0c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#191816;color:#f5efe4}
+header{padding:10px 14px;background:#232120;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font-size:20px;margin:0 12px 0 0}.pill{background:#3a372f;border-radius:20px;padding:4px 12px;font-size:14px}
+a{color:#ffb26b}
+.hero{padding:26px 16px 18px;text-align:center;background:#232120}
+.hero h1{font-size:32px;margin:0 0 8px}
+.hero .brand{color:#e85d0c;letter-spacing:1px}
+.hero p{max-width:600px;margin:8px auto;line-height:1.55}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:12px 10px 0;max-width:760px;margin:0 auto}
+.tabbtn{background:#3a372f;color:#f5efe4;border:1px solid #4a463c;border-radius:20px;padding:9px 16px;font-size:15px;cursor:pointer}
+.tabbtn.active{background:#e85d0c;border-color:#e85d0c;color:#fff;font-weight:bold}
+.panel{display:none;padding:18px 16px 26px;max-width:760px;margin:0 auto}
+.panel.active{display:block}
+.panel h2{font-size:22px;margin:0 0 10px;color:#ffb26b}
+.panel p,.panel li{line-height:1.6}
+.panel ul{margin:0;padding-left:20px}
+.panel li{margin:6px 0}
+.card{background:#232120;border:1px solid #3a372f;border-radius:10px;padding:16px;margin:14px 0}
+.pad{position:relative;width:100%;height:300px;background:#232120;border:2px dashed #4a463c;border-radius:12px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.pad .hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8a8172;font-size:15px;text-align:center;padding:20px;pointer-events:none}
+.pt{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(232,93,12,.25);border:2px solid #e85d0c;color:#fff;font-size:13px;font-weight:bold;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
+.ripple{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #ffb26b;background:rgba(255,178,107,.35);pointer-events:none;z-index:2;animation:rip .3s ease-out forwards}
+@keyframes rip{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
+.target{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:#e85d0c;border:4px solid #ffb26b;box-shadow:0 0 24px rgba(232,93,12,.8);cursor:pointer;z-index:4;display:none}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.stat{flex:1;min-width:100px;background:#232120;border:1px solid #3a372f;border-radius:10px;padding:10px;text-align:center}
+.stat .num{font-size:24px;font-weight:bold;color:#ffb26b}
+.stat .lbl{font-size:12px;color:#cbbfa8}
+.ctl{margin:14px 0}
+.ctl label{display:block;font-size:14px;color:#cbbfa8;margin-bottom:6px}
+.ctl input[type=range]{width:100%;accent-color:#e85d0c}
+.ctl input[type=number],.ctl select{background:#232120;color:#f5efe4;border:1px solid #4a463c;border-radius:8px;padding:9px;font-size:16px;width:110px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.preset{background:#3a372f;color:#f5efe4;border:1px solid #4a463c;border-radius:16px;padding:6px 13px;font-size:14px;cursor:pointer}
+.preset.on{background:#e85d0c;border-color:#e85d0c;color:#fff}
+.bigbtn{display:inline-block;background:#e85d0c;color:#fff;border:none;border-radius:8px;padding:13px 28px;font-size:17px;font-weight:bold;cursor:pointer;margin:6px 6px 0 0}
+.bigbtn.stop{background:#a33327}
+.bigbtn.ghost{background:#3a372f;color:#f5efe4}
+.bigbtn:disabled{opacity:.45;cursor:default}
+#speedBtn{width:100%;height:170px;font-size:24px;border-radius:12px;margin:10px 0 0}
+.result{font-size:18px;text-align:center;padding:10px}
+.result .big{font-size:36px;color:#ffb26b;font-weight:bold}
+.ramps{margin:16px auto 4px;max-width:640px;font-size:14px;line-height:2;border-top:1px solid #4a463c;padding-top:12px;text-align:center}
+.ramps a{white-space:nowrap}
+footer{padding:10px 14px;font-size:13px;color:#cbbfa8;text-align:center;line-height:1.9}
+</style></head><body>
+<header>
+<h1>AutoTap Pro</h1>
+<span class="pill">by Dahle</span>
+<span class="pill">Dahle App Family</span>
+<span class="pill">Houston, TX</span>
+</header>
+<div class="hero">
+<h1><span class="brand">AUTOTAP PRO</span></h1>
+<p><strong>A manual auto clicker that runs right in your phone browser.</strong></p>
+<p>Set the rate, hit start, and AutoTap Pro fires taps on its own pad — single point or a multi-point sequence. Plus a click-speed (CPS) test and a reaction-time trainer. No install, no account, works offline after the first load.</p>
+</div>
+
+<nav class="tabs">
+<button class="tabbtn active" data-tab="clicker">Auto Clicker</button>
+<button class="tabbtn" data-tab="speed">Speed Test</button>
+<button class="tabbtn" data-tab="reaction">Reaction Trainer</button>
+<button class="tabbtn" data-tab="manual">Manual</button>
+</nav>
+
+<!-- ============ AUTO CLICKER ============ -->
+<section class="panel active" id="panel-clicker">
+<h2>Auto-Click Pad</h2>
+<div class="pad" id="pad"><div class="hint" id="padHint">Tap the pad to place your click point</div></div>
+<div class="stats">
+<div class="stat"><div class="num" id="stClicks">0</div><div class="lbl">CLICKS</div></div>
+<div class="stat"><div class="num" id="stTime">0:00.0</div><div class="lbl">ELAPSED</div></div>
+<div class="stat"><div class="num" id="stCps">0.0</div><div class="lbl">ACTUAL CPS</div></div>
+</div>
+<div class="ctl">
+<label for="ivRange">Click interval: <strong id="ivLabel">250 ms</strong> (<span id="ivCps">4.0</span> clicks/sec)</label>
+<input type="range" id="ivRange" min="10" max="2000" step="10" value="250">
+<div class="row" style="margin-top:8px">
+<button class="preset" data-iv="50">50 ms</button>
+<button class="preset" data-iv="100">100 ms</button>
+<button class="preset on" data-iv="250">250 ms</button>
+<button class="preset" data-iv="500">500 ms</button>
+<button class="preset" data-iv="1000">1 s</button>
+</div>
+</div>
+<div class="ctl">
+<label>Click points</label>
+<div class="row">
+<button class="preset modebtn on" data-mode="single">Single point</button>
+<button class="preset modebtn" data-mode="multi">Multi-point sequence</button>
+<button class="preset" id="clearPts">Clear points</button>
+</div>
+<p style="font-size:14px;color:#cbbfa8;margin:8px 0 0" id="modeHelp">Single point: tap the pad to move the click point. Every click lands there.</p>
+</div>
+<div class="ctl">
+<label>Stop after</label>
+<div class="row">
+<select id="stopMode">
+<option value="none">I stop it manually</option>
+<option value="count">Click count</option>
+<option value="time">Duration (seconds)</option>
+</select>
+<input type="number" id="stopVal" value="100" min="1" max="1000000">
+</div>
+</div>
+<div class="row">
+<button class="bigbtn" id="startBtn">▶ Start</button>
+<button class="bigbtn stop" id="stopBtn" disabled>■ Stop</button>
+</div>
+<p style="font-size:14px;color:#cbbfa8">Note: browsers throttle timers in the background — keep this tab on screen while it runs. At very fast intervals (under ~50 ms) the actual CPS depends on your phone.</p>
+</section>
+
+<!-- ============ SPEED TEST ============ -->
+<section class="panel" id="panel-speed">
+<h2>Click Speed Test</h2>
+<p>Tap the big button as fast as you can until the clock runs out. Your score is clicks per second (CPS).</p>
+<div class="row">
+<button class="preset durbtn on" data-dur="5">5 seconds</button>
+<button class="preset durbtn" data-dur="10">10 seconds</button>
+<button class="preset durbtn" data-dur="30">30 seconds</button>
+</div>
+<button class="bigbtn" id="speedBtn">TAP TO START</button>
+<div class="stats">
+<div class="stat"><div class="num" id="spTaps">0</div><div class="lbl">TAPS</div></div>
+<div class="stat"><div class="num" id="spTime">5.0</div><div class="lbl">SECONDS LEFT</div></div>
+<div class="stat"><div class="num" id="spBest">—</div><div class="lbl">YOUR BEST (THIS MODE)</div></div>
+</div>
+<div class="result" id="spResult"></div>
+</section>
+
+<!-- ============ REACTION ============ -->
+<section class="panel" id="panel-reaction">
+<h2>Reaction Trainer</h2>
+<p>Press Start, wait, and the orange target pops up at a random spot on the pad. Tap it as fast as you can. Tapping before it appears is a false start.</p>
+<div class="pad" id="rPad"><div class="hint" id="rHint">Press Start, then wait for the target…</div><div class="target" id="rTarget"></div></div>
+<div class="stats">
+<div class="stat"><div class="num" id="rLast">—</div><div class="lbl">LAST (MS)</div></div>
+<div class="stat"><div class="num" id="rAvg">—</div><div class="lbl">AVERAGE (MS)</div></div>
+<div class="stat"><div class="num" id="rBest">—</div><div class="lbl">BEST (MS)</div></div>
+<div class="stat"><div class="num" id="rRounds">0</div><div class="lbl">ROUNDS</div></div>
+</div>
+<div class="row">
+<button class="bigbtn" id="rStart">▶ Start</button>
+<button class="bigbtn ghost" id="rReset">Reset scores</button>
+</div>
+<p style="font-size:14px;color:#cbbfa8" id="rMsg">Average human reaction to a visual target is about 250 ms. Under 200 ms is quick — under 170 ms is lightning.</p>
+</section>
+
+<!-- ============ MANUAL ============ -->
+<section class="panel" id="panel-manual">
+<h2>Manual — How To Use AutoTap Pro</h2>
+<div class="card">
+<h3 style="margin-top:0;color:#ffb26b">Auto Clicker</h3>
+<ul>
+<li><strong>Set the interval</strong> with the slider or a preset. 250 ms = 4 clicks per second; 50 ms = 20 per second.</li>
+<li><strong>Place your point(s).</strong> Single point: tap the pad once to set where clicks land. Multi-point: switch modes, then tap the pad to drop numbered points — clicks cycle through them in order, 1 → 2 → 3 → back to 1.</li>
+<li><strong>Set a stop</strong> (optional): stop after a click count or a number of seconds, or leave it manual and stop it yourself.</li>
+<li><strong>Press Start.</strong> Watch the live counter, elapsed time, and the actual CPS your phone is really achieving. Press Stop anytime.</li>
+</ul>
+</div>
+<div class="card">
+<h3 style="margin-top:0;color:#ffb26b">Recommended settings</h3>
+<ul>
+<li><strong>Gaming (idle / clicker games in the browser):</strong> 100 ms, single point on the action button area of the pad. Gentler on the phone and the game.</li>
+<li><strong>Fast clicking practice / stress testing a button:</strong> 50 ms, stop after 500 clicks, and compare the actual CPS to the target rate.</li>
+<li><strong>UI &amp; app testing:</strong> 250–500 ms in multi-point mode — walk a sequence of buttons the way a user would, at a pace you can watch.</li>
+<li><strong>Accessibility (tiring or painful repeated tapping):</strong> 500 ms–1 s, single point, with a click-count stop so it never runs away from you.</li>
+</ul>
+</div>
+<div class="card">
+<h3 style="margin-top:0;color:#ffb26b">Speed Test &amp; Reaction Trainer</h3>
+<ul>
+<li><strong>Speed Test:</strong> pick 5, 10, or 30 seconds, then tap the big button as fast as you can. Your best CPS for each mode is saved on this device.</li>
+<li><strong>Reaction Trainer:</strong> press Start, wait for the orange target, tap it the instant it appears. Your last, average, and best times stay on screen so you can watch yourself get faster.</li>
+</ul>
+</div>
+<div class="card">
+<h3 style="margin-top:0;color:#ffb26b">Honest limits — read this</h3>
+<p><strong>AutoTap Pro runs inside this app.</strong> The auto clicker fires taps on AutoTap Pro's own pad — it does not, and in a web app cannot, click inside other apps or games on your phone.</p>
+<p>Clicking inside OTHER apps requires Android's Accessibility permission, which only a native app can request. <strong>That native version of AutoTap Pro is in development.</strong> When it ships, this page will say so — until then, anyone claiming this web version taps other apps for you is not telling the truth.</p>
+<p>Everything here runs on your device. No account, no sign-in, and your scores never leave your phone.</p>
+</div>
+<div class="card">
+<p><strong>Tools &amp; gear I use</strong> (Amazon — affiliate link, I may earn a commission): <a href="https://www.amazon.com/?tag=dahlemechanic-20">amazon.com/?tag=dahlemechanic-20</a></p>
+</div>
+<div class="ramps">More free apps: <a href="https://jsdpayne1993-cpu.github.io/dahle-app-family/">Dahle App Family Hub</a> · Need a real mechanic in Houston? <a href="tel:+13465465070">Call 346-546-5070</a> · <a href="https://tinyurl.com/dahle-mechanics">Dahle Mechanics Website</a></div>
+</section>
+
+<footer>AutoTap Pro — by Dahle · Dahle Contracting, Houston TX · <a href="privacy.html">Privacy</a> · <a href="https://dahle-app-family.netlify.app/privacy.html">Dahle App Family Privacy Policy</a> · <a href="https://jsdpayne1993-cpu.github.io/dahle-app-family/">Dahle App Family Hub</a> · <a href="https://www.amazon.com/?tag=dahlemechanic-20">Tools &amp; gear I use (Amazon — affiliate link, I may earn a commission)</a></footer>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+
+/* ---------- Tabs ---------- */
+$$(".tabbtn").forEach(function(b){b.addEventListener("click",function(){
+  $$(".tabbtn").forEach(function(x){x.classList.toggle("active",x===b)});
+  $$(".panel").forEach(function(p){p.classList.toggle("active",p.id==="panel-"+b.getAttribute("data-tab"))});
+})});
+
+/* ---------- Wake lock (keep screen on while auto-clicking) ---------- */
+var wakeLock=null;
+function lockScreen(){if("wakeLock" in navigator){navigator.wakeLock.request("screen").then(function(w){wakeLock=w}).catch(function(){})}}
+function unlockScreen(){if(wakeLock){wakeLock.release().catch(function(){});wakeLock=null}}
+
+/* ---------- Auto Clicker ---------- */
+var pad=$("#pad"),padHint=$("#padHint");
+var points=[{x:0.5,y:0.5}],mode="single",running=false;
+var clicks=0,ptIdx=0,startAt=0,nextAt=0,acTimer=null,uiTimer=null;
+
+function renderPoints(){
+  $$("#pad .pt").forEach(function(el){el.remove()});
+  points.forEach(function(p,i){
+    var d=document.createElement("div");d.className="pt";
+    d.style.left=(p.x*100)+"%";d.style.top=(p.y*100)+"%";
+    d.textContent=mode==="multi"?String(i+1):"";
+    pad.appendChild(d);
+  });
+  padHint.style.display=points.length?"none":"flex";
+}
+function pulse(p){
+  var r=document.createElement("div");r.className="ripple";
+  r.style.left=(p.x*100)+"%";r.style.top=(p.y*100)+"%";
+  pad.appendChild(r);setTimeout(function(){r.remove()},320);
+}
+pad.addEventListener("pointerdown",function(e){
+  if(running)return;
+  var rect=pad.getBoundingClientRect();
+  var x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height;
+  if(mode==="single"){points=[{x:x,y:y}]}
+  else{points.push({x:x,y:y})}
+  renderPoints();
+});
+pad.addEventListener("contextmenu",function(e){e.preventDefault()});
+
+var ivRange=$("#ivRange");
+function interval(){return parseInt(ivRange.value,10)}
+function syncIv(){
+  var iv=interval();
+  $("#ivLabel").textContent=iv>=1000?(iv/1000)+" s":iv+" ms";
+  $("#ivCps").textContent=(1000/iv).toFixed(1);
+  $$(".preset[data-iv]").forEach(function(b){b.classList.toggle("on",parseInt(b.getAttribute("data-iv"),10)===iv)});
+}
+ivRange.addEventListener("input",syncIv);
+$$(".preset[data-iv]").forEach(function(b){b.addEventListener("click",function(){ivRange.value=b.getAttribute("data-iv");syncIv()})});
+$$(".modebtn").forEach(function(b){b.addEventListener("click",function(){
+  mode=b.getAttribute("data-mode");
+  $$(".modebtn").forEach(function(x){x.classList.toggle("on",x===b)});
+  points=mode==="single"?[points[0]||{x:0.5,y:0.5}]:[];
+  $("#modeHelp").textContent=mode==="single"
+    ?"Single point: tap the pad to move the click point. Every click lands there."
+    :"Multi-point: tap the pad to drop numbered points. Clicks cycle 1 → 2 → 3 → back to 1.";
+  renderPoints();
+})});
+$("#clearPts").addEventListener("click",function(){if(running)return;points=mode==="single"?[{x:0.5,y:0.5}]:[];renderPoints()});
+
+function fmtTime(ms){
+  var t=Math.floor(ms/100),s=Math.floor(t/10),m=Math.floor(s/60);
+  return m+":"+("0"+(s%60)).slice(-2)+"."+(t%10);
+}
+function updateStats(){
+  var el=running?performance.now()-startAt:(clicks?lastElapsed:0);
+  $("#stClicks").textContent=clicks;
+  $("#stTime").textContent=fmtTime(el);
+  $("#stCps").textContent=el>0?(clicks/(el/1000)).toFixed(1):"0.0";
+}
+var lastElapsed=0;
+function stopCheck(){
+  var sm=$("#stopMode").value,v=parseInt($("#stopVal").value,10)||0;
+  if(sm==="count"&&v>0&&clicks>=v)return true;
+  if(sm==="time"&&v>0&&performance.now()-startAt>=v*1000)return true;
+  return false;
+}
+function fire(){
+  if(!running)return;
+  if(points.length){
+    pulse(points[ptIdx%points.length]);
+    ptIdx++;clicks++;
+  }
+  updateStats();
+  if(stopCheck()){stopClicker();return}
+  nextAt+=interval();
+  var delay=nextAt-performance.now();
+  acTimer=setTimeout(fire,delay>0?delay:0);
+}
+function startClicker(){
+  if(running||!points.length)return;
+  running=true;clicks=0;ptIdx=0;lastElapsed=0;
+  startAt=performance.now();nextAt=startAt;
+  $("#startBtn").disabled=true;$("#stopBtn").disabled=false;
+  lockScreen();
+  uiTimer=setInterval(updateStats,100);
+  acTimer=setTimeout(fire,0);
+}
+function stopClicker(){
+  if(!running)return;
+  running=false;lastElapsed=performance.now()-startAt;
+  clearTimeout(acTimer);clearInterval(uiTimer);
+  $("#startBtn").disabled=false;$("#stopBtn").disabled=true;
+  unlockScreen();updateStats();
+}
+$("#startBtn").addEventListener("click",startClicker);
+$("#stopBtn").addEventListener("click",stopClicker);
+renderPoints();syncIv();
+
+/* ---------- Speed Test ---------- */
+var spDur=5,spTaps=0,spRunning=false,spEndAt=0,spTimer=null;
+function spBestKey(){return "atp_best_"+spDur}
+function showSpBest(){
+  var b=localStorage.getItem(spBestKey());
+  $("#spBest").textContent=b?(+b).toFixed(1):"—";
+}
+$$(".durbtn").forEach(function(b){b.addEventListener("click",function(){
+  if(spRunning)return;
+  spDur=parseInt(b.getAttribute("data-dur"),10);
+  $$(".durbtn").forEach(function(x){x.classList.toggle("on",x===b)});
+  $("#spTime").textContent=spDur.toFixed(1);$("#spTaps").textContent="0";
+  $("#spResult").innerHTML="";showSpBest();
+})});
+function spRating(cps){
+  if(cps<3)return "Warming up — keep practicing!";
+  if(cps<5)return "Average speed. Solid thumbs.";
+  if(cps<7)return "Fast! Above average clicking.";
+  if(cps<9)return "Pro level. Your finger is a machine.";
+  return "LIGHTNING. Off the charts.";
+}
+$("#speedBtn").addEventListener("pointerdown",function(e){
+  e.preventDefault();
+  var btn=$("#speedBtn");
+  if(!spRunning){
+    spRunning=true;spTaps=1;spEndAt=performance.now()+spDur*1000;
+    btn.textContent="TAP! TAP! TAP!";
+    $("#spResult").innerHTML="";
+    spTimer=setInterval(function(){
+      var left=spEndAt-performance.now();
+      if(left<=0){finishSpeed();return}
+      $("#spTime").textContent=(left/1000).toFixed(1);
+    },50);
+  }else{
+    spTaps++;
+  }
+  $("#spTaps").textContent=spTaps;
+});
+function finishSpeed(){
+  clearInterval(spTimer);spRunning=false;
+  var cps=spTaps/spDur;
+  $("#spTime").textContent="0.0";
+  $("#speedBtn").textContent="TAP TO START";
+  var prev=parseFloat(localStorage.getItem(spBestKey())||"0");
+  var isBest=cps>prev;
+  if(isBest)localStorage.setItem(spBestKey(),String(cps));
+  showSpBest();
+  $("#spResult").innerHTML="<span class='big'>"+cps.toFixed(1)+" CPS</span><br>"+spRating(cps)+(isBest?"<br><strong>New personal best!</strong>":"");
+}
+showSpBest();
+
+/* ---------- Reaction Trainer ---------- */
+var rTarget=$("#rTarget"),rPad=$("#rPad"),rHint=$("#rHint");
+var rState="idle",rTimeout=null,rShownAt=0,rTimes=[];
+function rShowStats(){
+  $("#rRounds").textContent=rTimes.length;
+  if(rTimes.length){
+    var sum=rTimes.reduce(function(a,b){return a+b},0);
+    $("#rLast").textContent=rTimes[rTimes.length-1];
+    $("#rAvg").textContent=Math.round(sum/rTimes.length);
+    $("#rBest").textContent=Math.min.apply(null,rTimes);
+  }else{$("#rLast").textContent="—";$("#rAvg").textContent="—";$("#rBest").textContent="—"}
+}
+function rSchedule(){
+  rState="waiting";
+  rHint.textContent="Wait for the target…";rHint.style.display="flex";
+  rTarget.style.display="none";
+  rTimeout=setTimeout(function(){
+    var rect=rPad.getBoundingClientRect();
+    var x=40+Math.random()*(rect.width-80),y=40+Math.random()*(rect.height-80);
+    rTarget.style.left=x+"px";rTarget.style.top=y+"px";
+    rTarget.style.display="block";rHint.style.display="none";
+    rShownAt=performance.now();rState="shown";
+  },1200+Math.random()*2800);
+}
+$("#rStart").addEventListener("click",function(){
+  if(rState==="waiting"||rState==="shown")return;
+  $("#rMsg").textContent="Go — tap the target the instant it appears.";
+  rSchedule();
+});
+rTarget.addEventListener("pointerdown",function(e){
+  e.stopPropagation();
+  if(rState!=="shown")return;
+  var rt=Math.round(performance.now()-rShownAt);
+  rTimes.push(rt);rShowStats();
+  $("#rMsg").textContent=rt+" ms! "+(rt<170?"Lightning fast.":rt<200?"Very quick.":rt<250?"Right around average — keep going.":"Plenty of room to train. Again!");
+  rState="idle";rTarget.style.display="none";
+  rTimeout=setTimeout(rSchedule,700);
+});
+rPad.addEventListener("pointerdown",function(){
+  if(rState==="waiting"){
+    clearTimeout(rTimeout);rState="idle";
+    rHint.textContent="Too soon! Press Start and wait for the target.";
+    $("#rMsg").textContent="False start — tapping before the target appears doesn't count. Press Start to try again.";
+  }
+});
+$("#rReset").addEventListener("click",function(){
+  clearTimeout(rTimeout);rState="idle";rTimes=[];rShowStats();
+  rTarget.style.display="none";rHint.style.display="flex";
+  rHint.textContent="Press Start, then wait for the target…";
+  $("#rMsg").textContent="Scores reset. Average human reaction to a visual target is about 250 ms.";
+});
+rShowStats();
+
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
+</script>
+
+<!-- DAHLE-INSTALL-BTN v1 -->
+<div id="dahle-install-wrap" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:99999;text-align:center;">
+  <button id="dahle-install-btn" style="background:#ff6b1a;color:#fff;border:none;border-radius:999px;padding:14px 26px;font-size:17px;font-weight:700;box-shadow:0 4px 18px rgba(0,0,0,.45);cursor:pointer;font-family:system-ui,Arial,sans-serif;">&#128242; Install This App &mdash; Free</button>
+  <div id="dahle-install-how" style="display:none;margin-top:10px;background:#14181c;color:#f5efe4;border:1px solid #3a3f45;border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.55;max-width:320px;font-family:system-ui,Arial,sans-serif;"></div>
+</div>
+<script>
+(function(){
+  if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
+  if (window.navigator && window.navigator.standalone) return;
+  var wrap=document.getElementById('dahle-install-wrap'), btn=document.getElementById('dahle-install-btn'), how=document.getElementById('dahle-install-how');
+  var deferred=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;wrap.style.display='block';});
+  window.addEventListener('appinstalled',function(){wrap.style.display='none';deferred=null;});
+  setTimeout(function(){ if(!deferred && wrap.style.display==='none'){ wrap.style.display='block'; } },2500);
+  btn.addEventListener('click',function(){
+    if(deferred){ deferred.prompt(); deferred.userChoice.then(function(){deferred=null;}); return; }
+    var ua=navigator.userAgent||'';
+    var msg;
+    if(/iPhone|iPad|iPod/i.test(ua)){ msg='To install on iPhone/iPad: tap the <b>Share</b> button, then <b>Add to Home Screen</b>.'; }
+    else if(/Android/i.test(ua)){ msg='To install: tap the browser menu (<b>&#8942;</b>) then <b>Install app</b> or <b>Add to Home screen</b>.'; }
+    else { msg='To install: click the <b>install icon</b> in the address bar, or open the browser menu and choose <b>Install</b> / <b>Save and share &rarr; Install</b>.'; }
+    how.innerHTML=msg; how.style.display = how.style.display==='block' ? 'none':'block';
+  });
+})();
+</script>
+<!-- /DAHLE-INSTALL-BTN -->
+
+</body></html>
