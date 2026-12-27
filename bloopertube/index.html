@@ -530,6 +530,9 @@
 
 <div class="toast" id="toast" role="status"></div>
 
+<script>/* Family-link fix 2026-12-27: roster slugs not live on the family bundle host would 404 (same defect class as WrenchReels Policy 10.1.2.10). Live apps deep-link; everything else opens the hub root. */
+const FAMLIVE=new Set(["ae-life-simulator", "bidboard", "bloopertube", "contractor-job-board-houston", "crewchat", "dahle-valley", "dynorun", "engine-removal", "findmything", "gearmatch", "highwayhaul", "kids-tool-learning", "maintenance-app", "partshunt", "reading-adventure-game", "robot-lab", "robotrade", "tool-chest-domination", "tool-snap", "tooltris", "wrenchword-daily"]);
+function famURL(s){return FAMLIVE.has(s)?"https://jsdpayne1993-cpu.github.io/dahle-app-family/"+s+"/":"https://jsdpayne1993-cpu.github.io/dahle-app-family/";}</script>
 <script>
 /* ================= DATA ================= */
 var CATS = {
@@ -891,7 +894,7 @@ function familyHTML(){
   var html='<a class="fam-hub" href="../"><span><b>See all apps in one place — Dahle App Family Hub</b></span><span aria-hidden="true">→</span></a>';
   FAMILY.forEach(function(g){
     html+='<div class="fam-group"><h3>'+g[0]+'</h3><div class="fam-grid">'
-      +g[1].map(function(a){ return '<a class="fam-card" href="../'+a[1]+'/">'+esc(a[0])+'</a>'; }).join("")
+      +g[1].map(function(a){ return '<a class="fam-card" href="'+famURL(a[1])+'">'+esc(a[0])+'</a>'; }).join("")
       +'</div></div>';
   });
   return html;
@@ -1322,6 +1325,34 @@ route();
   <p style="margin:14px 0 0;font-size:.85rem;color:#c9c9c9;">Tools &amp; gear we use (Amazon — affiliate link, we may earn a commission): <a href="https://www.amazon.com/?tag=dahlemechanic-20" target="_blank" rel="noopener" style="color:#f5b301;">amazon.com/?tag=dahlemechanic-20</a></p>
 </section>
 <!-- END Dahle App Family cross-promo strip -->
+
+
+<!-- DAHLE-INSTALL-BTN v1 -->
+<div id="dahle-install-wrap" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:99999;text-align:center;">
+  <button id="dahle-install-btn" style="background:#ff6b1a;color:#fff;border:none;border-radius:999px;padding:14px 26px;font-size:17px;font-weight:700;box-shadow:0 4px 18px rgba(0,0,0,.45);cursor:pointer;font-family:system-ui,Arial,sans-serif;">&#128242; Install This App &mdash; Free</button>
+  <div id="dahle-install-how" style="display:none;margin-top:10px;background:#14181c;color:#f5efe4;border:1px solid #3a3f45;border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.55;max-width:320px;font-family:system-ui,Arial,sans-serif;"></div>
+</div>
+<script>
+(function(){
+  if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
+  if (window.navigator && window.navigator.standalone) return;
+  var wrap=document.getElementById('dahle-install-wrap'), btn=document.getElementById('dahle-install-btn'), how=document.getElementById('dahle-install-how');
+  var deferred=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;wrap.style.display='block';});
+  window.addEventListener('appinstalled',function(){wrap.style.display='none';deferred=null;});
+  setTimeout(function(){ if(!deferred && wrap.style.display==='none'){ wrap.style.display='block'; } },2500);
+  btn.addEventListener('click',function(){
+    if(deferred){ deferred.prompt(); deferred.userChoice.then(function(){deferred=null;}); return; }
+    var ua=navigator.userAgent||'';
+    var msg;
+    if(/iPhone|iPad|iPod/i.test(ua)){ msg='To install on iPhone/iPad: tap the <b>Share</b> button, then <b>Add to Home Screen</b>.'; }
+    else if(/Android/i.test(ua)){ msg='To install: tap the browser menu (<b>&#8942;</b>) then <b>Install app</b> or <b>Add to Home screen</b>.'; }
+    else { msg='To install: click the <b>install icon</b> in the address bar, or open the browser menu and choose <b>Install</b> / <b>Save and share &rarr; Install</b>.'; }
+    how.innerHTML=msg; how.style.display = how.style.display==='block' ? 'none':'block';
+  });
+})();
+</script>
+<!-- /DAHLE-INSTALL-BTN -->
 
 </body>
 </html>
