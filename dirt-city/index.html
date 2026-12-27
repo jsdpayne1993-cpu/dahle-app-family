@@ -1,0 +1,1130 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dirt City™ — Build a City from the Ground Up</title>
+<meta name="description" content="Dirt City™ is a city-builder game with dirt under its nails: you start with raw land, an excavator and a dump truck, and the city only grows because your crew clears the lots, digs the foundations and grades the roads. Zone homes, shops and factories, ride the RCI demand bars, set taxes, climb from Camp to Metropolis, show off your city, and race rival towns in the Weekly Challenge. Free, no purchases, saved on your device.">
+<meta name="theme-color" content="#1c2733">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<style>
+:root{
+  --ink:#f2f2f2; --dim:#b9c2cc; --bg:#141a21; --panel:#1c2733; --panel2:#232f3d;
+  --line:#3a4a5c; --yel:#f5b301; --dirt:#b07a3f; --good:#57c46a; --bad:#e05a4e;
+  --rcol:#57c46a; --ccol:#4fa8e0; --icol:#e0a44f;
+  --glass:rgba(18,24,32,.78); --glass2:rgba(28,39,51,.82);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}
+html{height:100%;}
+body{height:100vh;height:100dvh;overflow:hidden;position:relative;}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation;}
+/* ================= stage: the map fills the whole screen ================= */
+main{position:absolute;inset:0;z-index:0;}
+#mapWrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 40%,#22303f 0%,#141a21 70%);}
+#map{width:min(100vw,100dvh);height:min(100vw,100dvh);display:block;background:#5d8a48;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+/* ================= floating top overlay: brand + modes + HUD + RCI ================= */
+header.top{position:relative;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;
+  padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 7px calc(10px + env(safe-area-inset-left));
+  background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border-bottom:2px solid rgba(245,179,1,.75);}
+header.top .logo{font-size:1.12rem;font-weight:900;letter-spacing:.02em;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap;}
+header.top .logo .city{color:var(--yel);}
+header.top .tag{display:none;color:var(--dim);font-size:.8rem;width:100%;}
+#cityName{background:rgba(16,22,29,.9);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 8px;font-size:.92rem;font-weight:700;width:128px;min-height:36px;}
+#tierBadge{background:var(--yel);color:#141414;font-weight:800;border-radius:999px;padding:5px 10px;font-size:.78rem;white-space:nowrap;}
+.modeTabs{display:flex;gap:6px;margin-left:auto;}
+.modeTabs button{background:rgba(16,22,29,.9);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:7px 11px;font-weight:700;font-size:.82rem;min-height:38px;}
+.modeTabs button.on{background:var(--yel);color:#141414;border-color:var(--yel);}
+#familyBtn{background:rgba(16,22,29,.9);color:var(--ink);border:1px solid var(--yel);border-radius:999px;padding:7px 11px;font-weight:700;font-size:.82rem;min-height:38px;}
+#hud{position:relative;z-index:19;display:flex;flex-wrap:wrap;gap:5px;
+  padding:6px calc(10px + env(safe-area-inset-right)) 6px calc(10px + env(safe-area-inset-left));
+  background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);}
+.hudItem{background:rgba(35,47,61,.85);border:1px solid rgba(58,74,92,.8);border-radius:9px;padding:4px 8px;font-size:.85rem;flex:1 1 auto;text-align:center;}
+.hudItem b{display:block;font-size:.95rem;line-height:1.15;text-shadow:0 1px 2px rgba(0,0,0,.6);}
+.hudItem span{color:var(--dim);font-size:.62rem;text-transform:uppercase;letter-spacing:.05em;}
+#hudMoney.neg b{color:var(--bad);}
+#rci{position:relative;z-index:19;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  padding:5px calc(10px + env(safe-area-inset-right)) 6px calc(10px + env(safe-area-inset-left));
+  background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid rgba(58,74,92,.7);}
+.rciBar{display:flex;align-items:center;gap:5px;font-size:.82rem;font-weight:700;}
+.rciTrack{position:relative;width:104px;height:13px;background:rgba(16,22,29,.9);border:1px solid var(--line);border-radius:7px;overflow:hidden;}
+.rciTrack .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#5a6a7c;}
+.rciFill{position:absolute;top:0;bottom:0;border-radius:6px;}
+#speedBar{display:flex;gap:5px;margin-left:auto;align-items:center;}
+#speedBar button{background:rgba(16,22,29,.9);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-weight:700;min-height:38px;min-width:44px;}
+#speedBar button.on{background:var(--yel);color:#141414;}
+/* ================= floating bottom deck: selection + actions + tabs ================= */
+#panel{position:absolute;left:0;right:0;bottom:0;z-index:20;max-height:46vh;max-height:46dvh;overflow-y:auto;overscroll-behavior:contain;
+  padding:8px calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+  background:var(--glass);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+  border-top:2px solid rgba(245,179,1,.75);}
+.card{background:transparent;border:none;border-radius:0;padding:2px 0 8px;margin:0;}
+.card + .card{border-top:1px solid rgba(58,74,92,.7);padding-top:10px;}
+.card h3{margin:0 0 6px;font-size:.98rem;text-shadow:0 1px 3px rgba(0,0,0,.7);}
+.card h3 .sub{color:var(--dim);font-weight:400;font-size:.78rem;}
+#selCard{position:sticky;top:-8px;z-index:3;background:var(--glass2);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);border-radius:10px;padding:8px 10px;margin-bottom:8px;}
+#selInfo{font-size:.88rem;line-height:1.4;color:var(--ink);max-height:4.3em;overflow-y:auto;overscroll-behavior:contain;}
+#selInfo .muted{color:var(--dim);}
+.progWrap{height:14px;background:rgba(16,22,29,.9);border:1px solid var(--line);border-radius:7px;overflow:hidden;margin:8px 0;}
+.progFill{height:100%;background:var(--yel);width:0%;transition:width .08s linear;}
+.btn{display:block;width:100%;text-align:left;background:rgba(35,47,61,.92);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;font-size:.92rem;font-weight:600;min-height:44px;}
+.btn small{display:block;color:var(--dim);font-weight:400;font-size:.78rem;margin-top:2px;}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn.primary{background:var(--yel);color:#141414;border-color:var(--yel);}
+.btn.primary small{color:#4a3800;}
+.btn.danger{border-color:var(--bad);color:#ffb3ab;}
+#holdBtn{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+.zoneRow{display:flex;gap:8px;}
+.zoneRow .btn{text-align:center;}
+.zoneRow .btn.zR{border-color:var(--rcol);} .zoneRow .btn.zC{border-color:var(--ccol);} .zoneRow .btn.zI{border-color:var(--icol);}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.tabs button{background:rgba(16,22,29,.9);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-weight:700;font-size:.85rem;min-height:40px;}
+.tabs button.on{background:var(--yel);color:#141414;border-color:var(--yel);}
+.tabPage{display:none;} .tabPage.on{display:block;}
+.shopItem{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(35,47,61,.9);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:6px 0;}
+.shopItem .nm{font-weight:700;} .shopItem .ds{color:var(--dim);font-size:.8rem;line-height:1.35;}
+.shopItem button{background:var(--yel);color:#141414;border:none;border-radius:8px;padding:9px 13px;font-weight:800;white-space:nowrap;min-height:42px;min-width:64px;}
+.shopItem button:disabled{background:#3a4a5c;color:#8fa0b3;}
+.shopItem .owned{color:var(--good);font-weight:800;white-space:nowrap;}
+input[type=range]{width:100%;accent-color:var(--yel);min-height:32px;}
+.taxRow{margin:8px 0;} .taxRow label{display:flex;justify-content:space-between;font-size:.88rem;font-weight:600;}
+.ordRow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(35,47,61,.9);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:6px 0;}
+.ordRow .ds{color:var(--dim);font-size:.8rem;}
+.ordRow button{background:rgba(16,22,29,.9);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-weight:700;min-height:40px;min-width:56px;}
+.ordRow button.on{background:var(--good);color:#0d2411;border-color:var(--good);}
+table.scores{width:100%;border-collapse:collapse;font-size:.88rem;}
+table.scores td,table.scores th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;}
+table.scores td.n,table.scores th.n{text-align:right;}
+#log{max-height:180px;overflow-y:auto;font-size:.84rem;line-height:1.5;}
+#log div{padding:5px 0;border-bottom:1px dashed #2c3a4a;color:var(--dim);}
+#log div b{color:var(--ink);}
+.kicker{color:var(--dim);font-size:.83rem;line-height:1.5;}
+.rowBtns{display:flex;gap:8px;flex-wrap:wrap;} .rowBtns .btn{width:auto;flex:1;text-align:center;}
+/* ================= cross-promo becomes a floating sheet ================= */
+#dahle-app-family{display:none;position:fixed !important;inset:auto 8px calc(8px + env(safe-area-inset-bottom)) 8px;top:calc(8px + env(safe-area-inset-top));z-index:55;overflow-y:auto;overscroll-behavior:contain;margin:0 !important;box-shadow:0 12px 44px rgba(0,0,0,.65);}
+#dahle-app-family.open{display:block;}
+#familyClose{position:sticky;top:0;float:right;background:var(--yel);color:#141414;border:none;border-radius:999px;width:40px;height:40px;font-size:1.05rem;font-weight:900;line-height:1;}
+/* ================= toast & showcase ================= */
+#toast{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);background:rgba(16,22,29,.95);border:2px solid var(--yel);color:var(--ink);border-radius:12px;padding:12px 18px;font-weight:700;opacity:0;pointer-events:none;transition:all .25s;max-width:92vw;text-align:center;z-index:60;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#showcaseModal{position:fixed;inset:0;background:rgba(6,10,14,.78);display:none;align-items:center;justify-content:center;z-index:50;padding:14px;}
+#showcaseModal.open{display:flex;}
+#showcaseCard{background:var(--panel);border:2px solid var(--yel);border-radius:16px;max-width:560px;width:100%;max-height:92vh;max-height:92dvh;overflow-y:auto;padding:18px;}
+#showcaseCard h2{margin:0 0 2px;}
+#skyline{width:100%;height:auto;background:linear-gradient(180deg,#2b4a73,#7fb0d8);border-radius:10px;display:block;}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;}
+.statGrid .sg{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;}
+.statGrid .sg b{display:block;font-size:1.1rem;}
+.statGrid .sg span{color:var(--dim);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;}
+#cityCardText{width:100%;min-height:110px;background:#10161d;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;}
+footer{display:none;}
+/* ================= small screens: tighten the overlays ================= */
+@media (max-width:600px){
+  .rciTrack{width:56px;}
+  #cityName{width:104px;}
+  header.top .logo{font-size:1rem;}
+  .modeTabs button{padding:7px 9px;font-size:.78rem;}
+  #familyBtn{padding:7px 9px;font-size:.78rem;}
+  .hudItem{padding:3px 5px;}
+  .hudItem b{font-size:.86rem;}
+  #panel{max-height:48vh;max-height:48dvh;}
+}
+@media (min-width:900px) and (min-height:700px){
+  header.top .tag{display:block;}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">DIRT <span class="city">CITY™</span></div>
+  <input id="cityName" maxlength="24" aria-label="City name" value="Dahle Flats">
+  <span id="tierBadge">Camp</span>
+  <div class="modeTabs" role="tablist" aria-label="Game mode">
+    <button id="modeSandbox" class="on" type="button">Sandbox City</button>
+    <button id="modeChallenge" type="button">Weekly Challenge</button>
+    <button id="familyBtn" type="button" aria-label="More apps from the Dahle App Family">🏠 Dahle Apps</button>
+  </div>
+  <div class="tag">You bring the iron, the city brings the work. Clear the lots, dig the foundations, grade the roads — watch a dirt town grow into a metropolis.</div>
+</header>
+
+<div id="hud">
+  <div class="hudItem" id="hudMoney"><span>Treasury</span><b>$0</b></div>
+  <div class="hudItem"><span>Population</span><b id="hudPop">0</b></div>
+  <div class="hudItem"><span>Jobs filled / open</span><b id="hudJobs">0 / 0</b></div>
+  <div class="hudItem"><span>Date</span><b id="hudDate">Jan, Year 1</b></div>
+  <div class="hudItem"><span>Avg land value</span><b id="hudLV">0</b></div>
+  <div class="hudItem"><span>Happiness</span><b id="hudHappy">—</b></div>
+  <div class="hudItem"><span>Mayor rating</span><b id="hudStars">—</b></div>
+</div>
+
+<div id="rci" aria-label="RCI demand">
+  <div class="rciBar"><span style="color:var(--rcol)">R</span><div class="rciTrack"><div class="mid"></div><div class="rciFill" id="barR"></div></div><span id="valR">0</span></div>
+  <div class="rciBar"><span style="color:var(--ccol)">C</span><div class="rciTrack"><div class="mid"></div><div class="rciFill" id="barC"></div></div><span id="valC">0</span></div>
+  <div class="rciBar"><span style="color:var(--icol)">I</span><div class="rciTrack"><div class="mid"></div><div class="rciFill" id="barI"></div></div><span id="valI">0</span></div>
+  <div id="speedBar">
+    <button id="spdPause" type="button" title="Pause">❚❚</button>
+    <button id="spd1" class="on" type="button" title="Normal speed">▶ 1×</button>
+    <button id="spd2" type="button" title="Fast">▶▶ 2×</button>
+  </div>
+</div>
+
+<main>
+  <div id="mapWrap"><canvas id="map" width="640" height="640" aria-label="City map"></canvas></div>
+  <div id="panel">
+    <div class="card" id="selCard">
+      <h3 id="selTitle">City Hall <span class="sub">— tap any lot or road</span></h3>
+      <div id="selInfo"></div>
+      <div class="progWrap" id="workProgWrap" style="display:none"><div class="progFill" id="workProg"></div></div>
+      <div id="actions"></div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button data-tab="machines" class="on" type="button">Machines</button>
+        <button data-tab="hall" type="button">City Hall</button>
+        <button data-tab="compete" type="button">Compete</button>
+        <button data-tab="logtab" type="button">City Log</button>
+      </div>
+      <div class="tabPage on" id="tab-machines"></div>
+      <div class="tabPage" id="tab-hall"></div>
+      <div class="tabPage" id="tab-compete"></div>
+      <div class="tabPage" id="tab-logtab"><div id="log"></div></div>
+      <div class="rowBtns" style="margin-top:12px">
+        <button class="btn primary" id="showcaseBtn" type="button" style="margin:0">Showcase My City<small>Your city's presentation card</small></button>
+        <button class="btn danger" id="resetBtn" type="button" style="margin:0">Start Over<small>Erase this city's save</small></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>How to build a city</h3>
+      <p class="kicker">1) Tap a raw lot and <b>hold the work button</b> — clear &amp; grade it, dig the foundation, run the utilities. 2) Grade the dirt roads so crews can reach the lots. 3) Zone the finished lot R (homes), C (shops) or I (industry) and the building goes up on its own. 4) Watch the RCI bars: green R wants homes, blue C wants shops, gold I wants factories. Keep people housed, keep them working, keep the treasury positive, and climb Camp → Village → Town → City → Metropolis.</p>
+    </div>
+  </div>
+</main>
+
+<!-- BEGIN Dahle App Family cross-promo strip -->
+<section id="dahle-app-family" style="margin:6px auto 32px;max-width:880px;padding:20px 18px;border:2px solid #f5b301;border-radius:14px;background:#141414;color:#f2f2f2;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;text-align:center;">
+  <button id="familyClose" type="button" aria-label="Close">✕</button>
+  <h2 style="margin:0 0 4px;font-size:1.35rem;letter-spacing:.02em;">More from Dahle App Family&#8482;</h2>
+  <p style="margin:0 0 16px;color:#c9c9c9;font-size:.95rem;">Free apps &amp; games from Dahle Contracting&#8482; — Houston, Texas</p>
+  <a href="https://apps.microsoft.com/detail/9PGX5H9SGHDL" target="_blank" rel="noopener" style="display:block;margin:0 auto 14px;max-width:560px;padding:14px 16px;border-radius:10px;background:#f5b301;color:#141414;text-decoration:none;">
+    <strong style="font-size:1.1rem;">&#11088; Dahle Main Hub&#8482;</strong><br>
+    <span style="font-size:.92rem;">The front door to the whole Dahle App Family&#8482; — every Dahle app in one place. Get it free on the Microsoft Store.</span>
+  </a>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+    <a href="https://apps.microsoft.com/detail/9P8WSGBTH4LF" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>Dirt King&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">Dig. Load. Haul. Get paid. The excavator job game — run the quarry, work contracts, build your fleet.</span>
+    </a>
+    <a href="https://apps.microsoft.com/detail/9N8Q0PSFLXWR" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>Kids Learning Adventure&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">34 learning games, 170 levels for ages 3–7. No ads, no purchases, no accounts.</span>
+    </a>
+    <a href="https://apps.microsoft.com/detail/9N6R911PLJB3" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>WrenchReels&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">Real wrench work, one reel at a time — 1,000+ mechanic &amp; handyman reels from Dahle Mechanics&#8482;, Houston.</span>
+    </a>
+    <a href="https://apps.microsoft.com/detail/9N430G1V1H72" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;">
+      <strong>ToolMaster Academy&#8482;</strong><br><span style="font-size:.85rem;color:#c9c9c9;">Bite-size mechanic &amp; handyman quiz lessons — earn XP, keep your streak, climb the league.</span>
+    </a>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0 4px;">
+    <a href="tel:+13465465070" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#f5b301;color:#141414;text-decoration:none;font-weight:700;">&#128222; Call 346-546-5070</a>
+    <a href="sms:+13465465070?body=Hi%20Dahle%20Mechanics%2C%20I%20need%20a%20quote%20for%3A%20" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;font-weight:700;">&#128172; Text for Quote</a>
+    <a href="https://tinyurl.com/dahle-mechanics" target="_blank" rel="noopener" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;font-weight:700;">Prices &amp; Website</a>
+    <a href="../index.html" style="flex:1 1 180px;max-width:200px;padding:12px;border-radius:10px;background:#222;color:#f2f2f2;text-decoration:none;border:1px solid #3a3a3a;font-weight:700;">&#127968; Dahle App Family Hub</a>
+  </div>
+  <p style="margin:14px 0 0;font-size:.85rem;color:#c9c9c9;">Tools &amp; gear we use (Amazon — affiliate link, we may earn a commission): <a href="https://www.amazon.com/?tag=dahlemechanic-20" target="_blank" rel="noopener" style="color:#f5b301;">amazon.com/?tag=dahlemechanic-20</a></p>
+</section>
+<!-- END Dahle App Family cross-promo strip -->
+
+<div id="showcaseModal" role="dialog" aria-modal="true" aria-label="City showcase">
+  <div id="showcaseCard">
+    <h2 id="scTitle">My City</h2>
+    <div class="kicker" id="scSub"></div>
+    <canvas id="skyline" width="520" height="180" style="margin-top:10px"></canvas>
+    <div class="statGrid" id="scStats"></div>
+    <label class="kicker" for="cityCardText"><b>Shareable city card</b> — copy it and send it anywhere:</label>
+    <textarea id="cityCardText" readonly></textarea>
+    <div class="rowBtns" style="margin-top:10px">
+      <button class="btn primary" id="copyCardBtn" type="button" style="margin:0">Copy City Card</button>
+      <button class="btn" id="shareCardBtn" type="button" style="margin:0">Share…</button>
+      <button class="btn" id="closeShowcaseBtn" type="button" style="margin:0">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ============================== utilities ============================== */
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const fmt$ = n => (n<0?'-$':'$') + Math.abs(Math.round(n)).toLocaleString('en-US');
+function mulberry(seed){ let t = seed>>>0; return function(){ t += 0x6D2B79F5; let r = Math.imul(t ^ (t>>>15), 1|t); r ^= r + Math.imul(r ^ (r>>>7), 61|r); return ((r ^ (r>>>14))>>>0)/4294967296; }; }
+function hashStr(s){ let h = 2166136261; for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h>>>0; }
+function isoWeekKey(d){ const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dayNum = (date.getUTCDay()+6)%7; date.setUTCDate(date.getUTCDate() - dayNum + 3); const firstThu = new Date(Date.UTC(date.getUTCFullYear(),0,4)); const fday = (firstThu.getUTCDay()+6)%7; firstThu.setUTCDate(firstThu.getUTCDate() - fday + 3); const week = 1 + Math.round((date - firstThu)/(7*24*3600*1000)); return date.getUTCFullYear() + '-W' + String(week).padStart(2,'0'); }
+function endOfWeek(d){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const add = (7 - ((x.getDay()+6)%7) - 1); x.setDate(x.getDate()+add); x.setHours(23,59,59,999); return x; }
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+/* ============================== constants ============================== */
+const GRID = 10, ROAD_AT = [3, 7];
+const isRoadRC = i => ROAD_AT.indexOf(i) >= 0;
+const TIERS = [
+  {name:'Camp',      pop:0},
+  {name:'Village',   pop:60},
+  {name:'Town',      pop:220},
+  {name:'City',      pop:700},
+  {name:'Metropolis',pop:2000}
+];
+const MACHINES = {
+  dozer:   {name:'Bulldozer',        price:3500, desc:'Clears raw lots 2.2× faster, grades roads 1.3× faster.'},
+  trencher:{name:'Trench Runner',    price:4500, desc:'Runs utility trenches 2.5× faster.'},
+  grader:  {name:'Motor Grader',     price:5500, desc:'Grades and paves roads 2.2× faster.'},
+  roller:  {name:'Compaction Roller',price:3000, desc:'Paves roads 2.2× faster and packs foundations tight — finished buildings earn +10% land value.'},
+  truck2:  {name:'Second Dump Truck',price:2500, desc:'Hauling never bottlenecks: every dirt job runs 1.25× faster.'},
+  bigexc:  {name:'Big Excavator',    price:11000,desc:'Digs foundations 2.2× faster, clears 1.5× faster. The big iron.'}
+};
+const SERVICES = {
+  water:{name:'Water Tower',  cost:2000, upkeep:40, unlock:1, jobs:2, desc:'Clean water for every tap. Homes demand it. +Happiness, +R demand.'},
+  power:{name:'Power Plant',  cost:4500, upkeep:90, unlock:1, jobs:3, desc:'Grid power. Required before buildings grow past level 1.'},
+  school:{name:'School',       cost:3500, upkeep:70, unlock:2, jobs:3, desc:'Families move in for schools. +Happiness, +land value nearby.'},
+  clinic:{name:'Clinic',       cost:4000, upkeep:85, unlock:3, jobs:3, desc:'Healthcare keeps a city happy and growing. +Happiness.'},
+  fire: {name:'Fire Station',  cost:3000, upkeep:60, unlock:3, jobs:2, desc:'Coverage the inspector loves. +Happiness, +mayor rating.'},
+  park: {name:'City Park',     cost:800,  upkeep:15, unlock:2, jobs:1, desc:'Builds right on a raw lot — no dirt work needed. +Land value all around it.'}
+};
+const ZONE_INFO = {
+  R:{name:'Residential', color:'#57c46a', house:[0,6,14,30], jobs:[0,0,0,0], tax:[0,14,30,58]},
+  C:{name:'Commercial',  color:'#4fa8e0', house:[0,0,0,0],   jobs:[0,4,9,18], tax:[0,26,52,95]},
+  I:{name:'Industrial',  color:'#e0a44f', house:[0,0,0,0],   jobs:[0,7,15,30], tax:[0,34,66,120]}
+};
+const WORK = {
+  clear:{label:'Clear & Grade Lot', cost:120, verb:'Clearing & grading'},
+  dig:  {label:'Dig Foundation',    cost:210, verb:'Digging foundation'},
+  util: {label:'Run Utilities',     cost:160, verb:'Running utilities'},
+  repair:{label:'Repair Damage',    cost:90,  verb:'Repairing'},
+  grade:{label:'Grade Road',        cost:80,  verb:'Grading road'},
+  pave: {label:'Pave Road',         cost:170, verb:'Paving road'}
+};
+const RIVALS = [
+  {name:'Dozerville',   factor:0.72},
+  {name:'Port Grady',   factor:0.92},
+  {name:'New Trenchton',factor:1.08},
+  {name:'Mount Roller', factor:1.22}
+];
+const GRADES = [ [14000,"Mayor's Seal"], [8000,'Gold'], [4000,'Silver'], [1500,'Bronze'] ];
+function gradeFor(score){ for(const [min,g] of GRADES){ if(score>=min) return g; } return 'Unranked'; }
+
+/* ============================== state ============================== */
+const SAVE_SANDBOX='dirtcity-save-v1', SAVE_CHAL='dirtcity-challenge-v1', SAVE_REC='dirtcity-records-v1';
+function freshPlots(){ const arr=[]; for(let r=0;r<GRID;r++) for(let c=0;c<GRID;c++){ const road = isRoadRC(r)||isRoadRC(c); arr.push({ road, st: road?'dirt':'raw', zone:null, svc:null, prog:0, lvl:0, work:0, seed:(r*31+c*17)%997 }); } return arr; }
+function freshState(mode, weekKey){
+  return { mode, weekKey: weekKey||null, cityName:'Dahle Flats', money: mode==='challenge'?12000:15000,
+    month:0, plots:freshPlots(), machines:{}, taxR:9, taxC:9, taxI:9,
+    ord:{safety:false, fast:false, green:false}, tier:0, boom:0, bust:0, rush:0, grants:0, pop:0,
+    startedAt: Date.now(), log:[], statsCache:null, demand:{R:40,C:0,I:20} };
+}
+let mode = 'sandbox';
+let G = freshState('sandbox');
+let records = [];
+try{ records = JSON.parse(localStorage.getItem(SAVE_REC) || '[]'); if(!Array.isArray(records)) records=[]; }catch(e){ records=[]; }
+function saveKey(){ return G.mode==='challenge' ? SAVE_CHAL : SAVE_SANDBOX; }
+function persist(){ try{ localStorage.setItem(saveKey(), JSON.stringify(G)); }catch(e){} }
+function persistRecords(){ try{ localStorage.setItem(SAVE_REC, JSON.stringify(records)); }catch(e){} }
+function loadInto(m){
+  let raw=null; try{ raw = localStorage.getItem(m==='challenge'?SAVE_CHAL:SAVE_SANDBOX); }catch(e){}
+  if(raw){ try{ const s = JSON.parse(raw); if(s && Array.isArray(s.plots) && s.plots.length===GRID*GRID){ G = s; G.mode = m; return true; } }catch(e){} }
+  G = freshState(m, m==='challenge' ? isoWeekKey(new Date()) : null);
+  return false;
+}
+function log(msg){ G.log.unshift({m:G.month, msg}); if(G.log.length>40) G.log.length=40; renderLog(); }
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._h); toast._h=setTimeout(()=>t.classList.remove('show'), 3400); }
+
+/* ============================== simulation ============================== */
+const idx = (r,c) => r*GRID + c;
+function plotAt(r,c){ return (r<0||c<0||r>=GRID||c>=GRID) ? null : G.plots[idx(r,c)]; }
+function neighbors4(r,c){ return [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].map(([a,b])=>plotAt(a,b)).filter(Boolean); }
+function hasRoadAccess(r,c){ return neighbors4(r,c).some(p => p.road && p.st!=='dirt'); }
+function hasService(key){ return G.plots.some(p => p.st==='done' && p.zone==='svc' && p.svc===key); }
+function countService(key){ return G.plots.filter(p => p.st==='done' && p.zone==='svc' && p.svc===key).length; }
+
+function plotLandValue(r,c){
+  const p = plotAt(r,c); if(!p || p.road) return 0;
+  let lv = 20;
+  for(const n of neighbors4(r,c)){ if(n.road){ lv += n.st==='paved' ? 12 : (n.st==='graded' ? 6 : 0); } }
+  for(let dr=-2; dr<=2; dr++) for(let dc=-2; dc<=2; dc++){
+    const q = plotAt(r+dr, c+dc); if(!q || q.road || q.st!=='done' || q.zone!=='svc') continue;
+    const d = Math.abs(dr)+Math.abs(dc);
+    if(q.svc==='park')   lv += d<=2 ? 9 : 0;
+    if(q.svc==='school') lv += d<=2 ? 6 : 0;
+    if(q.svc==='water')  lv += d<=3 ? 3 : 0;
+    if(q.svc==='clinic') lv += d<=2 ? 4 : 0;
+  }
+  if(G.machines.roller && p.st==='done') lv = Math.round(lv*1.10);
+  if(G.ord.green) lv += 3;
+  return Math.round(lv);
+}
+
+function computeStats(){
+  let pop=0, housing=0, jobsCap=0, done=0, damaged=0, ready=0, svcUpkeep=0, taxBase=0, lvSum=0, lvN=0, buildings={R:0,C:0,I:0};
+  for(let r=0;r<GRID;r++) for(let c=0;c<GRID;c++){
+    const p = plotAt(r,c); if(p.road) continue;
+    lvSum += plotLandValue(r,c); lvN++;
+    if(p.st==='ready') ready++;
+    if(p.st==='damaged') damaged++;
+    if(p.st==='done'){
+      done++;
+      if(p.zone==='svc'){ svcUpkeep += SERVICES[p.svc].upkeep; jobsCap += SERVICES[p.svc].jobs; }
+      else if(p.zone){ const zi = ZONE_INFO[p.zone]; housing += zi.house[p.lvl]; jobsCap += zi.jobs[p.lvl]; buildings[p.zone]++; }
+    }
+  }
+  const avgLV = lvN ? lvSum/lvN : 0;
+  // population lives in housing; store it on G so growth is stateful
+  pop = G.pop || 0;
+  const workers = Math.round(pop*0.5);
+  const jobsFilled = Math.min(workers, jobsCap);
+  let unemp = workers>0 ? (workers-jobsFilled)/workers : 0;
+  if(jobsCap===0 && pop<=10) unemp = Math.min(unemp, 0.3); // a founding camp is not a jobs crisis yet
+  // monthly tax take from finished buildings at current sliders
+  for(let r=0;r<GRID;r++) for(let c=0;c<GRID;c++){
+    const p = plotAt(r,c); if(p.road || p.st!=='done' || !p.zone || p.zone==='svc') continue;
+    const rate = p.zone==='R' ? G.taxR : (p.zone==='C' ? G.taxC : G.taxI);
+    taxBase += ZONE_INFO[p.zone].tax[p.lvl] * (rate/9) * (0.7 + plotLandValue(r,c)/100);
+  }
+  let happiness = 55 - unemp*45 - ((G.taxR+G.taxC+G.taxI)/3)*0.9 - damaged*4;
+  if(hasService('water')) happiness += 8;
+  if(hasService('school')) happiness += 6;
+  if(hasService('clinic')) happiness += 6;
+  if(hasService('fire')) happiness += 5;
+  if(countService('park')) happiness += 3;
+  if(G.ord.safety) happiness += 6;
+  happiness = clamp(Math.round(happiness), 2, 100);
+  const stars = pop<=0 ? 0 : clamp(Math.round(happiness/20), 1, 5);
+  const tier = TIERS.reduce((t,tier,i)=> pop>=tier.pop ? i : t, 0);
+  return { pop, housing, jobsCap, jobsFilled, workers, unemp, done, damaged, ready, svcUpkeep,
+           taxIncome: Math.round(taxBase), avgLV: Math.round(avgLV), happiness, stars, tier, buildings };
+}
+
+function computeDemand(st){
+  const avgTax = (G.taxR+G.taxC+G.taxI)/3;
+  let R = 48 - G.taxR*2.2 + st.happiness*0.35 - avgTax*0.4;
+  if(st.jobsCap > st.workers) R += 22; else R -= st.unemp*70;
+  if(st.housing <= st.pop) R -= 55; else if(st.housing - st.pop < 8) R -= 18;
+  if(st.ready>0) R += 8; else R -= 12;
+  if(!hasService('water') && st.tier>=1) R -= 14;
+  let C = 34 - G.taxC*2.0 + st.happiness*0.2;
+  C += st.pop > st.jobsCap*1.15 ? 20 : -8;
+  C -= st.buildings.C*4;
+  if(st.pop < 30) C -= 25;
+  let I = 44 - G.taxI*2.0 + (st.tier>=2 ? 10 : 0);
+  I += st.workers > st.jobsCap ? 26 : -14;
+  I -= st.buildings.I*3;
+  if(G.ord.green) I -= 8;
+  if(G.boom>0){ R+=20; C+=20; I+=20; }
+  return { R: Math.round(clamp(R,-100,100)), C: Math.round(clamp(C,-100,100)), I: Math.round(clamp(I,-100,100)) };
+}
+
+function tierUnlocksNote(newTier){
+  const notes = { 1:'Village! Commercial zoning (C), the Water Tower and the Power Plant are unlocked.',
+    2:'Town! Industrial zoning (I), tax sliders, the School and City Parks are unlocked.',
+    3:'City! The Clinic, Fire Station and city ordinances are unlocked. Buildings can grow taller.',
+    4:'METROPOLIS! Your dirt town is a city now. Buildings can reach level 3 with power.' };
+  return notes[newTier] || '';
+}
+
+function monthlyTick(){
+  G.month++;
+  const st = computeStats();
+  // construction progress
+  let finished = 0;
+  for(let r=0;r<GRID;r++) for(let c=0;c<GRID;c++){
+    const p = plotAt(r,c); if(p.road || p.st!=='building') continue;
+    if(p.zone!=='svc' && !hasRoadAccess(r,c)) continue; // stalled without road access
+    p.prog += (p.zone==='svc' ? 50 : 34) * (G.ord.fast ? 1.4 : 1);
+    if(p.prog >= 100){
+      p.prog = 100; p.st = 'done';
+      const maxLvl = 1 + (G.tier>=2 && hasService('power') ? 1 : 0) + (G.tier>=4 && hasService('power') ? 1 : 0);
+      p.lvl = p.zone==='svc' ? 1 : maxLvl;
+      finished++;
+      if(p.zone==='svc'){ log('🏗️ ' + SERVICES[p.svc].name + ' opened for business.'); }
+      else { log('🏢 New ' + ZONE_INFO[p.zone].name.toLowerCase() + ' building finished (level ' + p.lvl + ').'); }
+      if(G.rush>0){ G.rush--; G.money += 300; log('⚡ Rush development bonus: +$300.'); }
+    }
+  }
+  // population growth follows R demand and open housing
+  const dem = computeDemand(st);
+  G.demand = dem;
+  if(dem.R > 5 && st.housing > st.pop){
+    const grow = Math.max(1, Math.round((st.housing - st.pop) * (0.10 + dem.R/400)));
+    G.pop = Math.min(st.housing, st.pop + grow);
+  } else if(dem.R < -12 && st.pop > 0){
+    G.pop = Math.max(0, st.pop - Math.ceil(st.pop*0.03));
+  }
+  if(st.housing === 0) G.pop = Math.max(0, (G.pop||0) - 1);
+  // money: taxes in, upkeep out
+  const st2 = computeStats();
+  const machineUpkeep = Object.keys(G.machines).filter(k=>G.machines[k]).length * 6;
+  const roadUpkeep = G.plots.filter(p=>p.road && p.st==='paved').length * 1;
+  const ordUpkeep = G.ord.safety ? 45 : 0;
+  const upkeep = st2.svcUpkeep + machineUpkeep + roadUpkeep + ordUpkeep;
+  G.money += st2.taxIncome - upkeep;
+  G.lastFinance = { tax: st2.taxIncome, upkeep };
+  if(G.boom>0) G.boom--;
+  if(G.bust>0) G.bust--;
+  // tier / milestone check
+  const newTier = st2.tier;
+  if(newTier > G.tier){
+    G.tier = newTier;
+    toast('🎉 ' + G.cityName + ' is now a ' + TIERS[newTier].name + '!');
+    log('🎉 Milestone reached: <b>' + TIERS[newTier].name + '</b>. ' + tierUnlocksNote(newTier));
+  } else G.tier = newTier;
+  // random events (not in the first 3 months)
+  if(G.month > 3) rollEvent(st2);
+  G.statsCache = computeStats();
+  persist();
+  refreshChrome();
+  if(sel) renderSelection();
+}
+
+function rollEvent(st){
+  const rng = Math.random;
+  if(rng() > 0.16) return;
+  const pick = rng();
+  if(pick < 0.30){
+    // storm floods low-lying finished buildings
+    const donePlots = [];
+    for(let r=0;r<GRID;r++) for(let c=0;c<GRID;c++){ const p=plotAt(r,c); if(!p.road && p.st==='done' && p.zone!=='svc') donePlots.push([r,c,plotLandValue(r,c)]); }
+    if(donePlots.length){
+      donePlots.sort((a,b)=>a[2]-b[2]);
+      const n = Math.min(donePlots.length, 1 + Math.floor(rng()*3));
+      for(let i=0;i<n;i++){ const p = plotAt(donePlots[i][0], donePlots[i][1]); p.st='damaged'; p.work=0; }
+      toast('🌧️ Storm! ' + n + ' building' + (n>1?'s':'') + ' flooded. Tap to repair ($90 each).');
+      log('🌧️ A storm flooded ' + n + ' low-lying building' + (n>1?'s':'') + '. Repairs needed.');
+      return;
+    }
+    log('🌧️ Heavy rain this month — the graded roads held. Good dirt work pays.');
+    return;
+  }
+  if(pick < 0.52){ G.rush = 3; toast('⚡ Rush development! The next 3 finished buildings pay a $300 bonus.'); log('⚡ A developer is in a hurry — rush bonuses are live for the next 3 buildings.'); return; }
+  if(pick < 0.72){
+    if(st.happiness >= 60){ const bonus = 250 + st.tier*150; G.money += bonus; toast('🔍 Inspector visit: passed with praise. +' + fmt$(bonus) + ' grant.'); log('🔍 The state inspector praised ' + G.cityName + ' and released a ' + fmt$(bonus) + ' grant.'); }
+    else { toast('🔍 Inspector visit: the report card is rough. Raise happiness to earn grants.'); log('🔍 Inspector visit went poorly — happiness is ' + st.happiness + '. Services and lower taxes help.'); }
+    return;
+  }
+  if(pick < 0.88){ G.boom = 3; toast('📈 Regional boom! Demand is up for 3 months.'); log('📈 A regional boom is pulling people and business toward ' + G.cityName + '.'); return; }
+  G.boom = -0; // bust handled as demand dip below
+  G.bust = 2; toast('📉 Slow quarter ahead — demand is dipping for 2 months.'); log('📉 Regional slowdown: demand dips for 2 months. Keep the treasury lean.');
+}
+
+/* demand dip from bust events */
+const _computeDemand = computeDemand;
+computeDemand = function(st){ const d = _computeDemand(st); if(G.bust>0){ d.R-=18; d.C-=18; d.I-=18; } return d; };
+
+/* ============================== challenge ============================== */
+function challengeScore(st){ return Math.round(st.pop*10 + Math.max(0,G.money)*0.1 + st.avgLV*15 + st.done*40); }
+function rivalScore(rival, startedAt){
+  const days = Math.max(0, (Date.now() - startedAt) / 86400000);
+  const cap = 11500 * rival.factor;
+  return Math.round(cap * (1 - Math.exp(-days/2.4)) + days*140*rival.factor);
+}
+function challengeWeekCurrent(){ return G.mode==='challenge' && G.weekKey === isoWeekKey(new Date()); }
+
+/* ============================== dirt work ============================== */
+let sel = null; // {r,c}
+function nextWork(p){
+  if(p.road){ if(p.st==='dirt') return 'grade'; if(p.st==='graded') return 'pave'; return null; }
+  switch(p.st){ case 'raw': return 'clear'; case 'cleared': return 'dig'; case 'found': return 'util'; case 'damaged': return 'repair'; default: return null; }
+}
+function workRate(key){
+  let m = 26;
+  const M = G.machines;
+  if(key==='clear') m *= (M.dozer?2.2:1) * (M.bigexc?1.5:1);
+  if(key==='dig')   m *= (M.bigexc?2.2:1);
+  if(key==='util')  m *= (M.trencher?2.5:1);
+  if(key==='grade') m *= (M.grader?2.2:(M.dozer?1.3:1));
+  if(key==='pave')  m *= (M.grader?2.2:1) * (M.roller?2.2:1);
+  if(M.truck2) m *= 1.25;
+  if(G.ord.green && (key==='clear'||key==='dig')) m *= 0.9;
+  return m;
+}
+function applyWorkStep(p, key){
+  G.money -= WORK[key].cost;
+  if(p.road){ p.st = key==='grade' ? 'graded' : 'paved'; }
+  else if(key==='clear') p.st='cleared';
+  else if(key==='dig') p.st='found';
+  else if(key==='util') p.st='ready';
+  else if(key==='repair') p.st='done';
+  p.work = 0;
+  log('🚜 ' + WORK[key].label + ' finished (' + fmt$(WORK[key].cost) + ' in diesel, wear and crew time).');
+  persist();
+}
+let holding = false, holdKey = null, holdPlot = null, lastFrame = 0;
+function holdLoop(ts){
+  if(!holding || !holdPlot) return;
+  const dt = Math.min(0.05, (ts - lastFrame)/1000 || 0.016); lastFrame = ts;
+  holdPlot.work += workRate(holdKey) * dt;
+  const bar = $('workProg'); if(bar) bar.style.width = clamp(holdPlot.work,0,100) + '%';
+  if(holdPlot.work >= 100){
+    holding = false;
+    applyWorkStep(holdPlot, holdKey);
+    holdKey = null; holdPlot = null;
+    refreshChrome(); renderSelection(); drawMap();
+    return;
+  }
+  requestAnimationFrame(holdLoop);
+}
+function startHold(p, key){
+  if(G.money < WORK[key].cost){ toast('Treasury is short — that job costs ' + fmt$(WORK[key].cost) + '. Taxes land every month.'); return; }
+  holding = true; holdKey = key; holdPlot = p; lastFrame = performance.now();
+  requestAnimationFrame(holdLoop);
+}
+function stopHold(){ holding = false; }
+
+function zonePlot(p, zone){
+  p.zone = zone; p.svc = null; p.st = 'building'; p.prog = 0;
+  log('📐 Lot zoned ' + ZONE_INFO[zone].name + '. Construction crews are rolling.');
+  persist(); refreshChrome(); renderSelection(); drawMap();
+}
+function buildService(p, key){
+  const s = SERVICES[key];
+  if(G.money < s.cost){ toast('Treasury is short — the ' + s.name + ' costs ' + fmt$(s.cost) + '.'); return; }
+  G.money -= s.cost;
+  p.zone = 'svc'; p.svc = key; p.st = 'building'; p.prog = 0; p.work = 0;
+  log('🏗️ Broke ground on the ' + s.name + ' (' + fmt$(s.cost) + ').');
+  persist(); refreshChrome(); renderSelection(); drawMap();
+}
+function demolish(p){
+  if(G.money < 150){ toast('Demolition costs $150 — treasury is short.'); return; }
+  G.money -= 150;
+  if(p.zone==='R' && p.st==='done'){ /* residents move out */ }
+  p.zone = null; p.svc = null; p.st = 'raw'; p.prog = 0; p.lvl = 0; p.work = 0;
+  // population cannot exceed housing after a teardown
+  const st = computeStats(); if((G.pop||0) > st.housing) G.pop = st.housing;
+  log('💥 A lot was demolished back to raw dirt ($150).');
+  persist(); refreshChrome(); renderSelection(); drawMap();
+}
+
+/* ============================== selection panel ============================== */
+function plotTitle(p, r, c){
+  if(p.road) return 'Road — ' + (p.st==='dirt'?'dirt track':(p.st==='graded'?'graded gravel':'paved street'));
+  const names = { raw:'Raw Lot', cleared:'Cleared Lot', found:'Foundation Dug', ready:'Build-Ready Lot', building:'Under Construction', done:'Finished', damaged:'Storm-Damaged' };
+  let t = names[p.st] || 'Lot';
+  if((p.st==='building'||p.st==='done'||p.st==='damaged') && p.zone) t = p.zone==='svc' ? SERVICES[p.svc].name : ZONE_INFO[p.zone].name + ' (level ' + Math.max(1,p.lvl) + ')';
+  return t;
+}
+function renderSelection(){
+  const info = $('selInfo'), act = $('actions'), title = $('selTitle');
+  const progWrap = $('workProgWrap'); progWrap.style.display = 'none';
+  act.innerHTML = '';
+  if(!sel){ title.innerHTML = 'City Hall <span class="sub">— tap any lot or road</span>';
+    const st = G.statsCache || computeStats();
+    info.innerHTML = '<b>' + escapeHtml(G.cityName) + '</b> — a ' + TIERS[G.tier].name + ' of <b>' + st.pop + '</b> people.<br><span class="muted">Tap a raw lot to start dirt work. Grade roads so buildings can rise. ' +
+      (G.mode==='challenge' ? 'Weekly Challenge ' + G.weekKey + ' — score ' + challengeScore(st) + ' (' + gradeFor(challengeScore(st)) + ').' : 'Sandbox mode: build at your own pace.') + '</span>';
+    if(G.money < 200){ const b = document.createElement('button'); b.className='btn primary'; b.innerHTML = 'Request Emergency State Grant — +$1,500<small>The treasury is nearly empty. Grants keep the city alive but cost mayor rating.</small>'; b.onclick = () => { G.money += 1500; G.grants++; log('🏛️ Emergency state grant received: +$1,500.'); toast('🏛️ Emergency grant: +$1,500'); persist(); refreshChrome(); renderSelection(); }; act.appendChild(b); }
+    return;
+  }
+  const {r, c} = sel; const p = plotAt(r,c); if(!p){ sel=null; renderSelection(); return; }
+  title.textContent = plotTitle(p, r, c);
+  const lv = p.road ? null : plotLandValue(r,c);
+  let html = '';
+  if(p.road){
+    html = p.st==='dirt' ? 'A dirt track. Buildings next to it can\'t be built until it is graded.'
+      : p.st==='graded' ? 'Graded gravel — crews can reach the lots. Pave it to raise land values.'
+      : 'Paved street. Adjacent lots get a land-value boost.';
+  } else if(p.st==='building'){
+    html = (p.zone==='svc' ? SERVICES[p.svc].name : ZONE_INFO[p.zone].name) + ' going up — <b>' + Math.floor(p.prog) + '%</b> built.' +
+      (p.zone!=='svc' && !hasRoadAccess(r,c) ? '<br><span class="muted">⚠ Stalled: no graded road touches this lot. Grade a neighboring road.</span>' : '');
+  } else if(p.st==='done'){
+    if(p.zone==='svc') html = SERVICES[p.svc].name + ' is open. Upkeep ' + fmt$(SERVICES[p.svc].upkeep) + '/mo, ' + SERVICES[p.svc].jobs + ' jobs.';
+    else { const zi = ZONE_INFO[p.zone]; html = (zi.house[p.lvl] ? 'Houses ' + zi.house[p.lvl] + ' people. ' : '') + (zi.jobs[p.lvl] ? 'Employs ' + zi.jobs[p.lvl] + '. ' : '') + 'Pays about ' + fmt$(zi.tax[p.lvl] * (((p.zone==='R'?G.taxR:p.zone==='C'?G.taxC:G.taxI))/9) * (0.7 + lv/100)) + '/mo in taxes.'; }
+  } else if(p.st==='damaged'){
+    html = 'Flood damage. The building earns nothing until your crew repairs it.';
+  } else {
+    html = 'Land value here: <b>' + lv + '</b>. ' + (hasRoadAccess(r,c) ? 'Graded road access: yes.' : 'Road access: <span class="muted">not yet — grade a neighboring road before anything can be built.</span>');
+  }
+  if(lv!==null && p.st!=='done') html += '<br><span class="muted">Land value: ' + lv + '</span>';
+  info.innerHTML = html;
+
+  const key = nextWork(p);
+  if(key){
+    progWrap.style.display = 'block';
+    $('workProg').style.width = clamp(p.work,0,100) + '%';
+    const b = document.createElement('button');
+    b.className = 'btn primary'; b.id = 'holdBtn';
+    b.innerHTML = 'HOLD: ' + WORK[key].label + ' — ' + fmt$(WORK[key].cost) + '<small>Press and hold while your crew works. ' + WORK[key].verb + '…</small>';
+    b.addEventListener('pointerdown', e => { e.preventDefault(); startHold(p, key); });
+    b.addEventListener('pointerup', stopHold); b.addEventListener('pointerleave', stopHold); b.addEventListener('pointercancel', stopHold);
+    act.appendChild(b);
+  }
+  if(!p.road && p.st==='raw' && G.tier >= SERVICES.park.unlock){
+    const b = document.createElement('button'); b.className='btn';
+    b.innerHTML = 'Build City Park — ' + fmt$(SERVICES.park.cost) + '<small>' + SERVICES.park.desc + '</small>';
+    b.disabled = G.money < SERVICES.park.cost;
+    b.onclick = () => buildService(p, 'park');
+    act.appendChild(b);
+  }
+  if(!p.road && p.st==='ready'){
+    const zr = document.createElement('div'); zr.className = 'zoneRow';
+    const mkZone = (z, label, unlocked, why) => { const b=document.createElement('button'); b.className='btn z'+z; b.innerHTML = label + '<small>' + (unlocked ? ZONE_INFO[z].name : why) + '</small>'; b.disabled = !unlocked; b.onclick = () => zonePlot(p, z); zr.appendChild(b); };
+    mkZone('R', 'Zone R', true, '');
+    mkZone('C', 'Zone C', G.tier>=1, 'Unlocks at Village');
+    mkZone('I', 'Zone I', G.tier>=2, 'Unlocks at Town');
+    act.appendChild(zr);
+    for(const k of Object.keys(SERVICES)){
+      if(k==='park') continue;
+      const s = SERVICES[k];
+      if(G.tier < s.unlock) continue;
+      if(k!=='park' && hasService(k)) continue;
+      const b = document.createElement('button'); b.className='btn';
+      b.innerHTML = 'Build ' + s.name + ' — ' + fmt$(s.cost) + '<small>' + s.desc + ' Upkeep ' + fmt$(s.upkeep) + '/mo.</small>';
+      b.disabled = G.money < s.cost;
+      b.onclick = () => buildService(p, k);
+      act.appendChild(b);
+    }
+  }
+  if(!p.road && (p.st==='done' || p.st==='damaged' || p.st==='building')){
+    const b = document.createElement('button'); b.className='btn danger';
+    b.innerHTML = 'Demolish — $150<small>Knock it down and return the lot to raw dirt.</small>';
+    b.onclick = () => demolish(p);
+    act.appendChild(b);
+  }
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+
+/* ============================== side panels ============================== */
+function renderMachines(){
+  const el = $('tab-machines'); let html = '<h3>Machine Yard <span class="sub">— you start with an excavator &amp; a dump truck</span></h3>';
+  for(const k of Object.keys(MACHINES)){
+    const m = MACHINES[k], owned = !!G.machines[k];
+    html += '<div class="shopItem"><div><div class="nm">' + m.name + '</div><div class="ds">' + m.desc + '</div></div>' +
+      (owned ? '<span class="owned">OWNED</span>' : '<button type="button" data-buy="' + k + '"' + (G.money < m.price ? ' disabled' : '') + '>' + fmt$(m.price) + '</button>') + '</div>';
+  }
+  html += '<p class="kicker">Owned machines cost $6/mo each in upkeep. Iron is how a dirt crew buys time.</p>';
+  el.innerHTML = html;
+  el.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => {
+    const k = b.getAttribute('data-buy'); const m = MACHINES[k];
+    if(G.money < m.price) return;
+    G.money -= m.price; G.machines[k] = true;
+    log('🚜 Bought the ' + m.name + ' for ' + fmt$(m.price) + '.');
+    toast('🚜 ' + m.name + ' added to the yard.');
+    persist(); refreshChrome(); renderMachines(); if(sel) renderSelection();
+  }));
+}
+function renderHall(){
+  const el = $('tab-hall'); const st = G.statsCache || computeStats();
+  const fin = G.lastFinance || {tax:0, upkeep:0};
+  let html = '<h3>City Hall <span class="sub">— taxes, ordinances, budget</span></h3>';
+  html += '<p class="kicker">Last month: taxes <b style="color:var(--good)">' + fmt$(fin.tax) + '</b> in, upkeep <b style="color:var(--bad)">' + fmt$(fin.upkeep) + '</b> out. Higher taxes fill the treasury but cool demand and happiness.</p>';
+  if(G.tier < 2){
+    html += '<p class="kicker">Tax sliders and ordinances unlock as the city grows: sliders at <b>Town</b> (220 people), ordinances at <b>City</b> (700 people). Current flat tax: 9% everywhere.</p>';
+  } else {
+    for(const [key,label] of [['taxR','Residential tax'],['taxC','Commercial tax'],['taxI','Industrial tax']]){
+      html += '<div class="taxRow"><label>' + label + ' <span id="' + key + 'Val">' + G[key] + '%</span></label><input type="range" min="0" max="20" step="1" value="' + G[key] + '" data-tax="' + key + '"></div>';
+    }
+  }
+  if(G.tier >= 3){
+    const ords = [
+      ['safety','Safety First','+6 happiness, inspectors love it. Costs $45/mo in upkeep.'],
+      ['fast','Fast Permits','Buildings finish 40% faster. Slightly rougher edges.'],
+      ['green','Green Crews','+3 land value citywide, industry demand dips, dirt work runs 10% slower.']
+    ];
+    html += '<h3 style="margin-top:14px">Ordinances <span class="sub">— toggle any mix</span></h3>';
+    for(const [k,nm,ds] of ords){
+      html += '<div class="ordRow"><div><div class="nm" style="font-weight:700">' + nm + '</div><div class="ds">' + ds + '</div></div><button type="button" data-ord="' + k + '" class="' + (G.ord[k]?'on':'') + '">' + (G.ord[k]?'ON':'OFF') + '</button></div>';
+    }
+  }
+  html += '<p class="kicker">Next milestone: ' + (G.tier>=4 ? 'Metropolis — the top tier. Keep growing!' : TIERS[G.tier+1].name + ' at ' + TIERS[G.tier+1].pop + ' people (now ' + st.pop + ').') + '</p>';
+  el.innerHTML = html;
+  el.querySelectorAll('[data-tax]').forEach(inp => inp.addEventListener('input', () => {
+    const k = inp.getAttribute('data-tax'); G[k] = parseInt(inp.value,10); $(k+'Val').textContent = G[k] + '%'; persist(); refreshChrome();
+  }));
+  el.querySelectorAll('[data-ord]').forEach(b => b.addEventListener('click', () => {
+    const k = b.getAttribute('data-ord'); G.ord[k] = !G.ord[k];
+    log('📜 Ordinance ' + (G.ord[k] ? 'enacted' : 'repealed') + ': ' + k + '.');
+    persist(); renderHall(); refreshChrome();
+  }));
+}
+function renderCompete(){
+  const el = $('tab-compete'); const st = G.statsCache || computeStats();
+  let html = '<h3>Compete <span class="sub">— the showing &amp; racing side</span></h3>';
+  if(G.mode === 'challenge'){
+    const score = challengeScore(st);
+    const wk = isoWeekKey(new Date());
+    html += '<p class="kicker">Weekly Challenge <b>' + G.weekKey + '</b>' + (challengeWeekCurrent() ? ' — live now, ends Sunday night.' : ' — this saved run is from an older week. Start a fresh run below.') + '</p>';
+    html += '<div class="statGrid"><div class="sg"><span>Your score</span><b>' + score.toLocaleString('en-US') + '</b></div><div class="sg"><span>Grade</span><b>' + gradeFor(score) + '</b></div></div>';
+    html += '<table class="scores"><tr><th>Town</th><th class="n">Score</th></tr>';
+    const rows = RIVALS.map(rv => ({name: rv.name + ' (game rival)', score: rivalScore(rv, G.startedAt)})).concat([{name: '★ ' + G.cityName + ' (you)', score}]);
+    rows.sort((a,b)=>b.score-a.score);
+    for(const row of rows) html += '<tr><td>' + escapeHtml(row.name) + '</td><td class="n">' + row.score.toLocaleString('en-US') + '</td></tr>';
+    html += '</table>';
+    html += '<p class="kicker">Score = population ×10 + buildings ×40 + land value ×15 + treasury ×0.1 — building beats hoarding. Rival towns are built-in game rivals racing the same week — their scores tick up in real time.</p>';
+    html += '<div class="rowBtns"><button class="btn primary" id="bankBtn" type="button" style="margin:0">Finish &amp; Bank This Run<small>Save the score to your records</small></button>' +
+            '<button class="btn" id="newChalBtn" type="button" style="margin:0">Restart This Week<small>Fresh dirt, same seed for everyone</small></button></div>';
+  } else {
+    html += '<p class="kicker">The <b>Weekly Challenge</b> gives every player the same week, the same seed and the same starting treasury. Build the biggest-scoring city you can before Sunday night, then bank your grade: Bronze 1,500 · Silver 4,000 · Gold 8,000 · Mayor\'s Seal 14,000.</p>';
+    html += '<button class="btn primary" id="goChalBtn" type="button">Play This Week\'s Challenge (' + isoWeekKey(new Date()) + ')<small>Your sandbox city stays saved, untouched</small></button>';
+  }
+  html += '<h3 style="margin-top:14px">Your Banked Runs <span class="sub">— local leaderboard, this device</span></h3>';
+  if(records.length){
+    html += '<table class="scores"><tr><th>Week</th><th>City</th><th>Grade</th><th class="n">Score</th></tr>';
+    const sorted = records.slice().sort((a,b)=>b.score-a.score).slice(0,10);
+    for(const rec of sorted) html += '<tr><td>' + escapeHtml(rec.week) + '</td><td>' + escapeHtml(rec.city) + '</td><td>' + escapeHtml(rec.grade) + '</td><td class="n">' + rec.score.toLocaleString('en-US') + '</td></tr>';
+    html += '</table>';
+  } else html += '<p class="kicker">No banked runs yet. Finish a Weekly Challenge and your score lands here.</p>';
+  el.innerHTML = html;
+  const go = $('goChalBtn'); if(go) go.addEventListener('click', () => switchMode('challenge'));
+  const bank = $('bankBtn'); if(bank) bank.addEventListener('click', bankRun);
+  const nc = $('newChalBtn'); if(nc) nc.addEventListener('click', () => {
+    if(!confirm('Restart this week\'s challenge from scratch? The current challenge run will be erased.')) return;
+    try{ localStorage.removeItem(SAVE_CHAL); }catch(e){}
+    G = freshState('challenge', isoWeekKey(new Date())); sel = null;
+    log('🏁 Fresh Weekly Challenge started. Same seed as every other player this week. Go build.');
+    persist(); refreshChrome(); renderAll();
+  });
+}
+function bankRun(){
+  const st = computeStats(); const score = challengeScore(st);
+  records.push({ week: G.weekKey, city: G.cityName, score, grade: gradeFor(score), when: Date.now() });
+  persistRecords();
+  toast('🏆 Banked! ' + score.toLocaleString('en-US') + ' points — ' + gradeFor(score) + '.');
+  log('🏆 Challenge run banked: ' + score.toLocaleString('en-US') + ' points (' + gradeFor(score) + ').');
+  renderCompete();
+}
+function renderLog(){
+  const el = $('log'); if(!el) return;
+  el.innerHTML = G.log.length ? G.log.map(e => '<div><b>' + MONTHS[e.m % 12] + ', Yr ' + (Math.floor(e.m/12)+1) + ':</b> ' + e.msg + '</div>').join('') : '<div>Nothing yet. Your first lot is waiting.</div>';
+}
+
+/* ============================== rendering ============================== */
+const mapCv = $('map'), mctx = mapCv.getContext('2d');
+const HOUSE_COLORS = ['#e8dcc8','#d9e6f2','#f2d9d9','#e2f0d9','#f5e6c4','#e6dcf2'];
+function drawMap(){
+  const S = mapCv.width, cell = S/GRID;
+  mctx.clearRect(0,0,S,S);
+  for(let r=0;r<GRID;r++) for(let c=0;c<GRID;c++){
+    const p = plotAt(r,c), x = c*cell, y = r*cell, rng = mulberry(p.seed);
+    if(p.road){
+      mctx.fillStyle = p.st==='paved' ? '#45454e' : (p.st==='graded' ? '#b08d57' : '#8a6a42');
+      mctx.fillRect(x,y,cell,cell);
+      if(p.st==='paved'){ mctx.strokeStyle = 'rgba(245,245,245,.55)'; mctx.lineWidth = 2; mctx.setLineDash([8,8]); mctx.beginPath();
+        if(isRoadRC(r)){ mctx.moveTo(x, y+cell/2); mctx.lineTo(x+cell, y+cell/2); } else { mctx.moveTo(x+cell/2, y); mctx.lineTo(x+cell/2, y+cell); } mctx.stroke(); mctx.setLineDash([]); }
+      if(p.st==='graded'){ mctx.fillStyle='rgba(0,0,0,.08)'; for(let i=0;i<3;i++) mctx.fillRect(x+rng()*cell*0.8, y+rng()*cell*0.8, 5, 3); }
+      continue;
+    }
+    // grass base
+    mctx.fillStyle = '#679c4e'; mctx.fillRect(x,y,cell,cell);
+    mctx.fillStyle = 'rgba(255,255,255,.05)'; for(let i=0;i<4;i++) mctx.fillRect(x+rng()*cell*0.85, y+rng()*cell*0.85, 4, 4);
+    const inset = 3, w = cell-inset*2;
+    if(p.st==='raw'){
+      mctx.fillStyle = '#7d5a33';
+      mctx.beginPath(); mctx.ellipse(x+cell*(0.3+rng()*0.4), y+cell*(0.3+rng()*0.4), cell*0.20, cell*0.13, rng()*3, 0, 7); mctx.fill();
+      mctx.fillStyle = '#6b4c2a'; mctx.beginPath(); mctx.ellipse(x+cell*(0.6+rng()*0.3), y+cell*(0.65+rng()*0.25), cell*0.12, cell*0.08, 0, 0, 7); mctx.fill();
+      mctx.fillStyle = '#9a9a9a'; mctx.fillRect(x+cell*0.15, y+cell*0.7, 5, 4); mctx.fillRect(x+cell*0.8, y+cell*0.2, 4, 4);
+    }
+    if(p.st==='cleared'){
+      mctx.fillStyle = '#c9a36a'; mctx.fillRect(x+inset,y+inset,w,w);
+      mctx.strokeStyle = 'rgba(120,84,40,.5)'; mctx.lineWidth = 2;
+      for(let i=1;i<4;i++){ mctx.beginPath(); mctx.moveTo(x+inset+3, y+inset+i*w/4); mctx.lineTo(x+inset+w-3, y+inset+i*w/4); mctx.stroke(); }
+    }
+    if(p.st==='found'){
+      mctx.fillStyle = '#b7bcc2'; mctx.fillRect(x+inset,y+inset,w,w);
+      mctx.strokeStyle = '#7d838c'; mctx.lineWidth = 3; mctx.strokeRect(x+inset+4, y+inset+4, w-8, w-8);
+      mctx.strokeStyle = '#5d646e'; mctx.lineWidth = 2; mctx.beginPath(); mctx.moveTo(x+cell/2, y+inset+3); mctx.lineTo(x+cell/2, y+cell-inset-3); mctx.moveTo(x+inset+3, y+cell/2); mctx.lineTo(x+cell-inset-3, y+cell/2); mctx.stroke();
+    }
+    if(p.st==='ready'){
+      mctx.fillStyle = '#d9bc85'; mctx.fillRect(x+inset,y+inset,w,w);
+      mctx.fillStyle = '#e05a1e';
+      for(const [sx,sy] of [[inset+3,inset+3],[cell-inset-6,inset+3],[inset+3,cell-inset-6],[cell-inset-6,cell-inset-6]]) mctx.fillRect(x+sx, y+sy, 4, 4);
+      mctx.strokeStyle = 'rgba(224,90,30,.6)'; mctx.lineWidth = 1.5; mctx.strokeRect(x+inset+3, y+inset+3, w-6, w-6);
+    }
+    if(p.st==='building' || p.st==='done' || p.st==='damaged'){
+      mctx.fillStyle = '#c9b18a'; mctx.fillRect(x+inset,y+inset,w,w);
+      drawBuilding(p, x, y, cell, p.st==='building' ? p.prog/100 : 1);
+      if(p.st==='building'){
+        mctx.strokeStyle = '#f5b301'; mctx.lineWidth = 2;
+        mctx.beginPath(); mctx.moveTo(x+cell*0.72, y+cell*0.08); mctx.lineTo(x+cell*0.72, y+cell*0.55); mctx.moveTo(x+cell*0.45, y+cell*0.08); mctx.lineTo(x+cell*0.95, y+cell*0.08); mctx.stroke();
+      }
+      if(p.st==='damaged'){
+        mctx.fillStyle = 'rgba(70,130,200,.45)'; mctx.fillRect(x,y,cell,cell);
+        mctx.strokeStyle = 'rgba(230,245,255,.8)'; mctx.lineWidth = 2;
+        for(let i=0;i<3;i++){ mctx.beginPath(); mctx.moveTo(x+4, y+cell*(0.3+i*0.22)); mctx.lineTo(x+cell-4, y+cell*(0.3+i*0.22)); mctx.stroke(); }
+      }
+    }
+    if(p.st==='done' && p.zone==='svc' && p.svc==='park'){
+      mctx.fillStyle = '#4e8a3d'; mctx.fillRect(x,y,cell,cell);
+      mctx.fillStyle = '#2f6b23';
+      for(let i=0;i<3;i++){ mctx.beginPath(); mctx.arc(x+cell*(0.25+rng()*0.5), y+cell*(0.25+rng()*0.5), cell*0.13, 0, 7); mctx.fill(); }
+    }
+  }
+  if(sel){
+    const p = plotAt(sel.r, sel.c);
+    mctx.strokeStyle = '#f5b301'; mctx.lineWidth = 3.5;
+    mctx.strokeRect(sel.c*cell+2, sel.r*cell+2, cell-4, cell-4);
+    if(p && !p.road && nextWork(p)){ mctx.fillStyle = 'rgba(245,179,1,.16)'; mctx.fillRect(sel.c*cell, sel.r*cell, cell, cell); }
+  }
+}
+function drawBuilding(p, x, y, cell, frac){
+  const rng = mulberry(p.seed*3+7);
+  const bx = x+cell*0.16, bw = cell*0.68, base = y+cell*0.88;
+  const fullH = cell * (p.zone==='svc' ? 0.5 : (0.34 + (Math.max(1,p.lvl)-1)*0.20));
+  const h = Math.max(cell*0.10, fullH * frac);
+  const top = base - h;
+  if(p.zone==='svc'){ drawServiceGlyph(p.svc, x, y, cell, frac); return; }
+  if(p.zone==='R'){
+    mctx.fillStyle = HOUSE_COLORS[p.seed % HOUSE_COLORS.length];
+    mctx.fillRect(bx, top+cell*0.10, bw, h-cell*0.10);
+    mctx.fillStyle = '#8a4b2a';
+    mctx.beginPath(); mctx.moveTo(bx-cell*0.05, top+cell*0.12); mctx.lineTo(bx+bw/2, top-cell*0.06); mctx.lineTo(bx+bw+cell*0.05, top+cell*0.12); mctx.closePath(); mctx.fill();
+    mctx.fillStyle = '#33506b';
+    const rows = Math.max(1, Math.floor(h/(cell*0.18)));
+    for(let i=0;i<rows;i++) for(let j=0;j<2;j++) mctx.fillRect(bx+bw*(0.18+j*0.42), top+cell*0.18+i*cell*0.17, cell*0.11, cell*0.10);
+  } else if(p.zone==='C'){
+    mctx.fillStyle = '#bcd6ea'; mctx.fillRect(bx, top, bw, h);
+    mctx.fillStyle = '#4fa8e0'; mctx.fillRect(bx, top, bw, cell*0.10);
+    mctx.fillStyle = '#e2543e'; mctx.fillRect(bx+bw*0.08, top+cell*0.14, bw*0.84, cell*0.09);
+    mctx.fillStyle = '#33506b';
+    for(let j=0;j<3;j++) mctx.fillRect(bx+bw*(0.10+j*0.30), base-cell*0.20, cell*0.11, cell*0.16);
+  } else if(p.zone==='I'){
+    mctx.fillStyle = '#c8c2b4'; mctx.fillRect(bx, top+cell*0.08, bw, h-cell*0.08);
+    mctx.fillStyle = '#7d7466';
+    mctx.beginPath(); mctx.moveTo(bx, top+cell*0.10); mctx.lineTo(bx+bw*0.33, top); mctx.lineTo(bx+bw*0.66, top+cell*0.10); mctx.lineTo(bx+bw, top); mctx.lineTo(bx+bw, top+cell*0.10); mctx.closePath(); mctx.fill();
+    mctx.fillStyle = '#9a4a32'; mctx.fillRect(bx+bw*0.72, top-cell*0.16, cell*0.10, cell*0.18);
+    mctx.fillStyle = 'rgba(240,240,240,.75)'; mctx.beginPath(); mctx.arc(bx+bw*0.72+cell*0.05, top-cell*0.22, cell*0.06, 0, 7); mctx.fill();
+    mctx.fillStyle = '#33506b'; for(let j=0;j<3;j++) mctx.fillRect(bx+bw*(0.10+j*0.28), base-cell*0.16, cell*0.10, cell*0.11);
+  }
+  if(frac < 1){ // scaffolding while under construction
+    mctx.strokeStyle = 'rgba(90,60,30,.85)'; mctx.lineWidth = 2;
+    mctx.strokeRect(bx-2, top-2, bw+4, h+2);
+    mctx.beginPath(); mctx.moveTo(bx-2, top-2); mctx.lineTo(bx+bw+2, top+h); mctx.moveTo(bx+bw+2, top-2); mctx.lineTo(bx-2, top+h); mctx.stroke();
+  }
+}
+function drawServiceGlyph(svc, x, y, cell, frac){
+  const cx = x+cell/2, base = y+cell*0.88;
+  mctx.lineWidth = 2.5;
+  if(svc==='water'){
+    mctx.strokeStyle = '#5a6a7c'; mctx.beginPath(); mctx.moveTo(cx-cell*0.16, base); mctx.lineTo(cx, y+cell*0.34); mctx.lineTo(cx+cell*0.16, base); mctx.stroke();
+    mctx.fillStyle = '#9fc6e8'; mctx.beginPath(); mctx.ellipse(cx, y+cell*0.28, cell*0.24, cell*0.13, 0, 0, 7); mctx.fill();
+    mctx.fillStyle = '#4fa8e0'; mctx.fillRect(cx-cell*0.24, y+cell*0.28, cell*0.48, cell*0.10);
+  } else if(svc==='power'){
+    mctx.fillStyle = '#8a8f98'; mctx.fillRect(x+cell*0.22, y+cell*0.48, cell*0.56, cell*0.40);
+    mctx.fillStyle = '#f5b301'; mctx.beginPath();
+    mctx.moveTo(cx+cell*0.06, y+cell*0.08); mctx.lineTo(cx-cell*0.10, y+cell*0.50); mctx.lineTo(cx+cell*0.01, y+cell*0.50); mctx.lineTo(cx-cell*0.05, y+cell*0.80); mctx.lineTo(cx+cell*0.13, y+cell*0.42); mctx.lineTo(cx+cell*0.02, y+cell*0.42); mctx.closePath(); mctx.fill();
+  } else if(svc==='school'){
+    mctx.fillStyle = '#e8dcc8'; mctx.fillRect(x+cell*0.20, y+cell*0.36, cell*0.60, cell*0.52);
+    mctx.fillStyle = '#a33b2e'; mctx.beginPath(); mctx.moveTo(x+cell*0.15, y+cell*0.38); mctx.lineTo(cx, y+cell*0.18); mctx.lineTo(x+cell*0.85, y+cell*0.38); mctx.closePath(); mctx.fill();
+    mctx.strokeStyle = '#5a6a7c'; mctx.beginPath(); mctx.moveTo(cx, y+cell*0.18); mctx.lineTo(cx, y+cell*0.06); mctx.stroke();
+    mctx.fillStyle = '#4fa8e0'; mctx.fillRect(cx, y+cell*0.06, cell*0.14, cell*0.09);
+    mctx.fillStyle = '#33506b'; mctx.fillRect(cx-cell*0.05, y+cell*0.62, cell*0.10, cell*0.26);
+  } else if(svc==='clinic'){
+    mctx.fillStyle = '#f0f0f0'; mctx.fillRect(x+cell*0.20, y+cell*0.24, cell*0.60, cell*0.64);
+    mctx.fillStyle = '#e05a4e'; mctx.fillRect(cx-cell*0.05, y+cell*0.36, cell*0.10, cell*0.30); mctx.fillRect(cx-cell*0.15, y+cell*0.46, cell*0.30, cell*0.10);
+  } else if(svc==='fire'){
+    mctx.fillStyle = '#d98c7a'; mctx.fillRect(x+cell*0.20, y+cell*0.40, cell*0.60, cell*0.48);
+    mctx.fillStyle = '#7d7466'; mctx.fillRect(x+cell*0.28, y+cell*0.58, cell*0.44, cell*0.30);
+    mctx.fillStyle = '#e2543e'; mctx.beginPath(); mctx.moveTo(cx, y+cell*0.10); mctx.quadraticCurveTo(cx+cell*0.14, y+cell*0.26, cx+cell*0.07, y+cell*0.34); mctx.quadraticCurveTo(cx, y+cell*0.40, cx-cell*0.07, y+cell*0.34); mctx.quadraticCurveTo(cx-cell*0.14, y+cell*0.26, cx, y+cell*0.10); mctx.fill();
+    mctx.fillStyle = '#f5b301'; mctx.beginPath(); mctx.arc(cx, y+cell*0.32, cell*0.045, 0, 7); mctx.fill();
+  } else { // park handled by green overlay in drawMap; generic fallback
+    mctx.fillStyle = '#2f6b23'; mctx.beginPath(); mctx.arc(cx, y+cell*0.45, cell*0.2, 0, 7); mctx.fill();
+  }
+}
+
+/* ============================== HUD & chrome ============================== */
+function refreshChrome(){
+  const st = G.statsCache || computeStats(); G.statsCache = st;
+  $('hudMoney').querySelector('b').textContent = fmt$(G.money);
+  $('hudMoney').classList.toggle('neg', G.money < 0);
+  $('hudPop').textContent = st.pop.toLocaleString('en-US');
+  $('hudJobs').textContent = st.jobsFilled + ' / ' + st.jobsCap;
+  $('hudDate').textContent = MONTHS[G.month % 12] + ', Year ' + (Math.floor(G.month/12)+1);
+  $('hudLV').textContent = st.avgLV;
+  $('hudHappy').textContent = st.pop>0 ? st.happiness + '%' : '—';
+  $('hudStars').textContent = st.pop>0 ? '★'.repeat(st.stars) + '☆'.repeat(5-st.stars) : '—';
+  $('tierBadge').textContent = TIERS[G.tier].name + (G.mode==='challenge' ? ' · Challenge ' + G.weekKey : '');
+  $('cityName').value = G.cityName;
+  $('modeSandbox').classList.toggle('on', G.mode==='sandbox');
+  $('modeChallenge').classList.toggle('on', G.mode==='challenge');
+  for(const z of ['R','C','I']){
+    const d = G.demand[z] || 0, bar = $('bar'+z);
+    bar.style.background = z==='R' ? 'var(--rcol)' : (z==='C' ? 'var(--ccol)' : 'var(--icol)');
+    if(d >= 0){ bar.style.left = '50%'; bar.style.width = (d/2) + '%'; } else { bar.style.left = (50 + d/2) + '%'; bar.style.width = (-d/2) + '%'; }
+    $('val'+z).textContent = (d>0?'+':'') + d;
+  }
+  drawMap();
+}
+function renderAll(){ refreshChrome(); renderSelection(); renderMachines(); renderHall(); renderCompete(); renderLog(); }
+
+/* ============================== showcase ============================== */
+function cityCardText(st){
+  const lines = [
+    '🏗️ DIRT CITY™ — ' + G.cityName,
+    'Tier: ' + TIERS[G.tier].name + ' · ' + MONTHS[G.month%12] + ', Year ' + (Math.floor(G.month/12)+1),
+    'Population: ' + st.pop.toLocaleString('en-US') + ' · Jobs: ' + st.jobsCap,
+    'Treasury: ' + fmt$(G.money) + ' · Avg land value: ' + st.avgLV,
+    'Buildings up: ' + st.done + ' (R ' + st.buildings.R + ' · C ' + st.buildings.C + ' · I ' + st.buildings.I + ')',
+    'Happiness: ' + st.happiness + '% · Mayor rating: ' + '★'.repeat(st.stars) + '☆'.repeat(5-st.stars),
+    'Built from raw dirt by my own crew — excavator first, skyline second.'
+  ];
+  if(G.mode==='challenge') lines.push('Weekly Challenge ' + G.weekKey + ' score: ' + challengeScore(st).toLocaleString('en-US') + ' (' + gradeFor(challengeScore(st)) + ')');
+  return lines.join('\n');
+}
+function drawSkyline(){
+  const cv = $('skyline'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const grad = ctx.createLinearGradient(0,0,0,H); grad.addColorStop(0,'#2b4a73'); grad.addColorStop(1,'#8fb8dc');
+  ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = '#f7d774'; ctx.beginPath(); ctx.arc(W-52, 34, 17, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  for(let i=0;i<14;i++){ const rng = mulberry(i*13+5); ctx.fillRect(rng()*W, rng()*44, 2, 2); }
+  const done = G.plots.filter(p=>!p.road && p.st==='done');
+  const ground = H-26;
+  ctx.fillStyle = '#6b4c2a'; ctx.fillRect(0, ground, W, H-ground);
+  ctx.fillStyle = '#7d5a33'; ctx.fillRect(0, ground, W, 5);
+  if(!done.length){ ctx.fillStyle = '#fff'; ctx.font = 'bold 15px system-ui'; ctx.fillText('Nothing but dirt and ambition — so far.', 16, ground-14); return; }
+  const bw = Math.min(30, (W-24)/done.length);
+  let x = 12;
+  for(const p of done){
+    const rng = mulberry(p.seed);
+    const bh = (p.zone==='svc' ? 34 : 26 + p.lvl*22) * (0.8 + rng()*0.45);
+    ctx.fillStyle = p.zone==='svc' ? '#e8e8e8' : (p.zone==='R' ? '#e8dcc8' : (p.zone==='C' ? '#bcd6ea' : '#c8c2b4'));
+    ctx.fillRect(x, ground-bh, bw-3, bh);
+    ctx.fillStyle = p.zone==='R' ? '#8a4b2a' : (p.zone==='C' ? '#4fa8e0' : '#7d7466');
+    ctx.fillRect(x, ground-bh, bw-3, 5);
+    ctx.fillStyle = 'rgba(51,80,107,.85)';
+    for(let wy=ground-bh+10; wy<ground-8; wy+=11) for(let wx=x+3; wx<x+bw-7; wx+=8) if(rng()>0.35) ctx.fillRect(wx, wy, 4, 5);
+    x += bw; if(x > W-20) break;
+  }
+}
+function openShowcase(){
+  const st = computeStats(); G.statsCache = st;
+  $('scTitle').textContent = G.cityName + ' — ' + TIERS[G.tier].name;
+  $('scSub').textContent = 'Dirt City™ showcase · ' + MONTHS[G.month%12] + ', Year ' + (Math.floor(G.month/12)+1) + (G.mode==='challenge' ? ' · Weekly Challenge ' + G.weekKey : ' · Sandbox');
+  $('scStats').innerHTML =
+    '<div class="sg"><span>Population</span><b>' + st.pop.toLocaleString('en-US') + '</b></div>' +
+    '<div class="sg"><span>Mayor rating</span><b>' + (st.pop>0 ? '★'.repeat(st.stars)+'☆'.repeat(5-st.stars) : '—') + '</b></div>' +
+    '<div class="sg"><span>Treasury</span><b>' + fmt$(G.money) + '</b></div>' +
+    '<div class="sg"><span>Avg land value</span><b>' + st.avgLV + '</b></div>' +
+    '<div class="sg"><span>Buildings</span><b>' + st.done + '</b></div>' +
+    '<div class="sg"><span>Jobs</span><b>' + st.jobsCap + '</b></div>' +
+    '<div class="sg"><span>Happiness</span><b>' + st.happiness + '%</b></div>' +
+    '<div class="sg"><span>Tax income / mo</span><b>' + fmt$(st.taxIncome) + '</b></div>';
+  $('cityCardText').value = cityCardText(st);
+  $('showcaseModal').classList.add('open');
+  drawSkyline();
+}
+
+/* ============================== input & modes ============================== */
+mapCv.addEventListener('pointerdown', e => {
+  const rect = mapCv.getBoundingClientRect();
+  const c = Math.floor((e.clientX - rect.left) / rect.width * GRID);
+  const r = Math.floor((e.clientY - rect.top) / rect.height * GRID);
+  if(r<0 || c<0 || r>=GRID || c>=GRID) return;
+  stopHold(); sel = {r, c}; drawMap(); renderSelection();
+});
+mapCv.addEventListener('contextmenu', e => e.preventDefault());
+function switchMode(m){
+  if(G.mode === m) return;
+  persist();
+  stopHold(); sel = null;
+  const had = loadInto(m);
+  if(m==='challenge' && !challengeWeekCurrent()){
+    G = freshState('challenge', isoWeekKey(new Date()));
+    log('🏁 A new Weekly Challenge week (' + G.weekKey + ') — fresh dirt, same seed for every player.');
+  } else if(!had && m==='challenge'){
+    log('🏁 Weekly Challenge started. Same seed as every other player this week. Go build.');
+  }
+  G.statsCache = computeStats();
+  persist(); renderAll();
+  toast(m==='challenge' ? '🏁 Weekly Challenge mode' : '🏙️ Sandbox mode');
+}
+$('modeSandbox').addEventListener('click', () => switchMode('sandbox'));
+$('modeChallenge').addEventListener('click', () => switchMode('challenge'));
+$('cityName').addEventListener('change', () => { G.cityName = $('cityName').value.trim() || 'Dahle Flats'; persist(); refreshChrome(); renderSelection(); });
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x===b));
+  document.querySelectorAll('.tabPage').forEach(p => p.classList.toggle('on', p.id === 'tab-' + b.getAttribute('data-tab')));
+  if(b.getAttribute('data-tab')==='hall') renderHall();
+  if(b.getAttribute('data-tab')==='compete') renderCompete();
+  if(b.getAttribute('data-tab')==='machines') renderMachines();
+}));
+$('showcaseBtn').addEventListener('click', openShowcase);
+$('closeShowcaseBtn').addEventListener('click', () => $('showcaseModal').classList.remove('open'));
+$('showcaseModal').addEventListener('click', e => { if(e.target === $('showcaseModal')) $('showcaseModal').classList.remove('open'); });
+$('copyCardBtn').addEventListener('click', () => {
+  const ta = $('cityCardText'); ta.select();
+  const done = () => toast('📋 City card copied. Paste it anywhere.');
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done).catch(() => { document.execCommand('copy'); done(); });
+  else { document.execCommand('copy'); done(); }
+});
+$('shareCardBtn').addEventListener('click', () => {
+  const text = $('cityCardText').value;
+  if(navigator.share) navigator.share({ title: 'Dirt City™ — ' + G.cityName, text }).catch(()=>{});
+  else { $('cityCardText').select(); document.execCommand('copy'); toast('📋 Copied — share sheet is not available here.'); }
+});
+$('resetBtn').addEventListener('click', () => {
+  if(!confirm('Start over? This erases the current ' + (G.mode==='challenge' ? 'challenge run' : 'sandbox city') + ' on this device.')) return;
+  try{ localStorage.removeItem(saveKey()); }catch(e){}
+  const m = G.mode; G = freshState(m, m==='challenge' ? isoWeekKey(new Date()) : null); sel = null;
+  log('🌱 Fresh ground. An excavator, a dump truck, and a whole lot of dirt.');
+  persist(); renderAll();
+});
+
+/* ============================== main loop ============================== */
+let speed = 1, monthTimer = null;
+function setSpeed(s){
+  speed = s;
+  $('spdPause').classList.toggle('on', s===0);
+  $('spd1').classList.toggle('on', s===1);
+  $('spd2').classList.toggle('on', s===2);
+  if(monthTimer) clearInterval(monthTimer);
+  if(s>0) monthTimer = setInterval(monthlyTick, s===2 ? 2500 : 5000);
+}
+$('spdPause').addEventListener('click', () => setSpeed(0));
+$('spd1').addEventListener('click', () => setSpeed(1));
+$('spd2').addEventListener('click', () => setSpeed(2));
+
+/* ============================== init ============================== */
+(function init(){
+  const hadSandbox = loadInto('sandbox');
+  G.statsCache = computeStats();
+  if(!hadSandbox) log('🌱 Fresh ground. An excavator, a dump truck, and a whole lot of dirt. Start by grading a road and clearing a lot.');
+  else log('👋 Welcome back to ' + G.cityName + '. The crew kept the yard tidy.');
+  persist();
+  renderAll();
+  setSpeed(1);
+})();
+</script>
+<script>
+(function(){ var fam=document.getElementById('dahle-app-family'); var open=document.getElementById('familyBtn'); var close=document.getElementById('familyClose'); if(open&&fam) open.addEventListener('click',function(){ fam.classList.toggle('open'); }); if(close&&fam) close.addEventListener('click',function(){ fam.classList.remove('open'); }); })();
+if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); }); }
+</script>
+
+<!-- DAHLE-INSTALL-BTN v1 -->
+<div id="dahle-install-wrap" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:99999;text-align:center;">
+  <button id="dahle-install-btn" style="background:#ff6b1a;color:#fff;border:none;border-radius:999px;padding:14px 26px;font-size:17px;font-weight:700;box-shadow:0 4px 18px rgba(0,0,0,.45);cursor:pointer;font-family:system-ui,Arial,sans-serif;">&#128242; Install This App &mdash; Free</button>
+  <div id="dahle-install-how" style="display:none;margin-top:10px;background:#14181c;color:#f5efe4;border:1px solid #3a3f45;border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.55;max-width:320px;font-family:system-ui,Arial,sans-serif;"></div>
+</div>
+<script>
+(function(){
+  if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
+  if (window.navigator && window.navigator.standalone) return;
+  var wrap=document.getElementById('dahle-install-wrap'), btn=document.getElementById('dahle-install-btn'), how=document.getElementById('dahle-install-how');
+  var deferred=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;wrap.style.display='block';});
+  window.addEventListener('appinstalled',function(){wrap.style.display='none';deferred=null;});
+  setTimeout(function(){ if(!deferred && wrap.style.display==='none'){ wrap.style.display='block'; } },2500);
+  btn.addEventListener('click',function(){
+    if(deferred){ deferred.prompt(); deferred.userChoice.then(function(){deferred=null;}); return; }
+    var ua=navigator.userAgent||'';
+    var msg;
+    if(/iPhone|iPad|iPod/i.test(ua)){ msg='To install on iPhone/iPad: tap the <b>Share</b> button, then <b>Add to Home Screen</b>.'; }
+    else if(/Android/i.test(ua)){ msg='To install: tap the browser menu (<b>&#8942;</b>) then <b>Install app</b> or <b>Add to Home screen</b>.'; }
+    else { msg='To install: click the <b>install icon</b> in the address bar, or open the browser menu and choose <b>Install</b> / <b>Save and share &rarr; Install</b>.'; }
+    how.innerHTML=msg; how.style.display = how.style.display==='block' ? 'none':'block';
+  });
+})();
+</script>
+<!-- /DAHLE-INSTALL-BTN -->
+
+</body>
+</html>
