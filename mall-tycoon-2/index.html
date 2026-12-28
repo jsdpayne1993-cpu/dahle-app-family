@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Empty inline icon: stops the browser fetching /favicon.ico, which
+         lives outside the space's routes and fails auth. -->
+    <link rel="icon" href="data:," />
+    <title>Mall Tycoon™ — Deluxe Edition</title>
+    
+  <link rel="stylesheet" crossorigin href="./assets/index-wgjzp8a0.css"><script type="module" crossorigin src="./assets/index-k4pf0hqs.js"></script></head>
+  <body>
+    <div
+      data-generated-space-root=""
+    ></div>
+  <!-- DAHLE-INSTALL-BTN v1 -->
+<div id="dahle-install-wrap" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:99999;text-align:center;">
+  <button id="dahle-install-btn" style="background:#ff6b1a;color:#fff;border:none;border-radius:999px;padding:14px 26px;font-size:17px;font-weight:700;box-shadow:0 4px 18px rgba(0,0,0,.45);cursor:pointer;font-family:system-ui,Arial,sans-serif;">&#128242; Install This App &mdash; Free</button>
+  <div id="dahle-install-how" style="display:none;margin-top:10px;background:#14181c;color:#f5efe4;border:1px solid #3a3f45;border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.55;max-width:320px;font-family:system-ui,Arial,sans-serif;"></div>
+</div>
+<script>
+(function(){
+  if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
+  if (window.navigator && window.navigator.standalone) return;
+  var wrap=document.getElementById('dahle-install-wrap'), btn=document.getElementById('dahle-install-btn'), how=document.getElementById('dahle-install-how');
+  var deferred=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;wrap.style.display='block';});
+  window.addEventListener('appinstalled',function(){wrap.style.display='none';deferred=null;});
+  setTimeout(function(){ if(!deferred && wrap.style.display==='none'){ wrap.style.display='block'; } },2500);
+  btn.addEventListener('click',function(){
+    if(deferred){ deferred.prompt(); deferred.userChoice.then(function(){deferred=null;}); return; }
+    var ua=navigator.userAgent||'';
+    var msg;
+    if(/iPhone|iPad|iPod/i.test(ua)){ msg='To install on iPhone/iPad: tap the <b>Share</b> button, then <b>Add to Home Screen</b>.'; }
+    else if(/Android/i.test(ua)){ msg='To install: tap the browser menu (<b>&#8942;</b>) then <b>Install app</b> or <b>Add to Home screen</b>.'; }
+    else { msg='To install: click the <b>install icon</b> in the address bar, or open the browser menu and choose <b>Install</b> / <b>Save and share &rarr; Install</b>.'; }
+    how.innerHTML=msg; how.style.display = how.style.display==='block' ? 'none':'block';
+  });
+})();
+</script>
+<!-- /DAHLE-INSTALL-BTN -->
+</body>
+</html>
